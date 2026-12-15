@@ -10,6 +10,7 @@ export function PersonRow({
   note,
   onPress,
   plain,
+  noteStrong,
   children,
 }: {
   person: Profile;
@@ -17,6 +18,8 @@ export function PersonRow({
   onPress?: () => void;
   /** No card background: for lists inside a screen section. */
   plain?: boolean;
+  /** Darker, bolder note: for unread chats. */
+  noteStrong?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -26,7 +29,9 @@ export function PersonRow({
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.name}>{person.display_name || person.username}</Text>
-        <Text style={s.muted}>{note ?? `@${person.username}`}</Text>
+        <Text style={[s.muted, noteStrong && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>
+          {note ?? `@${person.username}`}
+        </Text>
       </View>
       {children ? <View style={{ flexDirection: 'row', gap: 6 }}>{children}</View> : null}
     </Pressable>

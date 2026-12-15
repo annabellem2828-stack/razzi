@@ -363,10 +363,11 @@ export async function getProfileById(id: string): Promise<Profile | null> {
 /** Chats, newest first. Someone with a razzi waiting for you shows up even before you've messaged. */
 export async function listChats(myId: string): Promise<ChatSummary[]> {
   const [chatRows, pending] = await Promise.all([supabase.rpc('my_chats'), getPendingForMe(myId)]);
-  const rows = [...((check(chatRows) as { other_id: string; body: string; from_me: boolean; created_at: string }[] | null) ?? [])];
+  type Row = { other_id: string; body: string | null; from_me: boolean; created_at: string; unread: boolean };
+  const rows = [...((check(chatRows) as Row[] | null) ?? [])];
   for (const p of pending) {
     const i = rows.findIndex((r) => r.other_id === p.photographer.id);
-    const row = { other_id: p.photographer.id, body: 'Razzied you · tap to approve', from_me: false, created_at: p.takenAt };
+    const row = { other_id: p.photographer.id, body: 'Razzied you · tap to approve', from_me: false, created_at: p.takenAt, unread: true };
     if (i < 0) rows.push(row);
     else rows[i] = { ...row, created_at: rows[i].created_at > p.takenAt ? rows[i].created_at : p.takenAt };
   }
@@ -375,7 +376,13 @@ export async function listChats(myId: string): Promise<ChatSummary[]> {
   const byId = new Map(people.map((p) => [p.id, p]));
   return rows
     .filter((r) => byId.has(r.other_id))
-    .map((r) => ({ other: byId.get(r.other_id)!, body: r.body, fromMe: r.from_me, createdAt: r.created_at }))
+    .map((r) => ({
+      other: byId.get(r.other_id)!,
+      body: r.body ?? 'You’re now friends. Say hi!',
+      fromMe: r.from_me,
+      createdAt: r.created_at,
+      unread: r.unread,
+    }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -388,6 +395,11 @@ export async function listMessages(myId: string, otherId: string): Promise<Messa
       .order('created_at', { ascending: true })
       .limit(500),
   ) as Message[];
+}
+
+/** Remembers that you've seen this chat, for the unread markers. */
+export async function markChatRead(otherId: string) {
+  check(await supabase.rpc('mark_chat_read', { p_other: otherId }));
 }
 
 export async function sendMessage(myId: string, otherId: string, body: string): Promise<Message> {

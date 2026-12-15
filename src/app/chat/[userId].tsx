@@ -9,6 +9,7 @@ import {
   getProfileById,
   getRelationship,
   listMessages,
+  markChatRead,
   sendMessage,
   unsendMessage,
   watchMessages,
@@ -42,6 +43,7 @@ export default function Chat() {
       ]);
       setOther(p);
       setRazzis(pending.filter((x) => x.photographer.id === userId));
+      markChatRead(userId).catch(() => {});
       setTogether(r);
       setMessages(m);
     } catch (e) {
@@ -52,7 +54,10 @@ export default function Chat() {
   useEffect(() => {
     load();
     return watchMessages(myId, userId, (m) =>
-      setMessages((old) => (old && !old.some((x) => x.id === m.id) ? [...old, m] : old)),
+      setMessages((old) => {
+        markChatRead(userId).catch(() => {});
+        return old && !old.some((x) => x.id === m.id) ? [...old, m] : old;
+      }),
     );
   }, [load, myId, userId]);
 
@@ -154,7 +159,7 @@ export default function Chat() {
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
         ListHeaderComponent={<ErrorText error={error} />}
         ListEmptyComponent={
-          <Text style={[s.sub, { textAlign: 'center' }]}>{messages ? `Say hi to ${name || 'them'}.` : 'Loading…'}</Text>
+          <Text style={[s.sub, { textAlign: 'center' }]}>{messages ? `No messages yet. Say hi to ${name || 'them'}!` : 'Loading…'}</Text>
         }
         ListFooterComponent={
           <View style={{ gap: 8, marginTop: 6 }}>

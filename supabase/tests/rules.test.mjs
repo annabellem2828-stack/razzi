@@ -146,6 +146,17 @@ fails('cannot send as someone else', await as(C, `insert into messages(sender_id
 fails('empty message rejected', await as(C, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'  ') returning id`, [C, B]));
 fails('A cannot read the B and C chat', await as(A, `select body from messages where $1 in (sender_id, recipient_id)`, [C]));
 ok('C chat list shows B, newest first', await as(C, `select other_id, body, from_me from my_chats()`), [{ other_id: B, body: 'hi back', from_me: false }]);
+ok('B\'s reply is unread for C', await as(C, `select unread from my_chats() where other_id=$1`, [B]), [{ unread: true }]);
+ok('C opens the chat', await as(C, `select mark_chat_read($1)`, [B]));
+ok('now it\'s read', await as(C, `select unread from my_chats() where other_id=$1`, [B]), [{ unread: false }]);
+fails('cannot read someone else\'s read markers', await as(A, `select * from chat_reads where user_id=$1`, [C]));
+await as(A, `delete from follows where follower_id=$1 and followee_id=$2`, [A, C]);
+await as(C, `delete from follows where follower_id=$1 and followee_id=$2`, [C, A]);
+fails('no chat with C before A and C are friends', await as(A, `select other_id from my_chats() where other_id=$1`, [C]));
+await follow(A, C); await follow(C, A);
+await as(C, `update follows set status='accepted' where follower_id=$1 and followee_id=$2`, [A, C]);
+await as(A, `update follows set status='accepted' where follower_id=$1 and followee_id=$2`, [C, A]);
+ok('new friends get an empty, unread chat', await as(A, `select body, unread from my_chats() where other_id=$1`, [C]), [{ body: null, unread: true }]);
 fails('B cannot unsend C\'s message', await as(B, `delete from messages where sender_id=$1 returning id`, [C]));
 ok('C unsends own message', await as(C, `delete from messages where sender_id=$1 returning body`, [C]), [{ body: 'hey' }]);
 await as(A, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'before block')`, [A, B]);

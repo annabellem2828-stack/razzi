@@ -284,11 +284,16 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{showChats}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
 <h1 style="margin: 0 0 10px; font-size: 28px; font-weight: 800">Chats</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F7F6FA; border-radius: 14px; padding: 4px; margin-bottom: 6px">
+<sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
+<button onClick="{{t.pick}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 9px; font-size: 14px; font-weight: 700; min-height: 38px">{{t.label}}</button>
+</sc-for>
+</div>
 <sc-for list="{{chatList}}" as="c" hint-placeholder-count="3">
 <button onClick="{{c.open}}" style="display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 10px 0; text-align: left; color: #1D1F1A; min-height: 64px; font-family: inherit">
 <span style="width: 48px; height: 48px; border-radius: 24px; background: {{c.bg}}; flex-shrink: 0"></span>
-<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800; font-size: 15px">{{c.name}}</span><span style="display: block; color: #6B6E66; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.last}}</span></span>
-<span style="color: #6B6E66; font-size: 12px">{{c.when}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800; font-size: 15px">{{c.name}}</span><span style="display: block; color: {{c.lastColor}}; font-weight: {{c.lastWeight}}; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.last}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span style="color: #6B6E66; font-size: 12px">{{c.when}}</span><span style="width: 10px; height: 10px; border-radius: 5px; background: {{c.dot}}"></span></span>
 </button>
 </sc-for>
 </div>
@@ -311,6 +316,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </sc-if>
 <div style="flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><p style="align-self: center; margin: 8px 0; color: #6B6E66; font-size: 13px; font-weight: 600">{{chatEmptyText}}</p></sc-if>
 <sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
 <div style="align-self: {{m.side}}; max-width: 75%; background: {{m.bg}}; color: #1D1F1A; border-radius: 18px; padding: 9px 13px; font-size: 15px; line-height: 20px">{{m.text}}</div>
 </sc-for>
@@ -366,8 +372,9 @@ class Component extends DCLogic {
       chats: {
         maya: [{ from: 'maya', text: 'ok that photo of you at the market is elite' }, { from: 'me', text: 'you caught me mid-sneeze I swear' }, { from: 'maya', text: 'approve it anyway', when: '2m' }],
         sam: [{ from: 'me', text: 'smile next time??' }, { from: 'sam', text: 'never', when: '1h' }],
-        leo: [{ from: 'leo', text: 'race you up the hill tomorrow', when: '3h' }]
-      }, reqsOpen: false, backOpen: false,
+        leo: [{ from: 'leo', text: 'race you up the hill tomorrow', when: '3h' }],
+        priya: []
+      }, chatRead: { sam: true }, chatSort: 'recent', friendSince: { priya: '5h' }, reqsOpen: false, backOpen: false,
       openPost: null, likesPost: null, draft: '', captionDraft: '',
       feed: [
         { id: 'f1', who: 'maya', by: 'leo', when: '5m', bg: '#B9C6DD', caption: 'caught mid-laugh at the farmers market', likes: 24, liked: false, comments: [{ by: 'sam', text: 'this is so you' }, { by: 'priya', text: 'the light!!' }] },
@@ -437,10 +444,18 @@ class Component extends DCLogic {
       searchQ: s.searchQ || '', setSearchQ: (e) => this.setState({ searchQ: e.target.value }),
       searchLabel: (s.searchQ || '').trim() ? 'PEOPLE' : 'SUGGESTED',
       searchResults: Object.values(profiles).filter((p) => { const q = (s.searchQ || '').trim().toLowerCase().replace(/^@/, ''); return !q || p.id.includes(q) || p.name.toLowerCase().includes(q); }).map((p) => ({ ...p, note: follows(p) ? 'Following' : p.followers + ' followers', open: () => this.setState({ screen: 'user', viewUser: p.id, back2: 'search' }) })),
-      openChatWithUser: () => this.setState({ screen: 'chat', chatWith: viewed.id, chatDraft: '', chatInfo: false, followMenu: false }),
+      openChatWithUser: () => this.setState({ screen: 'chat', chatWith: viewed.id, chatDraft: '', chatInfo: false, followMenu: false, chatRead: { ...s.chatRead, [viewed.id]: true } }),
       chatInfo: !!s.chatInfo, chatInfoBg: s.chatInfo ? '#E4DAF7' : '#F3EEFC', toggleChatInfo: () => this.setState({ chatInfo: !s.chatInfo }),
       openChatUser: () => this.setState({ screen: 'user', viewUser: chatUser.id, back2: 'chat' }),
-      chatList: Object.keys(s.chats).map((id) => { const m = s.chats[id]; const last = m[m.length - 1]; return { name: profiles[id].name, bg: profiles[id].bg, last: s.pending.some((p) => p.by === id) ? 'Razzied you · tap to approve' : (last.from === 'me' ? 'You: ' : '') + last.text, when: last.when || 'now', open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '' }) }; }),
+      chatSorts: [['recent', 'Recent'], ['unread', 'Unread first']].map(([k, label]) => ({ label, bg: s.chatSort === k ? '#FFFFFF' : 'transparent', fg: s.chatSort === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ chatSort: k }) })),
+      chatList: Object.keys(s.chats).map((id) => {
+        const m = s.chats[id]; const last = m[m.length - 1]; const razzi = s.pending.some((p) => p.by === id);
+        const unread = !s.chatRead[id] && (razzi || !last || last.from !== 'me');
+        const text = razzi ? 'Razzied you · tap to approve' : !last ? 'You\u2019re now friends. Say hi!' : (last.from === 'me' ? 'You: ' : '') + last.text;
+        return { name: profiles[id].name, bg: profiles[id].bg, last: text, unread, when: last ? (last.when || 'now') : s.friendSince[id] || 'now', lastColor: unread ? '#1D1F1A' : '#6B6E66', lastWeight: unread ? 700 : 400, dot: unread ? '#6B55A8' : 'transparent',
+          open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '', chatInfo: false, chatRead: { ...s.chatRead, [id]: true } }) };
+      }).sort((a, b) => s.chatSort === 'unread' ? (b.unread - a.unread) : 0),
+      chatEmpty: (s.chats[s.chatWith] || []).length === 0, chatEmptyText: s.chats[s.chatWith] ? 'You and ' + chatUser.name + ' are friends now. Say hi!' : 'Say hi to ' + chatUser.name + '.',
       chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, title: (realName[p.by] || p.by) + ' razzied you · ' + p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
       chatDone: (s.decided || []).filter((d) => d.by === s.chatWith).map((d) => ({ text: d.ok ? 'You added ' + (realName[d.by] || d.by) + '\u2019s razzi to your profile' : 'You declined ' + (realName[d.by] || d.by) + '\u2019s razzi' })),
       messages: (s.chats[s.chatWith] || []).map((m) => ({ text: m.text, side: m.from === 'me' ? 'flex-end' : 'flex-start', bg: m.from === 'me' ? '#E4DAF7' : '#F7F6FA' })),

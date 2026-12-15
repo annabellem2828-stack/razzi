@@ -53,4 +53,4 @@ export type Relationship = { theySnappedMe: number; iSnappedThem: number; firstS
 export type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string };
 
 /** One row in the Chats list: the newest message with each person. */
-export type ChatSummary = { other: Profile; body: string; fromMe: boolean; createdAt: string };
+export type ChatSummary = { other: Profile; body: string; fromMe: boolean; createdAt: string; unread: boolean };
