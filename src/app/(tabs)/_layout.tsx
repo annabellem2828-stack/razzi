@@ -58,6 +58,7 @@ export default function TabLayout() {
         tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
+        tabBarShowLabel: false,
         sceneStyle: { backgroundColor: colors.bg },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Snap', headerShown: false, tabBarIcon: icon('camera-outline') }} />
