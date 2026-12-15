@@ -1,36 +1,56 @@
+import { File } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { launchImageLibraryAsync } from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Body, Button, colors, ErrorText, Field } from '../components/ui';
-import { getProfilePhotos, updateProfile } from '../lib/api';
+import { Button, colors, ErrorText, Field } from '../components/ui';
+import { getAvatarUrl, removeAvatarFile, updateProfile, uploadAvatar } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
-import type { ProfilePhoto } from '../lib/types';
 
-/** Name, bio, and a profile picture picked from photos other people took of you. */
+const AVATAR_SIZE = 512;
+
+/** Name, bio and your own profile picture. */
 export default function EditProfile() {
   const myId = useMyId();
   const { profile, refreshProfile } = useAuth();
   const [name, setName] = useState(profile?.display_name ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
-  const [avatarId, setAvatarId] = useState<string | null>(profile?.avatar_photo_id ?? null);
-  const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
+  const [currentUrl, setCurrentUrl] = useState<string | null>(null);
+  /** A newly picked picture, not uploaded until Save. */
+  const [pickedUri, setPickedUri] = useState<string | null>(null);
+  const [removePicture, setRemovePicture] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getProfilePhotos(myId).then(setPhotos, (e) => setError(e.message));
-  }, [myId]);
+    if (profile) getAvatarUrl(profile).then(setCurrentUrl, () => {});
+  }, [profile]);
+
+  async function pick() {
+    const res = await launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 1 });
+    if (res.canceled || !res.assets?.[0]) return;
+    setPickedUri(res.assets[0].uri);
+    setRemovePicture(false);
+  }
 
   async function save() {
     setBusy(true);
     setError(null);
     try {
-      await updateProfile(myId, {
-        display_name: name.trim() || null,
-        bio: bio.trim() || null,
-        avatar_photo_id: avatarId,
-      });
+      const old = profile?.avatar_path ?? null;
+      let avatarPath = removePicture ? null : old;
+      if (pickedUri) {
+        // Small square JPEG; re-encoding also drops location and other metadata.
+        const rendered = await ImageManipulator.manipulate(pickedUri)
+          .resize({ width: AVATAR_SIZE, height: AVATAR_SIZE })
+          .renderAsync();
+        const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
+        avatarPath = await uploadAvatar(myId, await new File(saved.uri).arrayBuffer());
+      }
+      await updateProfile(myId, { display_name: name.trim() || null, bio: bio.trim() || null, avatar_path: avatarPath });
+      if (old && old !== avatarPath) await removeAvatarFile(old);
       await refreshProfile();
       router.back();
     } catch (e) {
@@ -40,8 +60,28 @@ export default function EditProfile() {
     }
   }
 
+  const shown = pickedUri ?? (removePicture ? null : currentUrl);
+
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <View style={s.pictureRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Choose profile picture" onPress={pick} style={s.avatar}>
+          {shown ? <Image source={{ uri: shown }} style={StyleSheet.absoluteFill} /> : null}
+        </Pressable>
+        <View style={{ gap: 8 }}>
+          <Button label={shown ? 'Change picture' : 'Choose picture'} kind="secondary" onPress={pick} />
+          {shown ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setPickedUri(null);
+                setRemovePicture(true);
+              }}>
+              <Text style={s.remove}>Remove picture</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
       <Text style={s.label}>Name</Text>
       <Field placeholder="Your name" autoCapitalize="words" value={name} onChangeText={setName} maxLength={40} />
       <Text style={s.label}>Bio</Text>
@@ -54,26 +94,6 @@ export default function EditProfile() {
         multiline
       />
       <Text style={s.counter}>{bio.length}/160</Text>
-      <Text style={s.label}>Profile picture</Text>
-      <Body muted>Pick one of the photos people took of you.</Body>
-      <View style={s.grid}>
-        {(photos ?? []).map((p) => {
-          const on = p.photoId === avatarId;
-          return (
-            <Pressable
-              key={p.photoId}
-              accessibilityLabel={`Photo by @${p.photographer.username}`}
-              accessibilityState={{ selected: on }}
-              onPress={() => setAvatarId(on ? null : p.photoId)}
-              style={[s.thumb, on && s.thumbOn]}>
-              {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={StyleSheet.absoluteFill} /> : null}
-            </Pressable>
-          );
-        })}
-      </View>
-      {photos && photos.length === 0 ? (
-        <Body muted>No photos of you yet. Once someone snaps you and you approve it, you can use it here.</Body>
-      ) : null}
       <ErrorText error={error} />
       <Button label="Save" onPress={save} busy={busy} />
     </ScrollView>
@@ -81,9 +101,9 @@ export default function EditProfile() {
 }
 
 const s = StyleSheet.create({
+  pictureRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 8 },
+  avatar: { width: 96, height: 96, borderRadius: 48, overflow: 'hidden', backgroundColor: colors.primary },
+  remove: { color: colors.danger, fontWeight: '700', fontSize: 14, paddingVertical: 6 },
   label: { color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 4 },
   counter: { color: colors.muted, fontSize: 12, textAlign: 'right' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  thumb: { width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: colors.card },
-  thumbOn: { borderWidth: 4, borderColor: colors.accent },
 });

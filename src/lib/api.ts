@@ -1,7 +1,7 @@
-import { PHOTO_BUCKET, supabase } from './supabase';
+import { AVATAR_BUCKET, PHOTO_BUCKET, supabase } from './supabase';
 import type { Comment, PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats } from './types';
 
-const PROFILE_COLS = 'id, username, display_name, bio, avatar_photo_id, profile_layout, is_private';
+const PROFILE_COLS = 'id, username, display_name, bio, avatar_path, profile_layout, is_private';
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -242,20 +242,23 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   return row ?? { photos_of: 0, followers: 0, following: 0, photos_taken: 0 };
 }
 
-/** The profile picture and who took it, or null if none is set or visible. */
-export async function getAvatar(
-  profile: Profile,
-): Promise<{ url: string; photographer: string } | null> {
-  if (!profile.avatar_photo_id) return null;
-  const { data } = await supabase
-    .from('photos')
-    .select(`storage_path, photographer:profiles!photos_photographer_id_fkey(username)`)
-    .eq('id', profile.avatar_photo_id)
-    .maybeSingle();
-  if (!data) return null;
-  const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(data.storage_path, 60 * 60);
-  if (!signed) return null;
-  return { url: signed.signedUrl, photographer: (data.photographer as any)?.username ?? '' };
+/** A short-lived link to someone's profile picture, or null if they haven't set one. */
+export async function getAvatarUrl(profile: Profile): Promise<string | null> {
+  if (!profile.avatar_path) return null;
+  const { data } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(profile.avatar_path, 60 * 60);
+  return data?.signedUrl ?? null;
+}
+
+/** Uploads a new profile picture (already cropped and resized) and returns its path. */
+export async function uploadAvatar(myId: string, bytes: ArrayBuffer): Promise<string> {
+  const path = `${myId}/${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, bytes, { contentType: 'image/jpeg' });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+export async function removeAvatarFile(path: string) {
+  await supabase.storage.from(AVATAR_BUCKET).remove([path]);
 }
 
 export async function updateProfile(
@@ -263,7 +266,7 @@ export async function updateProfile(
   changes: {
     display_name?: string | null;
     bio?: string | null;
-    avatar_photo_id?: string | null;
+    avatar_path?: string | null;
     profile_layout?: ProfileLayout;
     is_private?: boolean;
   },

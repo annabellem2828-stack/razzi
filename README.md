@@ -17,8 +17,9 @@ iPhone first; the same code runs on Android.
 | Send | Tag people you follow and add a caption, which starts with their names ("Maya caught mid-laugh…"); a timer shows how long you have left |
 | Approve | Follow requests and new followers: the newest of each, with Show more for the rest. Then photos of you waiting for approval |
 | Feed | New photos on the profiles of people you follow, with captions. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
-| Me | Picture, bio, followers and following, then two sections: Photos of me and Taken by me |
+| Me | Your picture, name, followers and following on one line, bio, then two sections: Photos of me and Taken by me |
 | Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, sign out |
+| Edit profile | Name, bio, and a profile picture you choose from your photos |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
 | Someone's profile | Follow, block, both photo sections; long-press to report |
 
@@ -33,7 +34,7 @@ The rules live in the database (`supabase/migrations`), so a modified app can't 
 - **Approval first.** A photo is visible only to the photographer and the people tagged until someone approves it. Then the followers of whoever approved it, and the photographer's followers ("Taken by me"), can see it.
 - **Decline or remove.** When nobody tagged wants a photo, it is marked deleted and the app deletes the image file.
 - **Likes and comments.** Only on photos someone approved, and only by people who can see them. You can delete your own comments, and the people in a photo (and its photographer) can delete any comment on it.
-- **Profile picture.** Must be an approved photo of you, so someone else took it too.
+- **Profile picture.** Your own choice, stored in a separate `avatars` bucket in your own folder; only signed-in users can see it.
 - **Privacy.** Images are re-encoded before upload, which drops GPS and other metadata. The storage bucket is private and images are shown through short-lived signed links.
 
 Known limit: someone who changes their phone's clock or uses a modified phone could get around the camera-roll time check. A later step is Apple App Attest so only the real app can upload.

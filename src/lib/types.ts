@@ -3,7 +3,8 @@ export type Profile = {
   username: string;
   display_name: string | null;
   bio?: string | null;
-  avatar_photo_id?: string | null;
+  /** Your own profile picture, in the avatars bucket. */
+  avatar_path?: string | null;
   /** Photos across on the profile: 3 = Grid, 2 = Big, 1 = Stack. */
   profile_layout?: ProfileLayout;
   /** Private accounts approve each follower. */

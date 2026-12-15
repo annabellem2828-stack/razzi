@@ -1,11 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { Segmented } from '../../components/Segmented';
-import { Body, colors, ErrorText, Screen } from '../../components/ui';
+import { colors, ErrorText, Screen } from '../../components/ui';
 import { decidePhoto, getProfilePhotos, getTakenBy } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
@@ -79,7 +80,7 @@ export default function MyProfile() {
                   accessibilityLabel="Settings"
                   onPress={() => router.push('/settings')}
                   style={s.gear}>
-                  <Text style={s.gearText}>Settings</Text>
+                  <Ionicons name="settings-outline" size={22} color={colors.accentText} />
                 </Pressable>
               }>
               <ErrorText error={error} />
@@ -91,11 +92,6 @@ export default function MyProfile() {
                 value={section}
                 onChange={setSection}
               />
-              <Body muted>
-                {section === 'of'
-                  ? 'Photos people took of you. Long-press one to remove it.'
-                  : 'Photos you took that made it onto other people’s profiles.'}
-              </Body>
             </ProfileHeader>
           ) : undefined
         }
@@ -108,10 +104,10 @@ const s = StyleSheet.create({
   gear: {
     alignSelf: 'flex-start',
     backgroundColor: colors.card,
-    borderRadius: 18,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    minHeight: 40,
+    borderRadius: 22,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  gearText: { color: colors.accentText, fontWeight: '700', fontSize: 13 },
 });

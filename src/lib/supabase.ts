@@ -27,3 +27,4 @@ AppState.addEventListener('change', (state) => {
 });
 
 export const PHOTO_BUCKET = 'photos';
+export const AVATAR_BUCKET = 'avatars';

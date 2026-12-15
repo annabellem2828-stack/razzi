@@ -5,7 +5,7 @@ import { Alert, View } from 'react-native';
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { Segmented } from '../../components/Segmented';
-import { Body, Button, ErrorText, Screen } from '../../components/ui';
+import { Button, ErrorText, Screen } from '../../components/ui';
 import {
   blockUser,
   follow,
@@ -136,7 +136,6 @@ export default function UserProfile() {
                 value={section}
                 onChange={setSection}
               />
-              <Body muted>Long-press a photo to report it.</Body>
             </ProfileHeader>
           ) : (
             <ErrorText error={error} />

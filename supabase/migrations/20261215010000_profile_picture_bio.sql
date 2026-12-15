@@ -1,43 +1,28 @@
 -- Profile picture, bio, profile layout and profile counts.
--- The profile picture must be a photo someone else took of you that you approved,
--- so even your picture is taken by someone else.
+-- You choose your own profile picture. It lives in a separate "avatars"
+-- bucket at avatars/<your id>/<file>.jpg.
 
 alter table public.profiles
   add column bio text check (char_length(bio) <= 160),
-  add column avatar_photo_id uuid references public.photos (id) on delete set null,
+  add column avatar_path text check (avatar_path is null or split_part(avatar_path, '/', 1) = id::text),
   -- Photos across on the profile: 3 = Grid, 2 = Big, 1 = Stack.
   add column profile_layout smallint not null default 3 check (profile_layout in (1, 2, 3));
 
-create or replace function public.check_avatar() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if new.avatar_photo_id is not null
-     and new.avatar_photo_id is distinct from old.avatar_photo_id
-     and not exists (select 1 from photo_subjects
-                     where photo_id = new.avatar_photo_id
-                       and subject_id = new.id
-                       and status = 'approved') then
-    raise exception 'Your profile picture must be an approved photo of you';
-  end if;
-  return new;
-end $$;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', false, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;
 
-create trigger profiles_check_avatar before insert or update of avatar_photo_id on public.profiles
-  for each row execute function public.check_avatar();
+create policy "upload your own profile picture"
+  on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- Removing a photo from your profile also clears it as your profile picture.
-create or replace function public.clear_avatar_on_remove() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if old.status = 'approved' and new.status <> 'approved' then
-    update profiles set avatar_photo_id = null
-    where id = new.subject_id and avatar_photo_id = new.photo_id;
-  end if;
-  return new;
-end $$;
+create policy "signed-in users can see profile pictures"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'avatars');
 
-create trigger photo_subjects_clear_avatar after update of status on public.photo_subjects
-  for each row execute function public.clear_avatar_on_remove();
+create policy "delete your own profile pictures"
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- Counts shown on a profile.
 create or replace function public.profile_stats(p_user_id uuid)

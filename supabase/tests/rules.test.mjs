@@ -107,18 +107,15 @@ fails('C may not delete A\'s files', await as(C, `delete from storage.objects wh
 
 const p2 = (await db.query(`select id from photos where storage_path=$1`, [`${A}/p2.jpg`])).rows[0].id;
 ok('B declines p2, gets file path', await as(B, `select decide_photo($1,'declined') as path`, [p2]), [{ path: `${A}/p2.jpg` }]);
-fails('declined photo cannot be profile picture', await as(B, `update profiles set avatar_photo_id=$1 where id=$2 returning id`, [p2, B]));
 
-await upload(`${A}/p4.jpg`);
-const p4 = (await as(A, submit, [`${A}/p4.jpg`, h('f'), 'razzi_camera', now(), [B]]))[0].id;
-fails('pending photo cannot be profile picture', await as(B, `update profiles set avatar_photo_id=$1 where id=$2 returning id`, [p4, B]));
-fails('someone else\'s photo cannot be your picture', await as(C, `update profiles set avatar_photo_id=$1 where id=$2 returning id`, [p4, C]));
-await as(B, `select decide_photo($1,'approved')`, [p4]);
-ok('approved photo as profile picture, plus bio', await as(B, `update profiles set avatar_photo_id=$1, bio='hi' where id=$2 returning bio`, [p4, B]), [{ bio: 'hi' }]);
-ok('B stats', await as(C, `select * from profile_stats($1)`, [B]), [{ photos_of: 1, followers: 1, following: 0, photos_taken: 0 }]);
-ok('A stats', await as(C, `select * from profile_stats($1)`, [A]), [{ photos_of: 0, followers: 1, following: 1, photos_taken: 1 }]);
-await as(B, `select decide_photo($1,'removed')`, [p4]);
-ok('removing the photo clears the profile picture', await as(B, `select avatar_photo_id from profiles where id=$1`, [B]), [{ avatar_photo_id: null }]);
+await db.exec(`insert into storage.objects(bucket_id,name) values ('avatars','${B}/me.jpg')`);
+ok('B sets own profile picture and bio', await as(B, `update profiles set avatar_path=$1, bio='hi' where id=$2 returning bio`, [`${B}/me.jpg`, B]), [{ bio: 'hi' }]);
+fails('profile picture must be in your own folder', await as(B, `update profiles set avatar_path=$1 where id=$2 returning id`, [`${A}/x.jpg`, B]));
+ok('C can see profile pictures', await as(C, `select count(*)::int n from storage.objects where bucket_id='avatars'`), [{ n: 1 }]);
+fails('C cannot upload into B\'s avatar folder', await as(C, `insert into storage.objects(bucket_id,name) values ('avatars',$1) returning name`, [`${B}/evil.jpg`]));
+fails('C cannot delete B\'s profile picture', await as(C, `delete from storage.objects where bucket_id='avatars' and name=$1 returning name`, [`${B}/me.jpg`]));
+ok('B stats', await as(C, `select * from profile_stats($1)`, [B]), [{ photos_of: 0, followers: 1, following: 0, photos_taken: 0 }]);
+ok('A stats', await as(C, `select * from profile_stats($1)`, [A]), [{ photos_of: 0, followers: 1, following: 1, photos_taken: 0 }]);
 
 ok('layout 2 saved', await as(B, `update profiles set profile_layout=2 where id=$1 returning profile_layout`, [B]), [{ profile_layout: 2 }]);
 fails('layout 5 rejected', await as(B, `update profiles set profile_layout=5 where id=$1`, [B]));
