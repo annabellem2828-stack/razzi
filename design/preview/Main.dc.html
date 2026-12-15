@@ -314,6 +314,16 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
 <div style="align-self: {{m.side}}; max-width: 75%; background: {{m.bg}}; color: #1D1F1A; border-radius: 18px; padding: 9px 13px; font-size: 15px; line-height: 20px">{{m.text}}</div>
 </sc-for>
+<sc-for list="{{chatDone}}" as="d" hint-placeholder-count="0">
+<p style="align-self: center; margin: 4px 0; color: #6B6E66; font-size: 12px; font-weight: 600">{{d.text}}</p>
+</sc-for>
+<sc-for list="{{chatRazzis}}" as="p" hint-placeholder-count="1">
+<div style="align-self: flex-start; width: 72%; background: #F3EEFC; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0 2px; font-size: 13px; font-weight: 700; color: #4B3B7A">{{p.title}}</p>
+<div style="height: 200px; border-radius: 12px; background: {{p.bg}}"></div>
+<div style="display: flex; gap: 6px"><button onClick="{{p.decline}}" style="flex: 1; background: #FFFFFF; color: #1D1F1A; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; min-height: 40px">Decline</button><button onClick="{{p.approve}}" style="flex: 1.4; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; min-height: 40px">Add to profile</button></div>
+</div>
+</sc-for>
 </div>
 <div style="display: flex; gap: 8px; padding: 10px 16px 28px; border-top: 1px solid #ECEAF2">
 <label style="flex: 1"><span style="position: absolute; left: -9999px">Message</span><input value="{{chatDraft}}" onInput="{{setChatDraft}}" placeholder="Message" style="width: 100%; box-sizing: border-box; background: #F7F6FA; color: #1D1F1A; border: 0; border-radius: 20px; padding: 12px 14px; font-size: 15px; font-family: inherit"></label>
@@ -411,7 +421,7 @@ class Component extends DCLogic {
     const tabDefs = [['camera', 'Snap', ''], ['inbox', 'Approve', badge ? String(badge) : ''], ['feed', 'Feed', ''], ['chats', 'Chats', ''], ['profile', 'Me', '']];
     const decide = (id, ok) => {
       const p = s.pending.find((x) => x.id === id);
-      this.setState({ pending: s.pending.filter((x) => x.id !== id), profile: ok ? [{ id, by: p.by, bg: p.bg }, ...s.profile] : s.profile });
+      this.setState({ pending: s.pending.filter((x) => x.id !== id), profile: ok ? [{ id, by: p.by, bg: p.bg }, ...s.profile] : s.profile, decided: [...(s.decided || []), { by: p.by, ok }] });
     };
     return {
       showCamera: s.screen === 'camera', showRecent: s.screen === 'recent', showSend: s.screen === 'send',
@@ -430,7 +440,9 @@ class Component extends DCLogic {
       openChatWithUser: () => this.setState({ screen: 'chat', chatWith: viewed.id, chatDraft: '', chatInfo: false, followMenu: false }),
       chatInfo: !!s.chatInfo, chatInfoBg: s.chatInfo ? '#E4DAF7' : '#F3EEFC', toggleChatInfo: () => this.setState({ chatInfo: !s.chatInfo }),
       openChatUser: () => this.setState({ screen: 'user', viewUser: chatUser.id, back2: 'chat' }),
-      chatList: Object.keys(s.chats).map((id) => { const m = s.chats[id]; const last = m[m.length - 1]; return { name: profiles[id].name, bg: profiles[id].bg, last: (last.from === 'me' ? 'You: ' : '') + last.text, when: last.when || 'now', open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '' }) }; }),
+      chatList: Object.keys(s.chats).map((id) => { const m = s.chats[id]; const last = m[m.length - 1]; return { name: profiles[id].name, bg: profiles[id].bg, last: s.pending.some((p) => p.by === id) ? 'Razzied you · tap to approve' : (last.from === 'me' ? 'You: ' : '') + last.text, when: last.when || 'now', open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '' }) }; }),
+      chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, title: (realName[p.by] || p.by) + ' razzied you · ' + p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
+      chatDone: (s.decided || []).filter((d) => d.by === s.chatWith).map((d) => ({ text: d.ok ? 'You added ' + (realName[d.by] || d.by) + '\u2019s razzi to your profile' : 'You declined ' + (realName[d.by] || d.by) + '\u2019s razzi' })),
       messages: (s.chats[s.chatWith] || []).map((m) => ({ text: m.text, side: m.from === 'me' ? 'flex-end' : 'flex-start', bg: m.from === 'me' ? '#E4DAF7' : '#F7F6FA' })),
       chatDraft: s.chatDraft, setChatDraft: (e) => this.setState({ chatDraft: e.target.value }),
       sendChat: () => { const t = s.chatDraft.trim(); if (!t) return; const list = [...(s.chats[s.chatWith] || []), { from: 'me', text: t, when: 'now' }]; this.setState({ chatDraft: '', chats: { ...s.chats, [s.chatWith]: list } }); },

@@ -1,13 +1,22 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, colors, ErrorText, Field } from '../../components/ui';
-import { getProfileById, getRelationship, listMessages, sendMessage, unsendMessage, watchMessages } from '../../lib/api';
+import {
+  decidePhoto,
+  getPendingForMe,
+  getProfileById,
+  getRelationship,
+  listMessages,
+  sendMessage,
+  unsendMessage,
+  watchMessages,
+} from '../../lib/api';
 import { useMyId } from '../../lib/auth';
-import type { Message, Profile, Relationship } from '../../lib/types';
+import type { Message, Profile, ProfilePhoto, Relationship } from '../../lib/types';
 
-/** A one-to-one chat. Long-press your own message to unsend it. */
+/** A one-to-one chat. Razzis they took of you show up here to approve. Long-press your own message to unsend it. */
 export default function Chat() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
   const myId = useMyId();
@@ -16,14 +25,23 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState('');
   const [showInfo, setShowInfo] = useState(false);
+  const [razzis, setRazzis] = useState<ProfilePhoto[]>([]);
+  const [decided, setDecided] = useState<string[]>([]);
+  const [deciding, setDeciding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const list = useRef<FlatList<Message>>(null);
 
   const load = useCallback(async () => {
     try {
-      const [p, r, m] = await Promise.all([getProfileById(userId), getRelationship(userId), listMessages(myId, userId)]);
+      const [p, r, m, pending] = await Promise.all([
+        getProfileById(userId),
+        getRelationship(userId),
+        listMessages(myId, userId),
+        getPendingForMe(myId),
+      ]);
       setOther(p);
+      setRazzis(pending.filter((x) => x.photographer.id === userId));
       setTogether(r);
       setMessages(m);
     } catch (e) {
@@ -51,6 +69,21 @@ export default function Chat() {
       setError(msg.includes('row-level security') ? 'You can only message people when one of you follows the other.' : msg);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function decide(photo: ProfilePhoto, decision: 'approved' | 'declined') {
+    setDeciding(photo.photoId);
+    setError(null);
+    try {
+      await decidePhoto(photo.photoId, decision);
+      setRazzis((old) => old.filter((x) => x.photoId !== photo.photoId));
+      setDecided((old) => [...old, decision === 'approved' ? 'You added their razzi to your profile' : 'You declined their razzi']);
+      setTogether(await getRelationship(userId));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDeciding(null);
     }
   }
 
@@ -123,6 +156,30 @@ export default function Chat() {
         ListEmptyComponent={
           <Text style={[s.sub, { textAlign: 'center' }]}>{messages ? `Say hi to ${name || 'them'}.` : 'Loading…'}</Text>
         }
+        ListFooterComponent={
+          <View style={{ gap: 8, marginTop: 6 }}>
+            {decided.map((d, i) => (
+              <Text key={i} style={[s.sub, { textAlign: 'center' }]}>
+                {d}
+              </Text>
+            ))}
+            {razzis.map((r) => (
+              <View key={r.photoId} style={s.razzi}>
+                <Text style={s.razziTitle}>{name} razzied you</Text>
+                {r.imageUrl ? <Image source={{ uri: r.imageUrl }} style={s.razziImage} /> : null}
+                {r.caption ? <Text style={s.infoLine}>{r.caption}</Text> : null}
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button label="Decline" kind="secondary" onPress={() => decide(r, 'declined')} busy={deciding === r.photoId} />
+                  </View>
+                  <View style={{ flex: 1.4 }}>
+                    <Button label="Add to profile" onPress={() => decide(r, 'approved')} busy={deciding === r.photoId} />
+                  </View>
+                </View>
+              </View>
+            ))}
+          </View>
+        }
         renderItem={({ item }) => {
           const mine = item.sender_id === myId;
           return (
@@ -143,6 +200,9 @@ export default function Chat() {
 }
 
 const s = StyleSheet.create({
+  razzi: { alignSelf: 'flex-start', width: '78%', padding: 10, gap: 8, borderRadius: 18, backgroundColor: colors.accentSoft },
+  razziTitle: { color: colors.accentText, fontWeight: '700', fontSize: 13 },
+  razziImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: 12, backgroundColor: colors.card },
   infoButton: {
     width: 30,
     height: 30,

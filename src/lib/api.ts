@@ -360,11 +360,17 @@ export async function getProfileById(id: string): Promise<Profile | null> {
   return check(await supabase.from('profiles').select(PROFILE_COLS).eq('id', id).maybeSingle());
 }
 
-export async function listChats(): Promise<ChatSummary[]> {
-  const rows = check(await supabase.rpc('my_chats')) as
-    | { other_id: string; body: string; from_me: boolean; created_at: string }[]
-    | null;
-  if (!rows?.length) return [];
+/** Chats, newest first. Someone with a razzi waiting for you shows up even before you've messaged. */
+export async function listChats(myId: string): Promise<ChatSummary[]> {
+  const [chatRows, pending] = await Promise.all([supabase.rpc('my_chats'), getPendingForMe(myId)]);
+  const rows = [...((check(chatRows) as { other_id: string; body: string; from_me: boolean; created_at: string }[] | null) ?? [])];
+  for (const p of pending) {
+    const i = rows.findIndex((r) => r.other_id === p.photographer.id);
+    const row = { other_id: p.photographer.id, body: 'Razzied you · tap to approve', from_me: false, created_at: p.takenAt };
+    if (i < 0) rows.push(row);
+    else rows[i] = { ...row, created_at: rows[i].created_at > p.takenAt ? rows[i].created_at : p.takenAt };
+  }
+  if (!rows.length) return [];
   const people = check(await supabase.from('profiles').select(PROFILE_COLS).in('id', rows.map((r) => r.other_id))) as Profile[];
   const byId = new Map(people.map((p) => [p.id, p]));
   return rows

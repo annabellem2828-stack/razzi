@@ -5,16 +5,18 @@ import { FlatList } from 'react-native';
 import { PersonRow } from '../../components/PersonRow';
 import { Body, colors, ErrorText } from '../../components/ui';
 import { listChats } from '../../lib/api';
+import { useMyId } from '../../lib/auth';
 import type { ChatSummary } from '../../lib/types';
 
 /** Your conversations, newest first. Start one from someone's profile. */
 export default function Chats() {
+  const myId = useMyId();
   const [chats, setChats] = useState<ChatSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    listChats().then(setChats, (e) => setError(e.message));
-  }, []);
+    listChats(myId).then(setChats, (e) => setError(e.message));
+  }, [myId]);
 
   useFocusEffect(load);
 
