@@ -12,18 +12,18 @@ iPhone first; the same code runs on Android.
 | --- | --- |
 | Sign in | Email one-time code (no passwords) |
 | Pick a username | No profile photo to choose: other people take those |
-| Snap (home) | The Razzi camera. The Approve tab shows how many follow requests and photos are waiting. Take a photo, then tag who's in it |
+| Snap (home) | The Razzi camera. The Approve tab icon shows how many follow requests and photos are waiting, inside the circle. Take a photo, then tag who's in it |
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
 | Send | Tag people you follow and add a caption, which starts with their names ("Maya caught mid-laugh…"); a timer shows how long you have left |
 | Approve | Follow requests and new followers: the newest of each, with Show more for the rest. Then photos of you waiting for approval |
-| Feed | New photos on the profiles of people you follow, with captions. Tap either name to open that profile. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
+| Feed | New photos on the profiles of people you follow, with captions, and a Following / Friends switch (friends = people who follow you back). Tap either name to open that profile. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
 | Me | Your picture, name, followers and following on one line, bio, then two sections: Photos of me and Taken by me |
 | Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, followers and following, blocked accounts, sign out |
 | Edit profile | Name, bio, and a profile picture you choose from your photos |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
-| Someone's profile | Follow, Message, block, a "You & them" card (how many times each of you snapped the other), both photo sections; long-press to report |
+| Someone's profile | Follow (Following ▾ opens Unfollow and Block; ⋯ has Block if you don't follow them), Message, both photo sections; long-press to report |
 | Search | The magnifying glass on the Feed. Find people by name or @username; with nothing typed, suggests people the people you follow follow |
-| Chats | Your conversations, newest first. Long-press your own message to unsend it |
+| Chats | Your conversations, newest first. In a chat, the i button shows how many times each of you razzied the other. Long-press your own message to unsend it |
 
 ## How the rules are enforced
 
@@ -36,7 +36,7 @@ The rules live in the database (`supabase/migrations`), so a modified app can't 
 - **Approval first.** A photo is visible only to the photographer and the people tagged until someone approves it. Then the followers of whoever approved it, and the photographer's followers ("Taken by me"), can see it.
 - **Decline or remove.** When nobody tagged wants a photo, it is marked deleted and the app deletes the image file.
 - **Likes and comments.** Only on photos someone approved, and only by people who can see them. You can delete your own comments, and the people in a photo (and its photographer) can delete any comment on it.
-- **Chat.** Only the two people in a chat can read it. You can message someone when either of you follows the other and neither has blocked the other; you can unsend your own messages. Blocking hides the chat and the "You & them" counts.
+- **Chat.** Only the two people in a chat can read it. You can message someone when either of you follows the other and neither has blocked the other; you can unsend your own messages. Blocking hides the chat and the razzi counts.
 - **Profile picture.** Your own choice, stored in a separate `avatars` bucket in your own folder; only signed-in users can see it.
 - **Privacy.** Images are re-encoded before upload, which drops GPS and other metadata. The storage bucket is private and images are shown through short-lived signed links.
 

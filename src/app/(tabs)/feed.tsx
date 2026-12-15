@@ -4,8 +4,9 @@ import { useCallback, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Caption } from '../../components/Caption';
+import { Segmented } from '../../components/Segmented';
 import { Body, colors, ErrorText, Screen } from '../../components/ui';
-import { getEngagement, getFeed, setLiked, type Engagement } from '../../lib/api';
+import { getEngagement, getFeed, getFollowState, setLiked, type Engagement } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 
@@ -16,16 +17,20 @@ function timeAgo(iso: string): string {
   return `${Math.round(mins / 1440)}d`;
 }
 
-/** New photos added to the profiles of people I follow. */
+/** New photos added to the profiles of people I follow. Friends = people who follow you back. */
 export default function Feed() {
   const myId = useMyId();
   const [items, setItems] = useState<ProfilePhoto[] | null>(null);
   const [likes, setLikes] = useState<Record<string, Engagement>>({});
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'following' | 'friends'>('following');
+  const [friends, setFriends] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     try {
-      const feed = await getFeed(myId);
+      const [feed, follows] = await Promise.all([getFeed(myId), getFollowState(myId)]);
+      const followerIds = new Set(follows.followers.map((p) => p.id));
+      setFriends(new Set(follows.following.filter((p) => followerIds.has(p.id)).map((p) => p.id)));
       setItems(feed);
       setLikes(await getEngagement([...new Set(feed.map((p) => p.photoId))], myId));
     } catch (e) {
@@ -55,13 +60,29 @@ export default function Feed() {
     <Screen>
       <ErrorText error={error} />
       <FlatList
-        data={items ?? []}
+        data={(items ?? []).filter(
+          (p) => filter === 'following' || friends.has(p.subject.id) || friends.has(p.photographer.id),
+        )}
         keyExtractor={(p) => `${p.photoId}:${p.subject.id}`}
         refreshing={items === null}
         onRefresh={load}
         contentContainerStyle={{ gap: 24, paddingBottom: 24 }}
+        ListHeaderComponent={
+          <Segmented
+            options={[
+              { value: 'following', label: 'Following' },
+              { value: 'friends', label: 'Friends' },
+            ]}
+            value={filter}
+            onChange={setFilter}
+          />
+        }
         ListEmptyComponent={
-          <Body muted>{items === null ? 'Loading…' : 'Quiet in here. Follow people and snap them to get things going.'}</Body>
+          <Body muted>{items === null
+              ? 'Loading…'
+              : filter === 'friends'
+                ? 'Nothing from friends yet. Friends are people you follow who follow you back.'
+                : 'Quiet in here. Follow people and snap them to get things going.'}</Body>
         }
         renderItem={({ item }) => {
           const e = likes[item.photoId] ?? { likes: 0, likedByMe: false };

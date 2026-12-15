@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, Pressable, Text, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
@@ -12,13 +12,12 @@ import {
   getProfileByUsername,
   getProfilePhotos,
   getRelation,
-  getRelationship,
   getTakenBy,
   reportPhoto,
   unfollow,
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
-import type { Profile, ProfilePhoto, Relationship } from '../../lib/types';
+import type { Profile, ProfilePhoto } from '../../lib/types';
 
 type Section = 'of' | 'by';
 
@@ -29,7 +28,6 @@ export default function UserProfile() {
   const [user, setUser] = useState<Profile | null>(null);
   const [relation, setRelation] = useState<'none' | 'pending' | 'accepted'>('none');
   const [theyFollowMe, setTheyFollowMe] = useState(false);
-  const [together, setTogether] = useState<Relationship | null>(null);
   const [section, setSection] = useState<Section>('of');
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,14 +39,9 @@ export default function UserProfile() {
       const u = await getProfileByUsername(username);
       setUser(u);
       if (!u) return setPhotos([]);
-      const [mine, theirs, rel] = await Promise.all([
-        getRelation(myId, u.id),
-        getRelation(u.id, myId),
-        u.id === myId ? Promise.resolve(null) : getRelationship(u.id),
-      ]);
+      const [mine, theirs] = await Promise.all([getRelation(myId, u.id), getRelation(u.id, myId)]);
       setRelation(mine);
       setTheyFollowMe(theirs === 'accepted');
-      setTogether(rel);
       setPhotos(section === 'of' ? await getProfilePhotos(u.id) : await getTakenBy(u.id));
     } catch (e) {
       setError((e as Error).message);
@@ -97,10 +90,32 @@ export default function UserProfile() {
     ]);
   }
 
-  const followLabel = relation === 'accepted' ? 'Following' : relation === 'pending' ? 'Requested' : 'Follow';
+  const followLabel = relation === 'accepted' ? 'Following ▾' : relation === 'pending' ? 'Requested ▾' : 'Follow';
+
+  /** Following ▾ (or ⋯ when you don't follow them) opens Unfollow / Block. */
+  function openMenu() {
+    if (!user) return;
+    const actions: { text: string; run: () => void; destructive?: boolean }[] = [];
+    if (relation !== 'none') actions.push({ text: relation === 'pending' ? 'Cancel request' : 'Unfollow', run: toggleFollow });
+    actions.push({ text: 'Block', run: block, destructive: true });
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: [...actions.map((a) => a.text), 'Cancel'],
+          cancelButtonIndex: actions.length,
+          destructiveButtonIndex: actions.findIndex((a) => a.destructive),
+        },
+        (i) => actions[i]?.run(),
+      );
+    } else {
+      Alert.alert(`@${user.username}`, undefined, [
+        ...actions.map((a) => ({ text: a.text, onPress: a.run, style: a.destructive ? ('destructive' as const) : undefined })),
+        { text: 'Cancel', style: 'cancel' as const },
+      ]);
+    }
+  }
   const isMe = user?.id === myId;
   const canMessage = !isMe && (relation === 'accepted' || theyFollowMe);
-  const name = user ? user.display_name || user.username : '';
 
   return (
     <Screen>
@@ -126,26 +141,28 @@ export default function UserProfile() {
             <ProfileHeader profile={user} reloadKey={photos}>
               <ErrorText error={error} />
               {!isMe ? (
-                <View style={{ gap: 12 }}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        label={followLabel}
-                        kind={relation === 'none' ? 'primary' : 'secondary'}
-                        onPress={toggleFollow}
-                        busy={busy}
-                      />
-                    </View>
-                    {canMessage ? (
-                      <View style={{ flex: 1 }}>
-                        <Button label="Message" kind="primary" onPress={() => router.push(`/chat/${user.id}`)} />
-                      </View>
-                    ) : null}
-                    <View style={{ flex: canMessage ? 0.7 : 0.5 }}>
-                      <Button label="Block" kind="secondary" onPress={block} />
-                    </View>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      label={followLabel}
+                      kind={relation === 'none' ? 'primary' : 'secondary'}
+                      onPress={relation === 'none' ? toggleFollow : openMenu}
+                      busy={busy}
+                    />
                   </View>
-                  {together ? <YouAndThem name={name} r={together} /> : null}
+                  {canMessage ? (
+                    <View style={{ flex: 1 }}>
+                      <Button label="Message" kind="primary" onPress={() => router.push(`/chat/${user.id}`)} />
+                    </View>
+                  ) : null}
+                  {relation === 'none' ? (
+                    <Pressable
+                      onPress={openMenu}
+                      accessibilityLabel="More"
+                      style={{ width: 48, borderRadius: 12, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ color: colors.accentText, fontSize: 18, fontWeight: '800' }}>⋯</Text>
+                    </Pressable>
+                  ) : null}
                 </View>
               ) : null}
               <Segmented
@@ -166,32 +183,3 @@ export default function UserProfile() {
   );
 }
 
-/** How many times each of you snapped the other. */
-function YouAndThem({ name, r }: { name: string; r: Relationship }) {
-  const since = r.firstSnap
-    ? `First snap: ${new Date(r.firstSnap).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
-    : 'No snaps between you yet.';
-  return (
-    <View style={s.card}>
-      <Text style={s.cardTitle}>You & {name}</Text>
-      <View style={{ flexDirection: 'row' }}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.num}>{r.theySnappedMe}</Text>
-          <Text style={s.small}>{name} snapped you</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.num}>{r.iSnappedThem}</Text>
-          <Text style={s.small}>you snapped {name}</Text>
-        </View>
-      </View>
-      <Text style={s.small}>{since}</Text>
-    </View>
-  );
-}
-
-const s = StyleSheet.create({
-  card: { borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 14, gap: 8 },
-  cardTitle: { color: colors.text, fontWeight: '800', fontSize: 15 },
-  num: { color: colors.accentText, fontWeight: '800', fontSize: 22 },
-  small: { color: colors.muted, fontSize: 13 },
-});

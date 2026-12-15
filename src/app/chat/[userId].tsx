@@ -15,6 +15,7 @@ export default function Chat() {
   const [together, setTogether] = useState<Relationship | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState('');
+  const [showInfo, setShowInfo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const list = useRef<FlatList<Message>>(null);
@@ -81,15 +82,36 @@ export default function Chat() {
           headerTitle: () => (
             <Pressable onPress={() => other && router.push(`/user/${other.username}`)}>
               <Text style={s.title}>{name}</Text>
-              {together ? (
-                <Text style={s.sub}>
-                  snapped you {together.theySnappedMe} · you snapped them {together.iSnappedThem}
-                </Text>
-              ) : null}
+            </Pressable>
+          ),
+          headerRight: () => (
+            <Pressable
+              onPress={() => setShowInfo((v) => !v)}
+              accessibilityLabel="Show razzi stats"
+              hitSlop={10}
+              style={[s.infoButton, showInfo && { backgroundColor: colors.primary }]}>
+              <Text style={s.infoText}>i</Text>
             </Pressable>
           ),
         }}
       />
+      {showInfo && together ? (
+        <View style={s.info}>
+          <View style={{ flexDirection: 'row', gap: 18 }}>
+            <Text style={s.infoLine}>
+              <Text style={s.infoNum}>{together.theySnappedMe}</Text> razzied you
+            </Text>
+            <Text style={s.infoLine}>
+              <Text style={s.infoNum}>{together.iSnappedThem}</Text> you razzied
+            </Text>
+          </View>
+          <Text style={s.sub}>
+            {together.firstSnap
+              ? `First razzi: ${new Date(together.firstSnap).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
+              : 'No razzis between you yet.'}
+          </Text>
+        </View>
+      ) : null}
       <FlatList
         ref={list}
         style={{ flex: 1 }}
@@ -99,7 +121,7 @@ export default function Chat() {
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
         ListHeaderComponent={<ErrorText error={error} />}
         ListEmptyComponent={
-          messages ? <Text style={s.sub}>Say hi to {name || 'them'}.</Text> : <Text style={s.sub}>Loading…</Text>
+          <Text style={[s.sub, { textAlign: 'center' }]}>{messages ? `Say hi to ${name || 'them'}.` : 'Loading…'}</Text>
         }
         renderItem={({ item }) => {
           const mine = item.sender_id === myId;
@@ -121,8 +143,20 @@ export default function Chat() {
 }
 
 const s = StyleSheet.create({
+  infoButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoText: { color: colors.accentText, fontWeight: '800', fontStyle: 'italic', fontSize: 15, fontFamily: 'Georgia' },
+  info: { margin: 12, marginBottom: 0, padding: 12, borderRadius: 14, backgroundColor: colors.accentSoft, gap: 4 },
+  infoLine: { color: colors.text, fontSize: 14 },
+  infoNum: { color: colors.accentText, fontWeight: '800', fontSize: 17 },
   title: { color: colors.text, fontWeight: '800', fontSize: 16, textAlign: 'center' },
-  sub: { color: colors.muted, fontSize: 12, textAlign: 'center' },
+  sub: { color: colors.muted, fontSize: 12 },
   bubble: { maxWidth: '78%', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 16 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.primary },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.card },

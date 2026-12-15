@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Tabs } from 'expo-router/tabs';
-import { Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '../../components/ui';
 import { getFollowState, getPendingForMe } from '../../lib/api';
@@ -15,6 +15,19 @@ const icon = (name: IconName) =>
     const n = focused ? (name.replace('-outline', '') as IconName) : name;
     return <Ionicons name={n} size={24} color={focused ? colors.accent : colors.muted} />;
   };
+
+/** Approve tab icon: the number waiting inside a circle, or a check mark when nothing is waiting. */
+function approveIcon(count: number) {
+  return function ApproveIcon({ focused }: { focused: boolean }) {
+    const c = focused ? colors.accent : colors.muted;
+    if (!count) return <Ionicons name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={24} color={c} />;
+    return (
+      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: c, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: c, fontSize: count > 9 ? 9 : 12, fontWeight: '800' }}>{count > 99 ? '99+' : count}</Text>
+      </View>
+    );
+  };
+}
 
 /** Number shown on the Approve tab: follow requests plus photos waiting for you. */
 function useApproveCount() {
@@ -64,7 +77,7 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: icon('checkmark-circle-outline'), tabBarBadge: approve.count || undefined, tabBarBadgeStyle: { backgroundColor: colors.accent } }} />
+      <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: approveIcon(approve.count) }} />
       <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('chatbubbles-outline') }} />
       <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('person-outline') }} />
     </Tabs>
