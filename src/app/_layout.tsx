@@ -33,6 +33,7 @@ function RootStack() {
         <Stack.Screen name="comments/[photoId]" options={{ title: 'Comments', presentation: 'modal' }} />
         <Stack.Screen name="likes/[photoId]" options={{ title: 'Likes', presentation: 'modal' }} />
         <Stack.Screen name="user/[username]" options={{ title: '' }} />
+        <Stack.Screen name="chat/[userId]" options={{ title: '' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

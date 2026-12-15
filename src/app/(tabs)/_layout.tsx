@@ -22,6 +22,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Snap', headerShown: false, tabBarIcon: icon('📸') }} />
       <Tabs.Screen name="feed" options={{ title: 'Feed', tabBarIcon: icon('🏠') }} />
       <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: icon('✅') }} />
+      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('💬') }} />
       <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('🙂') }} />
     </Tabs>
   );

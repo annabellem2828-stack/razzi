@@ -1,23 +1,24 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { Segmented } from '../../components/Segmented';
-import { Button, ErrorText, Screen } from '../../components/ui';
+import { Button, colors, ErrorText, Screen } from '../../components/ui';
 import {
   blockUser,
   follow,
   getProfileByUsername,
   getProfilePhotos,
   getRelation,
+  getRelationship,
   getTakenBy,
   reportPhoto,
   unfollow,
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
-import type { Profile, ProfilePhoto } from '../../lib/types';
+import type { Profile, ProfilePhoto, Relationship } from '../../lib/types';
 
 type Section = 'of' | 'by';
 
@@ -27,6 +28,8 @@ export default function UserProfile() {
   const myId = useMyId();
   const [user, setUser] = useState<Profile | null>(null);
   const [relation, setRelation] = useState<'none' | 'pending' | 'accepted'>('none');
+  const [theyFollowMe, setTheyFollowMe] = useState(false);
+  const [together, setTogether] = useState<Relationship | null>(null);
   const [section, setSection] = useState<Section>('of');
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +41,14 @@ export default function UserProfile() {
       const u = await getProfileByUsername(username);
       setUser(u);
       if (!u) return setPhotos([]);
-      setRelation(await getRelation(myId, u.id));
+      const [mine, theirs, rel] = await Promise.all([
+        getRelation(myId, u.id),
+        getRelation(u.id, myId),
+        u.id === myId ? Promise.resolve(null) : getRelationship(u.id),
+      ]);
+      setRelation(mine);
+      setTheyFollowMe(theirs === 'accepted');
+      setTogether(rel);
       setPhotos(section === 'of' ? await getProfilePhotos(u.id) : await getTakenBy(u.id));
     } catch (e) {
       setError((e as Error).message);
@@ -89,6 +99,8 @@ export default function UserProfile() {
 
   const followLabel = relation === 'accepted' ? 'Following' : relation === 'pending' ? 'Requested' : 'Follow';
   const isMe = user?.id === myId;
+  const canMessage = !isMe && (relation === 'accepted' || theyFollowMe);
+  const name = user ? user.display_name || user.username : '';
 
   return (
     <Screen>
@@ -114,18 +126,26 @@ export default function UserProfile() {
             <ProfileHeader profile={user} reloadKey={photos}>
               <ErrorText error={error} />
               {!isMe ? (
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 2 }}>
-                    <Button
-                      label={followLabel}
-                      kind={relation === 'none' ? 'primary' : 'secondary'}
-                      onPress={toggleFollow}
-                      busy={busy}
-                    />
+                <View style={{ gap: 12 }}>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <View style={{ flex: 1 }}>
+                      <Button
+                        label={followLabel}
+                        kind={relation === 'none' ? 'primary' : 'secondary'}
+                        onPress={toggleFollow}
+                        busy={busy}
+                      />
+                    </View>
+                    {canMessage ? (
+                      <View style={{ flex: 1 }}>
+                        <Button label="Message" kind="primary" onPress={() => router.push(`/chat/${user.id}`)} />
+                      </View>
+                    ) : null}
+                    <View style={{ flex: canMessage ? 0.7 : 0.5 }}>
+                      <Button label="Block" kind="secondary" onPress={block} />
+                    </View>
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Button label="Block" kind="secondary" onPress={block} />
-                  </View>
+                  {together ? <YouAndThem name={name} r={together} /> : null}
                 </View>
               ) : null}
               <Segmented
@@ -145,3 +165,33 @@ export default function UserProfile() {
     </Screen>
   );
 }
+
+/** How many times each of you snapped the other. */
+function YouAndThem({ name, r }: { name: string; r: Relationship }) {
+  const since = r.firstSnap
+    ? `First snap: ${new Date(r.firstSnap).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
+    : 'No snaps between you yet.';
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle}>You & {name}</Text>
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.num}>{r.theySnappedMe}</Text>
+          <Text style={s.small}>{name} snapped you</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.num}>{r.iSnappedThem}</Text>
+          <Text style={s.small}>you snapped {name}</Text>
+        </View>
+      </View>
+      <Text style={s.small}>{since}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  card: { borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 14, gap: 8 },
+  cardTitle: { color: colors.text, fontWeight: '800', fontSize: 15 },
+  num: { color: colors.accentText, fontWeight: '800', fontSize: 22 },
+  small: { color: colors.muted, fontSize: 13 },
+});

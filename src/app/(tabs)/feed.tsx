@@ -67,14 +67,16 @@ export default function Feed() {
           const e = likes[item.photoId] ?? { likes: 0, likedByMe: false };
           return (
             <View style={{ gap: 8 }}>
-              <Pressable onPress={() => router.push(`/user/${item.subject.username}`)}>
-                <Text style={s.who}>
+              <View style={s.header}>
+                <Text style={s.who} onPress={() => router.push(`/user/${item.subject.username}`)}>
                   @{item.subject.username}
-                  <Text style={s.meta}>
-                    {'  '}by @{item.photographer.username} · {timeAgo(item.takenAt)}
-                  </Text>
                 </Text>
-              </Pressable>
+                <Text style={s.meta}>by</Text>
+                <Text style={s.by} onPress={() => router.push(`/user/${item.photographer.username}`)}>
+                  @{item.photographer.username}
+                </Text>
+                <Text style={s.meta}>· {timeAgo(item.takenAt)}</Text>
+              </View>
               {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
               <View style={s.actions}>
                 {/* Like counts are hidden: press and hold the heart to see who liked it. */}
@@ -116,6 +118,8 @@ export default function Feed() {
 const s = StyleSheet.create({
   who: { color: colors.text, fontWeight: '800', fontSize: 16 },
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },
+  by: { color: colors.accent, fontWeight: '700', fontSize: 14 },
+  header: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.card },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, minWidth: 44, paddingRight: 8 },

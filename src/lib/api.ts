@@ -1,5 +1,5 @@
 import { AVATAR_BUCKET, PHOTO_BUCKET, supabase } from './supabase';
-import type { Comment, PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats } from './types';
+import type { ChatSummary, Comment, Message, PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats, Relationship } from './types';
 
 const PROFILE_COLS = 'id, username, display_name, bio, avatar_path, profile_layout, is_private';
 
@@ -333,4 +333,74 @@ export async function addComment(photoId: string, myId: string, body: string) {
 
 export async function deleteComment(commentId: string) {
   check(await supabase.from('comments').delete().eq('id', commentId).select());
+}
+
+// ---------------------------------------------------------- you & them, chat
+
+export async function getRelationship(otherId: string): Promise<Relationship> {
+  const rows = check(await supabase.rpc('relationship_stats', { p_other: otherId })) as
+    | { they_snapped_me: number; i_snapped_them: number; first_snap: string | null }[]
+    | null;
+  const r = rows?.[0];
+  return { theySnappedMe: r?.they_snapped_me ?? 0, iSnappedThem: r?.i_snapped_them ?? 0, firstSnap: r?.first_snap ?? null };
+}
+
+export async function getProfileById(id: string): Promise<Profile | null> {
+  return check(await supabase.from('profiles').select(PROFILE_COLS).eq('id', id).maybeSingle());
+}
+
+export async function listChats(): Promise<ChatSummary[]> {
+  const rows = check(await supabase.rpc('my_chats')) as
+    | { other_id: string; body: string; from_me: boolean; created_at: string }[]
+    | null;
+  if (!rows?.length) return [];
+  const people = check(await supabase.from('profiles').select(PROFILE_COLS).in('id', rows.map((r) => r.other_id))) as Profile[];
+  const byId = new Map(people.map((p) => [p.id, p]));
+  return rows
+    .filter((r) => byId.has(r.other_id))
+    .map((r) => ({ other: byId.get(r.other_id)!, body: r.body, fromMe: r.from_me, createdAt: r.created_at }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listMessages(myId: string, otherId: string): Promise<Message[]> {
+  return check(
+    await supabase
+      .from('messages')
+      .select('id, sender_id, recipient_id, body, created_at')
+      .or(`and(sender_id.eq.${myId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${myId})`)
+      .order('created_at', { ascending: true })
+      .limit(500),
+  ) as Message[];
+}
+
+export async function sendMessage(myId: string, otherId: string, body: string): Promise<Message> {
+  return check(
+    await supabase
+      .from('messages')
+      .insert({ sender_id: myId, recipient_id: otherId, body: body.trim() })
+      .select('id, sender_id, recipient_id, body, created_at')
+      .single(),
+  ) as Message;
+}
+
+export async function unsendMessage(id: string) {
+  check(await supabase.from('messages').delete().eq('id', id));
+}
+
+/** Calls onNew for each message sent to me by otherId while the chat is open. Returns a stop function. */
+export function watchMessages(myId: string, otherId: string, onNew: (m: Message) => void): () => void {
+  const channel = supabase
+    .channel(`chat:${myId}:${otherId}`)
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient_id=eq.${myId}` },
+      (payload) => {
+        const m = payload.new as Message;
+        if (m.sender_id === otherId) onNew(m);
+      },
+    )
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

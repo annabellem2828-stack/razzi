@@ -136,9 +136,25 @@ fails('empty comment rejected', await as(C, `insert into comments(photo_id,user_
 ok('A sees the comment', await as(A, `select count(*)::int n from comments where photo_id=$1`, [p5]), [{ n: 1 }]);
 ok('B (in the photo) deletes C\'s comment', await as(B, `delete from comments where photo_id=$1 returning body`, [p5]), [{ body: 'so you' }]);
 ok('C likes the live photo', await as(C, `insert into likes(photo_id,user_id) values ($1,$2) returning 1 as x`, [p5, C]), [{ x: 1 }]);
+// "You & them" counts and chat. Right now: C follows B, p5 (A snapped B) is approved.
+ok('B sees A snapped them once (live, approved)', await as(B, `select they_snapped_me, i_snapped_them from relationship_stats($1)`, [A]),
+   [{ they_snapped_me: (await as(B, `select count(*)::int n from photo_subjects s join photos p on p.id=s.photo_id where s.subject_id=$1 and p.photographer_id=$2 and s.status='approved' and p.deleted_at is null`, [B, A]))[0].n, i_snapped_them: 0 }]);
+ok('A sees the same from the other side', await as(A, `select i_snapped_them > 0 as yes from relationship_stats($1)`, [B]), [{ yes: true }]);
+ok('C messages B (C follows B)', await as(C, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'hey') returning body`, [C, B]), [{ body: 'hey' }]);
+ok('B replies to C (C follows B)', await as(B, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'hi back') returning body`, [B, C]), [{ body: 'hi back' }]);
+fails('cannot send as someone else', await as(C, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'fake') returning id`, [B, C]));
+fails('empty message rejected', await as(C, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'  ') returning id`, [C, B]));
+fails('A cannot read the B and C chat', await as(A, `select body from messages where $1 in (sender_id, recipient_id)`, [C]));
+ok('C chat list shows B, newest first', await as(C, `select other_id, body, from_me from my_chats()`), [{ other_id: B, body: 'hi back', from_me: false }]);
+fails('B cannot unsend C\'s message', await as(B, `delete from messages where sender_id=$1 returning id`, [C]));
+ok('C unsends own message', await as(C, `delete from messages where sender_id=$1 returning body`, [C]), [{ body: 'hey' }]);
+await as(A, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'before block')`, [A, B]);
 ok('B blocks A', await as(B, `insert into blocks values ($1,$2) returning 1 as x`, [B, A]), [{ x: 1 }]);
 ok('follows between A and B are gone', await as(A, `select count(*)::int n from follows where $1 in (follower_id, followee_id) and $2 in (follower_id, followee_id)`, [A, B]), [{ n: 0 }]);
 fails('A cannot ask to follow B after block', await follow(A, B));
+fails('A cannot message B after block', await as(A, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'hi') returning id`, [A, B]));
+ok('blocked chat hidden from B\'s chat list', await as(B, `select count(*)::int n from my_chats() where other_id=$1`, [A]), [{ n: 0 }]);
+ok('no "You & them" counts across a block', await as(B, `select count(*)::int n from relationship_stats($1)`, [A]), [{ n: 0 }]);
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);
