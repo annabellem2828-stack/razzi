@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
+import { joinNames, nameOf } from '../components/Caption';
 import { listSnappable } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { formatCountdown, msLeft } from '../lib/freshness';
@@ -32,11 +33,7 @@ export default function Send() {
 
   const expired = left <= 0;
   // The caption always starts with the names of the people in the photo.
-  const captionPrefix =
-    ((people ?? [])
-      .filter((p) => picked.has(p.id))
-      .map((p) => `@${p.username}`)
-      .join(' ') || '@who') + ' ';
+  const captionPrefix = (joinNames((people ?? []).filter((p) => picked.has(p.id)).map(nameOf)) || 'Name') + ' ';
 
   function toggle(id: string) {
     setPicked((p) => {

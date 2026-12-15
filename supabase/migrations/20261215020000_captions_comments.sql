@@ -1,7 +1,7 @@
 -- Captions and comments.
 -- The caption is the photographer's own words. The app shows it after the
--- names of the people in the photo ("@maya caught mid-laugh…"), so the names
--- always match who approved it.
+-- names of the people in the photo ("Maya caught mid-laugh…"), so the names
+-- always match who is in it.
 
 alter table public.photos
   add column caption text check (char_length(caption) <= 300);

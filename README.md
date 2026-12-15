@@ -14,7 +14,7 @@ iPhone first; the same code runs on Android.
 | Pick a username | No profile photo to choose: other people take those |
 | Snap (home) | The Razzi camera. Take a photo, then tag who's in it |
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
-| Send | Tag people you follow and add a caption, which starts with their names; a timer shows how long you have left |
+| Send | Tag people you follow and add a caption, which starts with their names ("Maya caught mid-laugh…"); a timer shows how long you have left |
 | Approve | Follow requests and new followers: the newest of each, with Show more for the rest. Then photos of you waiting for approval |
 | Feed | New photos on the profiles of people you follow, with captions. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
 | Me | Picture, bio, followers and following, then two sections: Photos of me and Taken by me |

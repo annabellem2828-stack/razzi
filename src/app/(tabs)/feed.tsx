@@ -104,7 +104,7 @@ export default function Feed() {
                   <Ionicons name="chatbubble-outline" size={24} color={colors.text} />
                 </Pressable>
               </View>
-              <Caption usernames={[item.subject.username]} caption={item.caption} />
+              <Caption people={[item.subject]} caption={item.caption} />
             </View>
           );
         }}
