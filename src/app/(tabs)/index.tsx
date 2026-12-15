@@ -49,12 +49,15 @@ export default function CameraScreen() {
             <Text style={s.chipText}>Flip</Text>
           </Pressable>
         </View>
+        <View style={{ gap: 14 }}>
+        <Text style={s.tip}>Snap someone. It goes on their profile, not yours.</Text>
         <View style={s.bottomRow}>
           <Pressable onPress={() => router.push('/recent')} style={s.chip}>
             <Text style={s.chipText}>Last 5 min</Text>
           </Pressable>
           <Pressable accessibilityLabel="Take photo" onPress={snap} style={[s.shutter, busy && { opacity: 0.5 }]} />
           <View style={{ width: 90 }} />
+        </View>
         </View>
       </SafeAreaView>
     </View>
@@ -67,5 +70,6 @@ const s = StyleSheet.create({
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   chip: { backgroundColor: '#0008', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, minWidth: 90, alignItems: 'center' },
   chipText: { color: '#FFFFFF', fontWeight: '700' },
+  tip: { color: '#FFFFFF', fontWeight: '600', fontSize: 15, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 5, borderColor: '#fff', backgroundColor: colors.primary },
 });

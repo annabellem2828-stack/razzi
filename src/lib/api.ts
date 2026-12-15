@@ -134,6 +134,17 @@ export async function blockUser(myId: string, otherId: string) {
   check(await supabase.from('blocks').insert({ blocker_id: myId, blocked_id: otherId }).select());
 }
 
+export async function listBlocked(myId: string): Promise<Profile[]> {
+  const rows = check(
+    await supabase.from('blocks').select(`blocked:profiles!blocks_blocked_id_fkey(${PROFILE_COLS})`).eq('blocker_id', myId),
+  ) as unknown as { blocked: Profile }[];
+  return rows.map((r) => r.blocked).filter(Boolean);
+}
+
+export async function unblockUser(myId: string, otherId: string) {
+  check(await supabase.from('blocks').delete().eq('blocker_id', myId).eq('blocked_id', otherId));
+}
+
 // ---------------------------------------------------------------- photos
 
 const PHOTO_SELECT = `photo_id, status,

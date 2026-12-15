@@ -12,13 +12,13 @@ iPhone first; the same code runs on Android.
 | --- | --- |
 | Sign in | Email one-time code (no passwords) |
 | Pick a username | No profile photo to choose: other people take those |
-| Snap (home) | The Razzi camera. Take a photo, then tag who's in it |
+| Snap (home) | The Razzi camera. The Approve tab shows how many follow requests and photos are waiting. Take a photo, then tag who's in it |
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
 | Send | Tag people you follow and add a caption, which starts with their names ("Maya caught mid-laugh…"); a timer shows how long you have left |
 | Approve | Follow requests and new followers: the newest of each, with Show more for the rest. Then photos of you waiting for approval |
 | Feed | New photos on the profiles of people you follow, with captions. Tap either name to open that profile. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
 | Me | Your picture, name, followers and following on one line, bio, then two sections: Photos of me and Taken by me |
-| Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, sign out |
+| Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, followers and following, blocked accounts, sign out |
 | Edit profile | Name, bio, and a profile picture you choose from your photos |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
 | Someone's profile | Follow, Message, block, a "You & them" card (how many times each of you snapped the other), both photo sections; long-press to report |

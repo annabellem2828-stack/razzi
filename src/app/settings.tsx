@@ -79,6 +79,9 @@ export default function Settings() {
         <Pressable style={[s.row, s.divider]} onPress={() => router.push('/people')}>
           <Text style={s.title}>Followers and following</Text>
         </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/blocked')}>
+          <Text style={s.title}>Blocked accounts</Text>
+        </Pressable>
         <Pressable style={[s.row, s.divider]} onPress={() => supabase.auth.signOut()}>
           <Text style={[s.title, { color: colors.danger }]}>Sign out</Text>
         </Pressable>
