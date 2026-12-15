@@ -5,6 +5,9 @@ import { Alert, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, Styl
 import { Button, colors, ErrorText, Field } from '../../components/ui';
 import {
   decidePhoto,
+  declineText,
+  getDeclines,
+  type Decline,
   getPendingForMe,
   getProfileById,
   getRelationship,
@@ -28,6 +31,7 @@ export default function Chat() {
   const [showInfo, setShowInfo] = useState(false);
   const [razzis, setRazzis] = useState<ProfilePhoto[]>([]);
   const [decided, setDecided] = useState<string[]>([]);
+  const [declines, setDeclines] = useState<Decline[]>([]);
   const [deciding, setDeciding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +45,7 @@ export default function Chat() {
         listMessages(myId, userId),
         getPendingForMe(myId),
       ]);
+      getDeclines(userId).then(setDeclines, () => {});
       setOther(p);
       setRazzis(pending.filter((x) => x.photographer.id === userId));
       markChatRead(userId).catch(() => {});
@@ -83,7 +88,8 @@ export default function Chat() {
     try {
       await decidePhoto(photo.photoId, decision);
       setRazzis((old) => old.filter((x) => x.photoId !== photo.photoId));
-      setDecided((old) => [...old, decision === 'approved' ? 'You added their razzi to your profile' : 'You declined their razzi']);
+      if (decision === 'approved') setDecided((old) => [...old, 'You added their razzi to your profile']);
+      else getDeclines(userId).then(setDeclines, () => {});
       setTogether(await getRelationship(userId));
     } catch (e) {
       setError((e as Error).message);
@@ -163,6 +169,11 @@ export default function Chat() {
         }
         ListFooterComponent={
           <View style={{ gap: 8, marginTop: 6 }}>
+            {[...declines].reverse().map((d) => (
+              <Text key={`${d.photoId}:${d.subject.id}`} style={[s.sub, { textAlign: 'center' }]}>
+                {declineText(d, myId)} · {new Date(d.decidedAt).toLocaleDateString()}
+              </Text>
+            ))}
             {decided.map((d, i) => (
               <Text key={i} style={[s.sub, { textAlign: 'center' }]}>
                 {d}

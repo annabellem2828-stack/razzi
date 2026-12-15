@@ -121,9 +121,23 @@ button{font-family:inherit;cursor:pointer}
 <div style="background: #F7F6FA; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
 <div style="height: 280px; border-radius: 10px; background: {{p.bg}}"></div>
 <p style="margin: 0; font-weight: 700">Taken by @{{p.by}} · {{p.when}}</p>
-<div style="display: flex; gap: 8px"><button onClick="{{p.decline}}" style="flex: 1; background: #ECEAF2; color: #1D1F1A; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 15px">Decline</button><button onClick="{{p.approve}}" style="flex: 1; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 15px">Add to profile</button></div>
+<sc-if value="{{p.hasCaption}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 21px"><span style="font-weight: 800; color: #4B3B7A">Anne</span> {{p.caption}}</p></sc-if>
+<div style="position: relative; display: flex; gap: 8px"><button onClick="{{p.decline}}" style="flex: 1; background: #ECEAF2; color: #1D1F1A; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 15px">Decline</button><span style="flex: 1.3; display: flex; gap: 2px"><button onClick="{{p.approve}}" style="flex: 1; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 12px 0 0 12px; padding: 14px 8px; font-weight: 700; font-size: 15px">Add to profile</button><button onClick="{{p.toggleMenu}}" aria-label="More ways to add" style="width: 40px; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 0 12px 12px 0; font-weight: 800; font-size: 14px">▾</button></span>
+<sc-if value="{{p.menuOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 0; bottom: 54px; background: #FFFFFF; border: 1px solid #ECEAF2; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{p.approveNoCaption}}" style="background: none; border: 0; padding: 13px 16px; font-size: 15px; font-weight: 700; color: #1D1F1A; min-height: 46px; white-space: nowrap">Add without caption</button></div></sc-if>
+</div>
 </div>
 </sc-for>
+<sc-if value="{{hasNotes}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 10px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">UPDATES · {{noteCount}}</p>
+<sc-for list="{{notesShown}}" as="n" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 12px; padding: 4px 0">
+<span style="width: 40px; height: 40px; border-radius: 20px; background: {{n.bg}}; flex-shrink: 0"></span>
+<span style="flex: 1; font-size: 15px">{{n.text}}</span>
+<span style="color: #6B6E66; font-size: 12px">{{n.when}}</span>
+</div>
+</sc-for>
+<sc-if value="{{notesHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleNotes}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{notesMore}}</button></sc-if>
+</sc-if>
 </div>
 </sc-if>
 
@@ -146,6 +160,9 @@ button{font-family:inherit;cursor:pointer}
 <button onClick="{{x.openComments}}" aria-label="Comments" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px; min-height: 44px">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1F1A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
 </button>
+<button onClick="{{x.toggleSave}}" aria-label="{{x.saveLabel}}" aria-pressed="{{x.savedAria}}" style="margin-left: auto; display: flex; align-items: center; background: none; border: 0; padding: 6px 0 6px 8px; min-height: 44px">
+<svg width="22" height="24" viewBox="0 0 22 24" fill="{{x.saveFill}}" stroke="{{x.saveStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h14v18l-7-5-7 5z"></path></svg>
+</button>
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px"><span style="font-weight: 800; color: #4B3B7A">{{x.whoName}}</span> {{x.caption}}</p>
 </div>
@@ -160,7 +177,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
 <h1 style="margin: 0; font-size: 22px; font-weight: 800">Anne</h1>
 <p style="margin: 0; color: #6B6E66; font-size: 14px">@anne</p>
-<p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><span><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</span><span><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</span></p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><button onClick="{{goFriends}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</button><button onClick="{{goFriends}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</button></p>
 </div>
 <button onClick="{{goSettings}}" aria-label="Settings" style="background: #F7F6FA; border: 0; border-radius: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; align-self: flex-start">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3B7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
@@ -182,7 +199,7 @@ button{font-family:inherit;cursor:pointer}
 
 <sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goProfile}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Back</button><h1 style="margin: 0; font-size: 22px; font-weight: 800">Settings</h1></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goProfile}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Back</button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Settings</h1></div>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">PROFILE LAYOUT</p>
 <div style="background: #F7F6FA; border-radius: 14px; overflow: hidden">
 <sc-for list="{{layouts}}" as="l" hint-placeholder-count="3">
@@ -203,6 +220,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="background: #F7F6FA; border-radius: 14px; overflow: hidden">
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Edit profile</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFriends}}">Followers and following</button>
+<button onClick="{{goSaved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Saved posts</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Blocked accounts</button>
 <button style="width: 100%; background: none; border: 0; padding: 14px; text-align: left; color: #B3261E; font-size: 15px; font-weight: 700; min-height: 52px">Sign out</button>
 </div>
@@ -278,6 +296,18 @@ button{font-family:inherit;cursor:pointer}
 <span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800; font-size: 15px">{{r.name}}</span><span style="display: block; color: #6B6E66; font-size: 13px">@{{r.id}} · {{r.note}}</span></span>
 </button>
 </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{showSaved}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+<div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goSettings}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Back</button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Saved posts</h1></div>
+<sc-if value="{{savedEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">Nothing saved yet. Tap the bookmark on a post in your Feed to save it here. Only you can see this.</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{savedPosts}}" as="g" hint-placeholder-count="2">
+<button onClick="{{g.unsave}}" aria-label="Remove from saved" style="aspect-ratio: 3 / 4; background: {{g.bg}}; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #1D1F1A; text-align: left">{{g.label}}</button>
+</sc-for>
+</div>
 </div>
 </sc-if>
 
@@ -383,7 +413,8 @@ class Component extends DCLogic {
       ], section: 'of', followers: 128, following: 96,
       reqs: [{ id: 'jordy', name: 'Jordan', bg: '#E3C6D6' }, { id: 'kai', name: 'Kai', bg: '#BDCBE0' }],
       back: [{ id: 'noor', name: 'Noor', bg: '#D3C3E2', state: 0 }, { id: 'ellie', name: 'Ellie', bg: '#C2D0DC', state: 0 }, { id: 'ben', name: 'Ben', bg: '#E2D2C4', state: 0 }, { id: 'tara', name: 'Tara', bg: '#CFC6E4', state: 0 }, { id: 'omar', name: 'Omar', bg: '#BDCBE0', state: 0 }],
-      pending: [{ id: 1, by: 'maya', when: '2m ago', bg: '#C9BEDF' }, { id: 2, by: 'leo', when: '1h ago', bg: '#E6D3C8' }],
+      notices: [{ who: 'sam', kind: 'they', when: '1d' }, { who: 'priya', kind: 'they', when: '3d' }], saved: ['f3'], pendingMenu: null, notesOpen: false,
+      pending: [{ id: 1, by: 'maya', when: '2m ago', caption: 'caught mid-bite at brunch', bg: '#C9BEDF' }, { id: 2, by: 'leo', when: '1h ago', bg: '#E6D3C8' }],
       profile: [
         { id: 10, by: 'sam', bg: '#CFC6E4' }, { id: 11, by: 'maya', bg: '#B9C6DD' }, { id: 12, by: 'leo', bg: '#E3C6D6' },
         { id: 13, by: 'priya', bg: '#D6CFE0' }, { id: 14, by: 'sam', bg: '#BDCBE0' }
@@ -428,7 +459,8 @@ class Component extends DCLogic {
     const tabDefs = [['camera', 'Snap', ''], ['inbox', 'Approve', badge ? String(badge) : ''], ['feed', 'Feed', ''], ['chats', 'Chats', ''], ['profile', 'Me', '']];
     const decide = (id, ok) => {
       const p = s.pending.find((x) => x.id === id);
-      this.setState({ pending: s.pending.filter((x) => x.id !== id), profile: ok ? [{ id, by: p.by, bg: p.bg }, ...s.profile] : s.profile, decided: [...(s.decided || []), { by: p.by, ok }] });
+      this.setState({ pending: s.pending.filter((x) => x.id !== id), pendingMenu: null, profile: ok ? [{ id, by: p.by, bg: p.bg }, ...s.profile] : s.profile, decided: [...(s.decided || []), { by: p.by, ok }],
+        notices: ok ? s.notices : [{ who: p.by, kind: 'me', when: 'now' }, ...s.notices] });
     };
     return {
       showCamera: s.screen === 'camera', showRecent: s.screen === 'recent', showSend: s.screen === 'send',
@@ -457,7 +489,8 @@ class Component extends DCLogic {
       }).filter((c) => s.chatSort !== 'unread' || c.unread),
       chatEmpty: (s.chats[s.chatWith] || []).length === 0, chatEmptyText: s.chats[s.chatWith] ? 'You and ' + chatUser.name + ' are friends now. Say hi!' : 'Say hi to ' + chatUser.name + '.',
       chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, title: (realName[p.by] || p.by) + ' razzied you · ' + p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
-      chatDone: (s.decided || []).filter((d) => d.by === s.chatWith).map((d) => ({ text: d.ok ? 'You added ' + (realName[d.by] || d.by) + '\u2019s razzi to your profile' : 'You declined ' + (realName[d.by] || d.by) + '\u2019s razzi' })),
+      chatDone: [...s.notices.filter((n) => n.who === s.chatWith && n.kind === 'they').map((n) => ({ text: (realName[n.who] || n.who) + ' declined your razzi · ' + n.when })),
+        ...(s.decided || []).filter((d) => d.by === s.chatWith).map((d) => ({ text: d.ok ? 'You added ' + (realName[d.by] || d.by) + '\u2019s razzi to your profile' : 'You declined ' + (realName[d.by] || d.by) + '\u2019s razzi' }))],
       messages: (s.chats[s.chatWith] || []).map((m) => ({ text: m.text, side: m.from === 'me' ? 'flex-end' : 'flex-start', bg: m.from === 'me' ? '#E4DAF7' : '#F7F6FA' })),
       chatDraft: s.chatDraft, setChatDraft: (e) => this.setState({ chatDraft: e.target.value }),
       sendChat: () => { const t = s.chatDraft.trim(); if (!t) return; const list = [...(s.chats[s.chatWith] || []), { from: 'me', text: t, when: 'now' }]; this.setState({ chatDraft: '', chats: { ...s.chats, [s.chatWith]: list } }); },
@@ -473,10 +506,15 @@ class Component extends DCLogic {
       sendBg: ready ? '#E4DAF7' : '#ECEAF2', sendColor: ready ? '#3F3170' : '#6B6E66',
       sendLabel: s.left <= 0 ? 'Too late to send' : n > 1 ? 'Send to ' + n + ' people' : n === 1 ? 'Send' : 'Tag someone first',
       send: () => { if (ready) this.setState({ screen: 'feed' }); },
-      pending: s.pending.map((p) => ({ ...p, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
+      pending: s.pending.map((p) => ({ ...p, hasCaption: !!p.caption, approve: () => decide(p.id, true), approveNoCaption: () => decide(p.id, true), decline: () => decide(p.id, false), menuOpen: s.pendingMenu === p.id, toggleMenu: () => this.setState({ pendingMenu: s.pendingMenu === p.id ? null : p.id }) })),
+      hasNotes: s.notices.length > 0, noteCount: s.notices.length,
+      notesShown: (s.notesOpen ? s.notices : s.notices.slice(0, 1)).map((n) => ({ ...n, bg: (profiles[n.who] || {}).bg || '#E4DAF7', text: n.kind === 'they' ? (realName[n.who] || n.who) + ' declined your razzi' : 'You declined ' + (realName[n.who] || n.who) + '\u2019s razzi' })),
+      notesHasMore: s.notices.length > 1, notesMore: s.notesOpen ? 'Show less' : 'Show more (' + (s.notices.length - 1) + ')', toggleNotes: () => this.setState({ notesOpen: !s.notesOpen }),
+      showSaved: s.screen === 'saved', goSaved: () => this.go('saved'), savedEmpty: s.saved.length === 0,
+      savedPosts: s.feed.filter((x) => s.saved.includes(x.id)).map((x) => ({ ...x, label: '@' + x.who + ' by @' + x.by, unsave: () => this.setState({ saved: s.saved.filter((y) => y !== x.id) }) })),
       inboxEmpty: s.pending.length === 0,
       feedTabs: [['following', 'Following'], ['friends', 'Friends']].map(([k, label]) => ({ label, bg: (s.feedFilter || 'following') === k ? '#FFFFFF' : 'transparent', fg: (s.feedFilter || 'following') === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ feedFilter: k }) })),
-      feed: s.feed.filter((x) => s.feedFilter !== 'friends' || ['maya', 'sam'].includes(x.who)).map((x) => ({ ...x, whoName: realName[x.who] || x.who, openWho: () => openUser(x.who), openBy: () => openUser(x.by),
+      feed: s.feed.filter((x) => s.feedFilter !== 'friends' || ['maya', 'sam'].includes(x.who)).map((x) => ({ ...x, whoName: realName[x.who] || x.who, openWho: () => openUser(x.who), toggleSave: () => this.setState({ saved: s.saved.includes(x.id) ? s.saved.filter((y) => y !== x.id) : [...s.saved, x.id] }), saveLabel: s.saved.includes(x.id) ? 'Saved. Tap to remove' : 'Save post', savedAria: s.saved.includes(x.id) ? 'true' : 'false', saveFill: s.saved.includes(x.id) ? '#6B55A8' : 'none', saveStroke: s.saved.includes(x.id) ? '#6B55A8' : '#1D1F1A', openBy: () => openUser(x.by),
         heartFill: x.liked ? '#6B55A8' : 'none', heartStroke: x.liked ? '#6B55A8' : '#1D1F1A', likedAria: x.liked ? 'true' : 'false',
         likeLabel: x.liked ? 'Unlike' : 'Like',
         like: () => this.setState({ feed: s.feed.map((y) => y.id === x.id ? { ...y, liked: !y.liked, likes: y.likes + (y.liked ? -1 : 1) } : y) }),

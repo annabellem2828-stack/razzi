@@ -29,13 +29,14 @@ function RootStack() {
         <Stack.Screen name="send" options={{ title: 'Who’s in it?', presentation: 'modal' }} />
         <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
         <Stack.Screen name="people" options={{ title: 'People' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings', headerLargeTitle: true, headerShadowVisible: false }} />
         <Stack.Screen name="comments/[photoId]" options={{ title: 'Comments', presentation: 'modal' }} />
         <Stack.Screen name="likes/[photoId]" options={{ title: 'Likes', presentation: 'modal' }} />
         <Stack.Screen name="user/[username]" options={{ title: '' }} />
         <Stack.Screen name="chat/[userId]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="blocked" options={{ title: 'Blocked accounts' }} />
+        <Stack.Screen name="saved" options={{ title: 'Saved posts', headerLargeTitle: true, headerShadowVisible: false }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

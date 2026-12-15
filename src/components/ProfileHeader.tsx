@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getAvatarUrl, getProfileStats } from '../lib/api';
 import type { Profile, ProfileStats } from '../lib/types';
@@ -10,6 +10,7 @@ export function ProfileHeader({
   profile,
   reloadKey,
   action,
+  onPressCounts,
   children,
 }: {
   profile: Profile;
@@ -17,6 +18,8 @@ export function ProfileHeader({
   reloadKey?: unknown;
   /** Shown at the top right, e.g. the settings button. */
   action?: ReactNode;
+  /** Makes the follower and following counts tappable (your own profile). */
+  onPressCounts?: () => void;
   children?: ReactNode;
 }) {
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -42,14 +45,20 @@ export function ProfileHeader({
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={s.name}>{profile.display_name || profile.username}</Text>
           <Text style={s.muted}>@{profile.username}</Text>
-          <View style={s.counts}>
+          <Pressable
+            style={s.counts}
+            onPress={onPressCounts}
+            disabled={!onPressCounts}
+            accessibilityRole={onPressCounts ? 'button' : undefined}
+            accessibilityHint={onPressCounts ? 'Shows your followers and who you follow' : undefined}
+            hitSlop={8}>
             <Text style={s.muted}>
               <Text style={s.count}>{stats?.followers ?? '–'}</Text> followers
             </Text>
             <Text style={s.muted}>
               <Text style={s.count}>{stats?.following ?? '–'}</Text> following
             </Text>
-          </View>
+          </Pressable>
         </View>
         {action}
       </View>

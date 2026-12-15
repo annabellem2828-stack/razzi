@@ -147,7 +147,7 @@ export async function unblockUser(myId: string, otherId: string) {
 
 // ---------------------------------------------------------------- photos
 
-const PHOTO_SELECT = `photo_id, status,
+const PHOTO_SELECT = `photo_id, status, hide_caption,
   subject:profiles!photo_subjects_subject_id_fkey(${PROFILE_COLS}),
   photo:photos!inner(id, photographer_id, storage_path, taken_at, source, caption, created_at,
     photographer:profiles!photos_photographer_id_fkey(${PROFILE_COLS}))`;
@@ -158,7 +158,8 @@ function toProfilePhoto(r: any): ProfilePhoto {
     storagePath: r.photo.storage_path,
     takenAt: r.photo.taken_at,
     source: r.photo.source,
-    caption: r.photo.caption ?? null,
+    // The person in it may have added it to their profile without the caption.
+    caption: r.hide_caption ? null : (r.photo.caption ?? null),
     photographer: r.photo.photographer,
     subject: r.subject,
   };
@@ -238,6 +239,11 @@ export async function decidePhoto(photoId: string, decision: 'approved' | 'decli
   if (typeof data === 'string' && data) {
     await supabase.storage.from(PHOTO_BUCKET).remove([data]);
   }
+}
+
+/** Add a photo of you to your profile, optionally without the photographer's caption. */
+export async function approvePhoto(photoId: string, hideCaption: boolean) {
+  check(await supabase.rpc('approve_photo', { p_photo_id: photoId, p_hide_caption: hideCaption }));
 }
 
 export async function reportPhoto(myId: string, photoId: string, reason: string) {
@@ -441,4 +447,64 @@ export type SearchResult = Profile & { i_follow: boolean; followers: number };
 /** People matching a name or @username. An empty search suggests people your follows follow. */
 export async function searchProfiles(query: string): Promise<SearchResult[]> {
   return (check(await supabase.rpc('search_profiles', { p_query: query })) ?? []) as SearchResult[];
+}
+
+// ---------------------------------------------------------------- saved posts
+
+export async function getSavedIds(myId: string): Promise<Set<string>> {
+  const rows = check(await supabase.from('saves').select('photo_id').eq('user_id', myId)) as { photo_id: string }[];
+  return new Set(rows.map((r) => r.photo_id));
+}
+
+export async function setSaved(photoId: string, myId: string, saved: boolean) {
+  if (saved) check(await supabase.from('saves').insert({ user_id: myId, photo_id: photoId }));
+  else check(await supabase.from('saves').delete().eq('user_id', myId).eq('photo_id', photoId));
+}
+
+/** Your saved posts, newest save first. Only you can see these. */
+export async function getSavedPosts(myId: string): Promise<ProfilePhoto[]> {
+  const saves = check(
+    await supabase.from('saves').select('photo_id, created_at').eq('user_id', myId).order('created_at', { ascending: false }),
+  ) as { photo_id: string }[];
+  if (!saves.length) return [];
+  const rows = check(
+    await supabase
+      .from('photo_subjects')
+      .select(PHOTO_SELECT)
+      .in('photo_id', saves.map((x) => x.photo_id))
+      .eq('status', 'approved')
+      .is('photo.deleted_at', null),
+  ) as any[];
+  const byPhoto = new Map<string, ProfilePhoto>();
+  for (const r of rows.map(toProfilePhoto)) if (!byPhoto.has(r.photoId)) byPhoto.set(r.photoId, r);
+  return withImageUrls(saves.map((x) => byPhoto.get(x.photo_id)).filter((x): x is ProfilePhoto => !!x));
+}
+
+// ---------------------------------------------------------------- decline notices
+
+export type Decline = { photoId: string; photographer: Profile; subject: Profile; decidedAt: string };
+
+/** Razzis declined between you and others (yours declined by them, theirs declined by you). */
+export async function getDeclines(otherId?: string): Promise<Decline[]> {
+  const rows = check(await supabase.rpc('razzi_declines', otherId ? { p_other: otherId } : {})) as
+    | { photo_id: string; photographer_id: string; subject_id: string; decided_at: string }[]
+    | null;
+  if (!rows?.length) return [];
+  const ids = [...new Set(rows.flatMap((r) => [r.photographer_id, r.subject_id]))];
+  const people = check(await supabase.from('profiles').select(PROFILE_COLS).in('id', ids)) as Profile[];
+  const byId = new Map(people.map((p) => [p.id, p]));
+  return rows
+    .filter((r) => byId.has(r.photographer_id) && byId.has(r.subject_id))
+    .map((r) => ({
+      photoId: r.photo_id,
+      photographer: byId.get(r.photographer_id)!,
+      subject: byId.get(r.subject_id)!,
+      decidedAt: r.decided_at,
+    }));
+}
+
+/** "Maya declined your razzi" or "You declined Maya's razzi". */
+export function declineText(d: Decline, myId: string): string {
+  const name = (p: Profile) => p.display_name || p.username;
+  return d.photographer.id === myId ? `${name(d.subject)} declined your razzi` : `You declined ${name(d.photographer)}’s razzi`;
 }

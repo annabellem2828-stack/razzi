@@ -166,6 +166,23 @@ ok('search leaves out yourself', await as(A, `select count(*)::int n from search
 ok('% is not a wildcard', await as(A, `select count(*)::int n from search_profiles('%')`), [{ n: 0 }]);
 await as(B, `update profiles set display_name='Bobby Tables' where id=$1`, [B]);
 ok('search by name, any case', await as(C, `select username from search_profiles('tab')`), [{ username: 'bob' }]);
+// Saves. Right now p5 (A snapped B, caption "caught mid-laugh") is approved and C follows B.
+ok('C saves a post', await as(C, `insert into saves(user_id,photo_id) values ($1,$2) returning 1 as x`, [C, p5]), [{ x: 1 }]);
+ok('only C sees C\'s saves', await as(B, `select count(*)::int n from saves where user_id=$1`, [C]), [{ n: 0 }]);
+fails('cannot save for someone else', await as(C, `insert into saves(user_id,photo_id) values ($1,$2) returning 1 as x`, [B, p5]));
+ok('C unsaves', await as(C, `delete from saves where user_id=$1 and photo_id=$2 returning 1 as x`, [C, p5]), [{ x: 1 }]);
+// Add without caption, and decline notices.
+await upload(`${A}/p6.jpg`);
+const p6 = (await as(A, submitWithCaption, [`${A}/p6.jpg`, h('6'), 'razzi_camera', now(), [B], 'messy hair day']))[0].id;
+ok('B adds it without the caption', await as(B, `select approve_photo($1, true)`, [p6]));
+ok('caption hidden for B', await as(A, `select hide_caption, status from photo_subjects where photo_id=$1`, [p6]), [{ hide_caption: true, status: 'approved' }]);
+fails('approve_photo only works once', await as(B, `select approve_photo($1, false) as x`, [p6]).then((v) => isErr(v) ? v : []));
+await upload(`${A}/p7.jpg`);
+const p7 = (await as(A, submit, [`${A}/p7.jpg`, h('7'), 'razzi_camera', now(), [B]]))[0].id;
+await as(B, `select decide_photo($1,'declined')`, [p7]);
+ok('A sees B declined A\'s razzi', await as(A, `select photographer_id, subject_id from razzi_declines() where photo_id=$1`, [p7]), [{ photographer_id: A, subject_id: B }]);
+ok('B sees it too, in the chat with A', await as(B, `select count(*)::int n from razzi_declines($1) where photo_id=$2`, [A, p7]), [{ n: 1 }]);
+ok('C (not involved) sees nothing', await as(C, `select count(*)::int n from razzi_declines() where photo_id=$1`, [p7]), [{ n: 0 }]);
 ok('B blocks A', await as(B, `insert into blocks values ($1,$2) returning 1 as x`, [B, A]), [{ x: 1 }]);
 ok('follows between A and B are gone', await as(A, `select count(*)::int n from follows where $1 in (follower_id, followee_id) and $2 in (follower_id, followee_id)`, [A, B]), [{ n: 0 }]);
 fails('A cannot ask to follow B after block', await follow(A, B));

@@ -74,6 +74,7 @@ export default function MyProfile() {
             <ProfileHeader
               profile={profile}
               reloadKey={photos}
+              onPressCounts={() => router.push('/people')}
               action={
                 <Pressable
                   accessibilityRole="button"

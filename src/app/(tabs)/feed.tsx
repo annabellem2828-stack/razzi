@@ -6,7 +6,7 @@ import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import { Caption } from '../../components/Caption';
 import { Segmented } from '../../components/Segmented';
 import { Body, colors, ErrorText, Screen } from '../../components/ui';
-import { getEngagement, getFeed, getFollowState, setLiked, type Engagement } from '../../lib/api';
+import { getEngagement, getFeed, getFollowState, getSavedIds, setLiked, setSaved, type Engagement } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 
@@ -25,10 +25,12 @@ export default function Feed() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'following' | 'friends'>('following');
   const [friends, setFriends] = useState<Set<string>>(new Set());
+  const [saved, setSavedIds] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     try {
-      const [feed, follows] = await Promise.all([getFeed(myId), getFollowState(myId)]);
+      const [feed, follows, savedIds] = await Promise.all([getFeed(myId), getFollowState(myId), getSavedIds(myId)]);
+      setSavedIds(savedIds);
       const followerIds = new Set(follows.followers.map((p) => p.id));
       setFriends(new Set(follows.following.filter((p) => followerIds.has(p.id)).map((p) => p.id)));
       setItems(feed);
@@ -43,6 +45,20 @@ export default function Feed() {
       load();
     }, [load]),
   );
+
+  async function toggleSave(photoId: string) {
+    const was = saved.has(photoId);
+    const next = new Set(saved);
+    if (was) next.delete(photoId);
+    else next.add(photoId);
+    setSavedIds(next); // show it at once
+    try {
+      await setSaved(photoId, myId, !was);
+    } catch (e) {
+      setSavedIds(saved);
+      setError((e as Error).message);
+    }
+  }
 
   async function toggleLike(photoId: string) {
     const was = likes[photoId] ?? { likes: 0, likedByMe: false };
@@ -125,6 +141,18 @@ export default function Feed() {
                   onPress={() => router.push(`/comments/${item.photoId}`)}
                   style={s.action}>
                   <Ionicons name="chatbubble-outline" size={24} color={colors.text} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={saved.has(item.photoId) ? 'Saved. Tap to remove' : 'Save post'}
+                  accessibilityState={{ selected: saved.has(item.photoId) }}
+                  onPress={() => toggleSave(item.photoId)}
+                  style={[s.action, { marginLeft: 'auto' }]}>
+                  <Ionicons
+                    name={saved.has(item.photoId) ? 'bookmark' : 'bookmark-outline'}
+                    size={23}
+                    color={saved.has(item.photoId) ? colors.accent : colors.text}
+                  />
                 </Pressable>
               </View>
               <Caption people={[item.subject]} caption={item.caption} />

@@ -1,13 +1,19 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { Caption } from '../../components/Caption';
 
 import { PersonRow, SectionLabel, SmallButton } from '../../components/PersonRow';
 import { ShowMore } from '../../components/ShowMore';
 import { Body, Button, colors, ErrorText } from '../../components/ui';
 import {
   acceptFollower,
+  approvePhoto,
   decidePhoto,
+  declineText,
+  getDeclines,
+  type Decline,
   follow,
   getFollowState,
   getPendingForMe,
@@ -17,19 +23,21 @@ import {
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 
-/** Follow requests, people to follow back, and photos of me waiting for approval. */
+/** Follow requests, people to follow back, photos of me waiting for approval, and decline updates. */
 export default function Inbox() {
   const myId = useMyId();
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [follows, setFollows] = useState<FollowState | null>(null);
+  const [declines, setDeclines] = useState<Decline[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [p, f] = await Promise.all([getPendingForMe(myId), getFollowState(myId)]);
+      const [p, f, d] = await Promise.all([getPendingForMe(myId), getFollowState(myId), getDeclines()]);
       setPhotos(p);
       setFollows(f);
+      setDeclines(d);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -51,6 +59,22 @@ export default function Inbox() {
       setError((e as Error).message);
     } finally {
       setBusy(null);
+    }
+  }
+
+  /** The ▾ next to Add to profile: more ways to add. */
+  function addMenu(item: ProfilePhoto) {
+    const addPlain = () => run(item.photoId, () => approvePhoto(item.photoId, true));
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options: ['Add without caption', 'Cancel'], cancelButtonIndex: 1 },
+        (i) => i === 0 && addPlain(),
+      );
+    } else {
+      Alert.alert('Add to profile', undefined, [
+        { text: 'Add without caption', onPress: addPlain },
+        { text: 'Cancel', style: 'cancel' },
+      ]);
     }
   }
 
@@ -97,6 +121,7 @@ export default function Inbox() {
           <View key={item.photoId} style={s.card}>
             {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
             <Text style={s.by}>Taken by @{item.photographer.username}</Text>
+            {item.caption ? <Caption people={[item.subject]} caption={item.caption} /> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
                 <Button
@@ -106,17 +131,41 @@ export default function Inbox() {
                   disabled={!!busy}
                 />
               </View>
-              <View style={{ flex: 1 }}>
-                <Button
-                  label="Add to profile"
-                  onPress={() => run(item.photoId, () => decidePhoto(item.photoId, 'approved'))}
-                  busy={busy === item.photoId}
-                />
+              <View style={{ flex: 1.3, flexDirection: 'row', gap: 2 }}>
+                <View style={{ flex: 1 }}>
+                  <Button
+                    label="Add to profile"
+                    onPress={() => run(item.photoId, () => approvePhoto(item.photoId, false))}
+                    busy={busy === item.photoId}
+                  />
+                </View>
+                {item.caption ? (
+                  <Pressable
+                    onPress={() => addMenu(item)}
+                    disabled={!!busy}
+                    accessibilityLabel="More ways to add"
+                    style={s.more}>
+                    <Text style={{ color: colors.primaryText, fontWeight: '800' }}>▾</Text>
+                  </Pressable>
+                ) : null}
               </View>
             </View>
           </View>
         ))}
       </View>
+
+      <ShowMore
+        title="Updates"
+        items={declines}
+        render={(d) => (
+          <PersonRow
+            key={`${d.photoId}:${d.subject.id}`}
+            person={d.photographer.id === myId ? d.subject : d.photographer}
+            note={`${declineText(d, myId)} · ${new Date(d.decidedAt).toLocaleDateString()}`}
+            plain
+          />
+        )}
+      />
     </ScrollView>
   );
 }
@@ -125,4 +174,5 @@ const s = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 12, gap: 10 },
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 10 },
   by: { color: colors.text, fontWeight: '700' },
+  more: { width: 44, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
 });
