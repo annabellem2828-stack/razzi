@@ -36,8 +36,12 @@ export type PhotoCard = {
   takenAt: string;
   source: PhotoSource;
   photographer: Profile;
+  /** The photographer's words, shown after the names of the people in it. */
+  caption: string | null;
   /** Signed URL, filled in by withImageUrls(). */
   imageUrl?: string;
 };
 
 export type ProfilePhoto = PhotoCard & { subject: Profile };
+
+export type Comment = { id: string; body: string; createdAt: string; author: Profile };

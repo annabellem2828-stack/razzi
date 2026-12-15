@@ -1,9 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Caption } from '../../components/Caption';
 import { Body, colors, ErrorText, Screen } from '../../components/ui';
-import { getFeed } from '../../lib/api';
+import { getEngagement, getFeed, setLiked, type Engagement } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 
@@ -18,11 +20,14 @@ function timeAgo(iso: string): string {
 export default function Feed() {
   const myId = useMyId();
   const [items, setItems] = useState<ProfilePhoto[] | null>(null);
+  const [likes, setLikes] = useState<Record<string, Engagement>>({});
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setItems(await getFeed(myId));
+      const feed = await getFeed(myId);
+      setItems(feed);
+      setLikes(await getEngagement([...new Set(feed.map((p) => p.photoId))], myId));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -34,6 +39,18 @@ export default function Feed() {
     }, [load]),
   );
 
+  async function toggleLike(photoId: string) {
+    const was = likes[photoId] ?? { likes: 0, likedByMe: false };
+    const next = { likes: was.likes + (was.likedByMe ? -1 : 1), likedByMe: !was.likedByMe };
+    setLikes((cur) => ({ ...cur, [photoId]: next })); // show it at once
+    try {
+      await setLiked(photoId, myId, next.likedByMe);
+    } catch (e) {
+      setLikes((cur) => ({ ...cur, [photoId]: was }));
+      setError((e as Error).message);
+    }
+  }
+
   return (
     <Screen>
       <ErrorText error={error} />
@@ -42,23 +59,50 @@ export default function Feed() {
         keyExtractor={(p) => `${p.photoId}:${p.subject.id}`}
         refreshing={items === null}
         onRefresh={load}
-        contentContainerStyle={{ gap: 20 }}
+        contentContainerStyle={{ gap: 24, paddingBottom: 24 }}
         ListEmptyComponent={
           <Body muted>{items === null ? 'Loading…' : 'Quiet in here. Follow people and snap them to get things going.'}</Body>
         }
-        renderItem={({ item }) => (
-          <View style={{ gap: 8 }}>
-            <Pressable onPress={() => router.push(`/user/${item.subject.username}`)}>
-              <Text style={s.who}>
-                @{item.subject.username}
-                <Text style={s.meta}>
-                  {'  '}by @{item.photographer.username} · {timeAgo(item.takenAt)}
+        renderItem={({ item }) => {
+          const e = likes[item.photoId] ?? { likes: 0, likedByMe: false };
+          return (
+            <View style={{ gap: 8 }}>
+              <Pressable onPress={() => router.push(`/user/${item.subject.username}`)}>
+                <Text style={s.who}>
+                  @{item.subject.username}
+                  <Text style={s.meta}>
+                    {'  '}by @{item.photographer.username} · {timeAgo(item.takenAt)}
+                  </Text>
                 </Text>
-              </Text>
-            </Pressable>
-            {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
-          </View>
-        )}
+              </Pressable>
+              {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
+              <View style={s.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={e.likedByMe ? 'Unlike' : 'Like'}
+                  accessibilityState={{ selected: e.likedByMe }}
+                  onPress={() => toggleLike(item.photoId)}
+                  style={s.action}>
+                  <Ionicons
+                    name={e.likedByMe ? 'heart' : 'heart-outline'}
+                    size={26}
+                    color={e.likedByMe ? colors.accent : colors.text}
+                  />
+                  <Text style={s.count}>{e.likes}</Text>
+                </Pressable>
+                {/* The comment count is hidden on purpose: tap to see them. */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Comments"
+                  onPress={() => router.push(`/comments/${item.photoId}`)}
+                  style={s.action}>
+                  <Ionicons name="chatbubble-outline" size={24} color={colors.text} />
+                </Pressable>
+              </View>
+              <Caption usernames={[item.subject.username]} caption={item.caption} />
+            </View>
+          );
+        }}
       />
     </Screen>
   );
@@ -68,4 +112,7 @@ const s = StyleSheet.create({
   who: { color: colors.text, fontWeight: '800', fontSize: 16 },
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.card },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, minWidth: 44, paddingRight: 8 },
+  count: { color: colors.text, fontWeight: '700', fontSize: 14 },
 });

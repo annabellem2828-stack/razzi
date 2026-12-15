@@ -1,5 +1,5 @@
 import { PHOTO_BUCKET, supabase } from './supabase';
-import type { PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats } from './types';
+import type { Comment, PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats } from './types';
 
 const PROFILE_COLS = 'id, username, display_name, bio, avatar_photo_id, profile_layout, is_private';
 
@@ -138,7 +138,7 @@ export async function blockUser(myId: string, otherId: string) {
 
 const PHOTO_SELECT = `photo_id, status,
   subject:profiles!photo_subjects_subject_id_fkey(${PROFILE_COLS}),
-  photo:photos!inner(id, photographer_id, storage_path, taken_at, source, created_at,
+  photo:photos!inner(id, photographer_id, storage_path, taken_at, source, caption, created_at,
     photographer:profiles!photos_photographer_id_fkey(${PROFILE_COLS}))`;
 
 function toProfilePhoto(r: any): ProfilePhoto {
@@ -147,6 +147,7 @@ function toProfilePhoto(r: any): ProfilePhoto {
     storagePath: r.photo.storage_path,
     takenAt: r.photo.taken_at,
     source: r.photo.source,
+    caption: r.photo.caption ?? null,
     photographer: r.photo.photographer,
     subject: r.subject,
   };
@@ -269,4 +270,51 @@ export async function updateProfile(
 ) {
   const { error } = await supabase.from('profiles').update(changes).eq('id', myId);
   if (error) throw new Error(error.message);
+}
+
+// ---------------------------------------------------------------- likes and comments
+
+export type Engagement = { likes: number; likedByMe: boolean };
+
+/** Like counts, and whether I liked each photo. */
+export async function getEngagement(photoIds: string[], myId: string): Promise<Record<string, Engagement>> {
+  const out: Record<string, Engagement> = {};
+  for (const id of photoIds) out[id] = { likes: 0, likedByMe: false };
+  if (photoIds.length === 0) return out;
+  const rows = check(await supabase.from('likes').select('photo_id, user_id').in('photo_id', photoIds)) as {
+    photo_id: string;
+    user_id: string;
+  }[];
+  for (const r of rows) {
+    out[r.photo_id].likes++;
+    if (r.user_id === myId) out[r.photo_id].likedByMe = true;
+  }
+  return out;
+}
+
+export async function setLiked(photoId: string, myId: string, liked: boolean) {
+  const res = liked
+    ? await supabase.from('likes').insert({ photo_id: photoId, user_id: myId })
+    : await supabase.from('likes').delete().eq('photo_id', photoId).eq('user_id', myId);
+  if (res.error && res.error.code !== '23505') throw new Error(res.error.message);
+}
+
+export async function listComments(photoId: string): Promise<Comment[]> {
+  const rows = check(
+    await supabase
+      .from('comments')
+      .select(`id, body, created_at, author:profiles!comments_user_id_fkey(${PROFILE_COLS})`)
+      .eq('photo_id', photoId)
+      .order('created_at', { ascending: true })
+      .limit(200),
+  ) as any[];
+  return rows.map((r) => ({ id: r.id, body: r.body, createdAt: r.created_at, author: r.author }));
+}
+
+export async function addComment(photoId: string, myId: string, body: string) {
+  check(await supabase.from('comments').insert({ photo_id: photoId, user_id: myId, body: body.trim() }).select());
+}
+
+export async function deleteComment(commentId: string) {
+  check(await supabase.from('comments').delete().eq('id', commentId).select());
 }

@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Collapsible, namesSummary } from '../../components/Collapsible';
 import { PersonRow, SectionLabel, SmallButton } from '../../components/PersonRow';
 import { Body, Button, colors, ErrorText } from '../../components/ui';
 import {
@@ -61,8 +62,9 @@ export default function Inbox() {
       <ErrorText error={error} />
 
       {requests.length > 0 ? (
-        <>
-          <SectionLabel>Follow requests</SectionLabel>
+        <Collapsible
+          title={`Follow requests · ${requests.length}`}
+          summary={namesSummary(requests.map((p) => p.display_name || p.username))}>
           {requests.map((p) => (
             <PersonRow key={p.id} person={p}>
               <SmallButton
@@ -74,18 +76,19 @@ export default function Inbox() {
               <SmallButton label="Accept" disabled={!!busy} onPress={() => run(p.id, () => acceptFollower(myId, p.id))} />
             </PersonRow>
           ))}
-        </>
+        </Collapsible>
       ) : null}
 
       {followBack.length > 0 ? (
-        <>
-          <SectionLabel>Follow back</SectionLabel>
+        <Collapsible
+          title={`New followers · ${followBack.length}`}
+          summary={`${namesSummary(followBack.map((p) => p.display_name || p.username))} followed you`}>
           {followBack.map((p) => (
             <PersonRow key={p.id} person={p} note="follows you">
               <SmallButton label="Follow back" disabled={!!busy} onPress={() => run(p.id, () => follow(myId, p.id))} />
             </PersonRow>
           ))}
-        </>
+        </Collapsible>
       ) : null}
 
       <SectionLabel>Photos of you</SectionLabel>

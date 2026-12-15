@@ -14,9 +14,9 @@ iPhone first; the same code runs on Android.
 | Pick a username | No profile photo to choose: other people take those |
 | Snap (home) | The Razzi camera. Take a photo, then tag who's in it |
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
-| Send | Tag people you follow; a timer shows how long you have left |
-| Approve | Follow requests, people to follow back, and photos of you waiting for approval |
-| Feed | New photos on the profiles of people you follow |
+| Send | Tag people you follow and add a caption, which starts with their names; a timer shows how long you have left |
+| Approve | Follow requests and new followers, each folded into one line until you tap Show, then photos of you waiting for approval |
+| Feed | New photos on the profiles of people you follow, with likes and captions. Comment counts are hidden: tap the speech bubble to read and write comments |
 | Me | Picture, bio, followers and following, then two sections: Photos of me and Taken by me |
 | Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, sign out |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
@@ -32,6 +32,7 @@ The rules live in the database (`supabase/migrations`), so a modified app can't 
 - **Followers.** Following a public account is instant; a private account gets a follow request. You can tag only people you follow (accepted), who haven't blocked you, and never yourself.
 - **Approval first.** A photo is visible only to the photographer and the people tagged until someone approves it. Then the followers of whoever approved it, and the photographer's followers ("Taken by me"), can see it.
 - **Decline or remove.** When nobody tagged wants a photo, it is marked deleted and the app deletes the image file.
+- **Likes and comments.** Only on photos someone approved, and only by people who can see them. You can delete your own comments, and the people in a photo (and its photographer) can delete any comment on it.
 - **Profile picture.** Must be an approved photo of you, so someone else took it too.
 - **Privacy.** Images are re-encoded before upload, which drops GPS and other metadata. The storage bucket is private and images are shown through short-lived signed links.
 

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
 import { listSnappable } from '../lib/api';
@@ -16,6 +16,7 @@ export default function Send() {
   const myId = useMyId();
   const [people, setPeople] = useState<Profile[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [caption, setCaption] = useState('');
   const [left, setLeft] = useState(msLeft(takenAt));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +31,12 @@ export default function Send() {
   }, [takenAt]);
 
   const expired = left <= 0;
+  // The caption always starts with the names of the people in the photo.
+  const captionPrefix =
+    ((people ?? [])
+      .filter((p) => picked.has(p.id))
+      .map((p) => `@${p.username}`)
+      .join(' ') || '@who') + ' ';
 
   function toggle(id: string) {
     setPicked((p) => {
@@ -44,7 +51,7 @@ export default function Send() {
     setBusy(true);
     setError(null);
     try {
-      await sendPhoto({ uri: params.uri, takenAt, source: params.source }, myId, [...picked]);
+      await sendPhoto({ uri: params.uri, takenAt, source: params.source }, myId, [...picked], caption);
       router.dismissTo('/');
     } catch (e) {
       setError((e as Error).message);
@@ -66,7 +73,20 @@ export default function Send() {
           </Body>
         </View>
       </View>
-      <Body>Who’s in it?</Body>
+      <Text style={s.label}>Caption</Text>
+      <View style={s.captionBox}>
+        <Text style={s.prefix}>{captionPrefix}</Text>
+        <TextInput
+          value={caption}
+          onChangeText={setCaption}
+          placeholder="say something…"
+          placeholderTextColor={colors.muted}
+          maxLength={300}
+          accessibilityLabel="Caption"
+          style={s.captionInput}
+        />
+      </View>
+      <Text style={s.label}>Who’s in it?</Text>
       <FlatList
         data={people ?? []}
         keyExtractor={(f) => f.id}
@@ -112,4 +132,14 @@ const s = StyleSheet.create({
     borderColor: 'transparent',
   },
   name: { color: colors.text, fontWeight: '700', fontSize: 16 },
+  label: { color: colors.text, fontWeight: '700', fontSize: 16 },
+  captionBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+  },
+  prefix: { color: colors.accentText, fontWeight: '800', fontSize: 15 },
+  captionInput: { flex: 1, color: colors.text, fontSize: 15, paddingVertical: 12 },
 });

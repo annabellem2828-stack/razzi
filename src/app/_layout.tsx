@@ -30,6 +30,7 @@ function RootStack() {
         <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
         <Stack.Screen name="people" options={{ title: 'People' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="comments/[photoId]" options={{ title: 'Comments', presentation: 'modal' }} />
         <Stack.Screen name="user/[username]" options={{ title: '' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
       </Stack.Protected>

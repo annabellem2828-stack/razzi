@@ -15,7 +15,7 @@ function toHex(buf: ArrayBuffer): string {
  * Sends a photo to the people in it. The server re-checks the 5-minute rule
  * and that you follow everyone tagged; its error message is shown to the user.
  */
-export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: string[]) {
+export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: string[], caption = '') {
   // Fingerprint the original so the same photo can't be posted twice.
   const original = await new File(photo.uri).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, original));
@@ -39,6 +39,7 @@ export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: 
     p_source: photo.source,
     p_taken_at: new Date(photo.takenAt).toISOString(),
     p_subject_ids: subjectIds,
+    p_caption: caption.trim() || null,
   });
   if (error) {
     await supabase.storage.from(PHOTO_BUCKET).remove([path]);

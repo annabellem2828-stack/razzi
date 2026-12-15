@@ -59,6 +59,7 @@ await as(C, `delete from follows where follower_id=$1`, [C]);
 const h = (c) => c.repeat(64);
 async function upload(path) { await db.exec(`insert into storage.objects(bucket_id,name) values ('photos','${path}')`); }
 const submit = `select submit_photo($1,$2,$3,$4::timestamptz,$5::uuid[]) as id`;
+const submitWithCaption = `select submit_photo($1,$2,$3,$4::timestamptz,$5::uuid[],$6) as id`;
 const now = () => new Date().toISOString();
 await upload(`${A}/p1.jpg`);
 fails('A cannot snap B before B accepts', await as(A, submit, [`${A}/p1.jpg`, h('a'), 'razzi_camera', now(), [B]]));
@@ -126,6 +127,18 @@ await as(C, `delete from follows where follower_id=$1 and followee_id=$2`, [C, B
 await follow(C, B);
 ok('B goes public: waiting request accepted', await as(B, `update profiles set is_private=false where id=$1 returning is_private`, [B]), [{ is_private: false }]);
 ok('C now follows B', await as(C, `select status from follows where follower_id=$1 and followee_id=$2`, [C, B]), [{ status: 'accepted' }]);
+await upload(`${A}/p5.jpg`);
+const p5 = (await as(A, submitWithCaption, [`${A}/p5.jpg`, h('9'), 'razzi_camera', now(), [B], '  caught mid-laugh  ']))[0].id;
+ok('caption saved, trimmed', await as(A, `select caption from photos where id=$1`, [p5]), [{ caption: 'caught mid-laugh' }]);
+fails('cannot comment before the photo is approved', await as(A, `insert into comments(photo_id,user_id,body) values ($1,$2,'hi') returning id`, [p5, A]));
+fails('cannot like before the photo is approved', await as(A, `insert into likes(photo_id,user_id) values ($1,$2) returning 1 as x`, [p5, A]));
+await as(B, `select decide_photo($1,'approved')`, [p5]);
+ok('follower C comments', await as(C, `insert into comments(photo_id,user_id,body) values ($1,$2,'so you') returning body`, [p5, C]), [{ body: 'so you' }]);
+fails('cannot comment as someone else', await as(C, `insert into comments(photo_id,user_id,body) values ($1,$2,'fake') returning id`, [p5, B]));
+fails('empty comment rejected', await as(C, `insert into comments(photo_id,user_id,body) values ($1,$2,'   ') returning id`, [p5, C]));
+ok('A sees the comment', await as(A, `select count(*)::int n from comments where photo_id=$1`, [p5]), [{ n: 1 }]);
+ok('B (in the photo) deletes C\'s comment', await as(B, `delete from comments where photo_id=$1 returning body`, [p5]), [{ body: 'so you' }]);
+ok('C likes the live photo', await as(C, `insert into likes(photo_id,user_id) values ($1,$2) returning 1 as x`, [p5, C]), [{ x: 1 }]);
 ok('B blocks A', await as(B, `insert into blocks values ($1,$2) returning 1 as x`, [B, A]), [{ x: 1 }]);
 ok('follows between A and B are gone', await as(A, `select count(*)::int n from follows where $1 in (follower_id, followee_id) and $2 in (follower_id, followee_id)`, [A, B]), [{ n: 0 }]);
 fails('A cannot ask to follow B after block', await follow(A, B));
