@@ -149,12 +149,19 @@ ok('C chat list shows B, newest first', await as(C, `select other_id, body, from
 fails('B cannot unsend C\'s message', await as(B, `delete from messages where sender_id=$1 returning id`, [C]));
 ok('C unsends own message', await as(C, `delete from messages where sender_id=$1 returning body`, [C]), [{ body: 'hey' }]);
 await as(A, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'before block')`, [A, B]);
+ok('search by username prefix', await as(A, `select username from search_profiles('bo')`), [{ username: 'bob' }]);
+ok('search with @ works', await as(A, `select username from search_profiles('@ca')`), [{ username: 'cat' }]);
+ok('search leaves out yourself', await as(A, `select count(*)::int n from search_profiles('anne')`), [{ n: 0 }]);
+ok('% is not a wildcard', await as(A, `select count(*)::int n from search_profiles('%')`), [{ n: 0 }]);
+await as(B, `update profiles set display_name='Bobby Tables' where id=$1`, [B]);
+ok('search by name, any case', await as(C, `select username from search_profiles('tab')`), [{ username: 'bob' }]);
 ok('B blocks A', await as(B, `insert into blocks values ($1,$2) returning 1 as x`, [B, A]), [{ x: 1 }]);
 ok('follows between A and B are gone', await as(A, `select count(*)::int n from follows where $1 in (follower_id, followee_id) and $2 in (follower_id, followee_id)`, [A, B]), [{ n: 0 }]);
 fails('A cannot ask to follow B after block', await follow(A, B));
 fails('A cannot message B after block', await as(A, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'hi') returning id`, [A, B]));
 ok('blocked chat hidden from B\'s chat list', await as(B, `select count(*)::int n from my_chats() where other_id=$1`, [A]), [{ n: 0 }]);
 ok('no "You & them" counts across a block', await as(B, `select count(*)::int n from relationship_stats($1)`, [A]), [{ n: 0 }]);
+fails('blocked people left out of search', await as(B, `select username from search_profiles('anne')`));
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

@@ -404,3 +404,12 @@ export function watchMessages(myId: string, otherId: string, onNew: (m: Message)
     supabase.removeChannel(channel);
   };
 }
+
+// ---------------------------------------------------------------- search
+
+export type SearchResult = Profile & { i_follow: boolean; followers: number };
+
+/** People matching a name or @username. An empty search suggests people your follows follow. */
+export async function searchProfiles(query: string): Promise<SearchResult[]> {
+  return (check(await supabase.rpc('search_profiles', { p_query: query })) ?? []) as SearchResult[];
+}

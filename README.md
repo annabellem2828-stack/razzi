@@ -22,6 +22,7 @@ iPhone first; the same code runs on Android.
 | Edit profile | Name, bio, and a profile picture you choose from your photos |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
 | Someone's profile | Follow, Message, block, a "You & them" card (how many times each of you snapped the other), both photo sections; long-press to report |
+| Search | The magnifying glass on the Feed. Find people by name or @username; with nothing typed, suggests people the people you follow follow |
 | Chats | Your conversations, newest first. Long-press your own message to unsend it |
 
 ## How the rules are enforced
