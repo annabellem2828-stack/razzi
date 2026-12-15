@@ -156,7 +156,7 @@ fails('no chat with C before A and C are friends', await as(A, `select other_id 
 await follow(A, C); await follow(C, A);
 await as(C, `update follows set status='accepted' where follower_id=$1 and followee_id=$2`, [A, C]);
 await as(A, `update follows set status='accepted' where follower_id=$1 and followee_id=$2`, [C, A]);
-ok('new friends get an empty, unread chat', await as(A, `select body, unread from my_chats() where other_id=$1`, [C]), [{ body: null, unread: true }]);
+ok('new friends get an empty chat that isn\'t unread', await as(A, `select body, unread from my_chats() where other_id=$1`, [C]), [{ body: null, unread: false }]);
 fails('B cannot unsend C\'s message', await as(B, `delete from messages where sender_id=$1 returning id`, [C]));
 ok('C unsends own message', await as(C, `delete from messages where sender_id=$1 returning body`, [C]), [{ body: 'hey' }]);
 await as(A, `insert into messages(sender_id,recipient_id,body) values ($1,$2,'before block')`, [A, B]);

@@ -21,7 +21,7 @@ $$;
 
 -- The newest message with each person, plus friends you haven't messaged yet
 -- (body is null for those). unread: the newest message is theirs and arrived
--- after you last opened the chat, or it's a new friend you haven't opened.
+-- after you last opened the chat. A new friend with no messages is never unread.
 drop function if exists public.my_chats();
 create function public.my_chats()
 returns table (other_id uuid, body text, from_me boolean, created_at timestamptz, unread boolean)
@@ -49,7 +49,7 @@ language sql stable security invoker set search_path = public as $$
     where not exists (select 1 from latest l where l.other_id = f.other_id)
   )
   select c.other_id, c.body, c.from_me, c.created_at,
-         (not c.from_me and (r.read_at is null or r.read_at < c.created_at)) as unread
+         (c.body is not null and not c.from_me and (r.read_at is null or r.read_at < c.created_at)) as unread
   from chats c
   left join chat_reads r on r.user_id = auth.uid() and r.other_id = c.other_id
   where not public.blocked_between(auth.uid(), c.other_id)

@@ -447,14 +447,14 @@ class Component extends DCLogic {
       openChatWithUser: () => this.setState({ screen: 'chat', chatWith: viewed.id, chatDraft: '', chatInfo: false, followMenu: false, chatRead: { ...s.chatRead, [viewed.id]: true } }),
       chatInfo: !!s.chatInfo, chatInfoBg: s.chatInfo ? '#E4DAF7' : '#F3EEFC', toggleChatInfo: () => this.setState({ chatInfo: !s.chatInfo }),
       openChatUser: () => this.setState({ screen: 'user', viewUser: chatUser.id, back2: 'chat' }),
-      chatSorts: [['recent', 'Recent'], ['unread', 'Unread first']].map(([k, label]) => ({ label, bg: s.chatSort === k ? '#FFFFFF' : 'transparent', fg: s.chatSort === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ chatSort: k }) })),
+      chatSorts: [['recent', 'All'], ['unread', 'Unread']].map(([k, label]) => ({ label, bg: s.chatSort === k ? '#FFFFFF' : 'transparent', fg: s.chatSort === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ chatSort: k }) })),
       chatList: Object.keys(s.chats).map((id) => {
         const m = s.chats[id]; const last = m[m.length - 1]; const razzi = s.pending.some((p) => p.by === id);
-        const unread = !s.chatRead[id] && (razzi || !last || last.from !== 'me');
+        const unread = !s.chatRead[id] && (razzi || (!!last && last.from !== 'me'));
         const text = razzi ? 'Razzied you · tap to approve' : !last ? 'You\u2019re now friends. Say hi!' : (last.from === 'me' ? 'You: ' : '') + last.text;
         return { name: profiles[id].name, bg: profiles[id].bg, last: text, unread, when: last ? (last.when || 'now') : s.friendSince[id] || 'now', lastColor: unread ? '#1D1F1A' : '#6B6E66', lastWeight: unread ? 700 : 400, dot: unread ? '#6B55A8' : 'transparent',
           open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '', chatInfo: false, chatRead: { ...s.chatRead, [id]: true } }) };
-      }).sort((a, b) => s.chatSort === 'unread' ? (b.unread - a.unread) : 0),
+      }).filter((c) => s.chatSort !== 'unread' || c.unread),
       chatEmpty: (s.chats[s.chatWith] || []).length === 0, chatEmptyText: s.chats[s.chatWith] ? 'You and ' + chatUser.name + ' are friends now. Say hi!' : 'Say hi to ' + chatUser.name + '.',
       chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, title: (realName[p.by] || p.by) + ' razzied you · ' + p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
       chatDone: (s.decided || []).filter((d) => d.by === s.chatWith).map((d) => ({ text: d.ok ? 'You added ' + (realName[d.by] || d.by) + '\u2019s razzi to your profile' : 'You declined ' + (realName[d.by] || d.by) + '\u2019s razzi' })),

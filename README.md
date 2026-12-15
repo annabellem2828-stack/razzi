@@ -23,7 +23,7 @@ iPhone first; the same code runs on Android.
 | People | Follow by username; see who you follow, who follows you, and pending requests |
 | Someone's profile | Follow (Following ▾ opens Unfollow and Block; ⋯ has Block if you don't follow them), Message, both photo sections; long-press to report |
 | Search | The magnifying glass on the Feed. Find people by name or @username; with nothing typed, suggests people the people you follow follow |
-| Chats | Your conversations, newest first, with a Recent / Unread first switch; unread chats are bold with a dot. Every friend (you follow each other) gets a chat automatically. A razzi someone took of you also shows up in your chat with them, with Decline and Add to profile, so you can approve it there or in Approve. In a chat, the i button shows how many times each of you razzied the other. Long-press your own message to unsend it |
+| Chats | Your conversations, newest first, with an All / Unread switch; unread chats are bold with a dot. Every friend (you follow each other) gets a chat automatically; a new friend chat doesn't count as unread. A razzi someone took of you also shows up in your chat with them, with Decline and Add to profile, so you can approve it there or in Approve. In a chat, the i button shows how many times each of you razzied the other. Long-press your own message to unsend it |
 
 ## How the rules are enforced
 

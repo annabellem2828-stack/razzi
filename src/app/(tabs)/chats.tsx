@@ -24,8 +24,7 @@ export default function Chats() {
 
   useFocusEffect(load);
 
-  // Sorting is stable, so "Unread first" keeps newest-first within each group.
-  const shown = sort === 'unread' ? [...(chats ?? [])].sort((a, b) => Number(b.unread) - Number(a.unread)) : chats ?? [];
+  const shown = sort === 'unread' ? (chats ?? []).filter((c) => c.unread) : chats ?? [];
 
   return (
     <FlatList
@@ -40,8 +39,8 @@ export default function Chats() {
           <ErrorText error={error} />
           <Segmented
             options={[
-              { value: 'recent', label: 'Recent' },
-              { value: 'unread', label: 'Unread first' },
+              { value: 'recent', label: 'All' },
+              { value: 'unread', label: 'Unread' },
             ]}
             value={sort}
             onChange={setSort}
@@ -49,7 +48,11 @@ export default function Chats() {
         </View>
       }
       ListEmptyComponent={
-        <Body muted>{chats === null ? 'Loading…' : 'No chats yet. When you and someone follow each other, a chat shows up here.'}</Body>
+        <Body muted>{chats === null
+            ? 'Loading…'
+            : sort === 'unread'
+              ? 'You’re all caught up.'
+              : 'No chats yet. When you and someone follow each other, a chat shows up here.'}</Body>
       }
       renderItem={({ item }) => (
         <PersonRow
