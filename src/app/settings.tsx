@@ -1,0 +1,98 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+
+import { SectionLabel } from '../components/PersonRow';
+import { colors, ErrorText } from '../components/ui';
+import { updateProfile } from '../lib/api';
+import { useAuth, useMyId } from '../lib/auth';
+import { supabase } from '../lib/supabase';
+import { PROFILE_LAYOUTS, type ProfileLayout } from '../lib/types';
+
+const LAYOUT_NOTES: Record<ProfileLayout, string> = {
+  3: '3 photos across',
+  2: '2 photos across',
+  1: 'One big photo at a time',
+};
+
+export default function Settings() {
+  const myId = useMyId();
+  const { profile, refreshProfile } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+
+  async function save(changes: Parameters<typeof updateProfile>[1]) {
+    setError(null);
+    try {
+      await updateProfile(myId, changes);
+      await refreshProfile();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  const layout = profile?.profile_layout ?? 3;
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }}>
+      <ErrorText error={error} />
+      <SectionLabel>Profile layout</SectionLabel>
+      <View style={s.group}>
+        {PROFILE_LAYOUTS.map((l, i) => {
+          const on = l.value === layout;
+          return (
+            <Pressable
+              key={l.value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              onPress={() => save({ profile_layout: l.value })}
+              style={[s.row, i > 0 && s.divider]}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.title}>{l.label}</Text>
+                <Text style={s.note}>{LAYOUT_NOTES[l.value]}</Text>
+              </View>
+              <View style={[s.radio, on && s.radioOn]} />
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <SectionLabel>Privacy</SectionLabel>
+      <View style={s.group}>
+        <View style={s.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title}>Private account</Text>
+            <Text style={s.note}>People must ask to follow you. Only followers can snap you or see your profile.</Text>
+          </View>
+          <Switch
+            value={!!profile?.is_private}
+            onValueChange={(v) => save({ is_private: v })}
+            trackColor={{ true: colors.accent, false: colors.line }}
+          />
+        </View>
+      </View>
+
+      <SectionLabel>Account</SectionLabel>
+      <View style={s.group}>
+        <Pressable style={s.row} onPress={() => router.push('/edit-profile')}>
+          <Text style={s.title}>Edit profile</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/people')}>
+          <Text style={s.title}>Followers and following</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => supabase.auth.signOut()}>
+          <Text style={[s.title, { color: colors.danger }]}>Sign out</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  group: { backgroundColor: colors.card, borderRadius: 14, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 52 },
+  divider: { borderTopWidth: 1, borderTopColor: colors.line },
+  title: { color: colors.text, fontWeight: '700', fontSize: 15 },
+  note: { color: colors.muted, fontSize: 13, marginTop: 2 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.accent },
+  radioOn: { backgroundColor: colors.accent },
+});

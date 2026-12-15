@@ -1,0 +1,92 @@
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import type { Profile } from '../lib/types';
+import { colors } from './ui';
+
+/** A person in a list, with optional buttons on the right. */
+export function PersonRow({
+  person,
+  note,
+  onPress,
+  children,
+}: {
+  person: Profile;
+  note?: string;
+  onPress?: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <Pressable style={s.row} onPress={onPress} disabled={!onPress}>
+      <View style={s.dot}>
+        <Text style={s.initial}>{(person.display_name || person.username).slice(0, 1).toUpperCase()}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={s.name}>{person.display_name || person.username}</Text>
+        <Text style={s.muted}>{note ?? `@${person.username}`}</Text>
+      </View>
+      {children ? <View style={{ flexDirection: 'row', gap: 6 }}>{children}</View> : null}
+    </Pressable>
+  );
+}
+
+export function SmallButton({
+  label,
+  onPress,
+  kind = 'primary',
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: 'primary' | 'quiet';
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={[s.btn, { backgroundColor: kind === 'primary' ? colors.primary : colors.line, opacity: disabled ? 0.5 : 1 }]}>
+      <Text style={[s.btnText, { color: kind === 'primary' ? colors.primaryText : colors.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <Text style={s.section}>{children}</Text>;
+}
+
+const s = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 8,
+  },
+  dot: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initial: { color: colors.primaryText, fontWeight: '800' },
+  name: { color: colors.text, fontWeight: '700', fontSize: 15 },
+  muted: { color: colors.muted, fontSize: 13 },
+  btn: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' },
+  btnText: { fontWeight: '700', fontSize: 13 },
+  section: {
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    marginTop: 12,
+    marginBottom: 8,
+  },
+});

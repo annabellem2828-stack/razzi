@@ -1,22 +1,34 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Body, Button, colors, ErrorText, Screen } from '../../components/ui';
-import { decidePhoto, getPendingForMe } from '../../lib/api';
+import { PersonRow, SectionLabel, SmallButton } from '../../components/PersonRow';
+import { Body, Button, colors, ErrorText } from '../../components/ui';
+import {
+  acceptFollower,
+  decidePhoto,
+  follow,
+  getFollowState,
+  getPendingForMe,
+  removeFollower,
+  type FollowState,
+} from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 
-/** Photos friends took of me. Nothing reaches my profile until I approve it. */
+/** Follow requests, people to follow back, and photos of me waiting for approval. */
 export default function Inbox() {
   const myId = useMyId();
-  const [items, setItems] = useState<ProfilePhoto[] | null>(null);
+  const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
+  const [follows, setFollows] = useState<FollowState | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setItems(await getPendingForMe(myId));
+      const [p, f] = await Promise.all([getPendingForMe(myId), getFollowState(myId)]);
+      setPhotos(p);
+      setFollows(f);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -28,12 +40,12 @@ export default function Inbox() {
     }, [load]),
   );
 
-  async function decide(p: ProfilePhoto, decision: 'approved' | 'declined') {
-    setBusy(p.photoId);
+  async function run(key: string, fn: () => Promise<unknown>) {
+    setBusy(key);
     setError(null);
     try {
-      await decidePhoto(p.photoId, decision);
-      setItems((cur) => (cur ?? []).filter((x) => x.photoId !== p.photoId));
+      await fn();
+      await load();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -41,34 +53,72 @@ export default function Inbox() {
     }
   }
 
+  const requests = follows?.requests ?? [];
+  const followBack = follows?.followBack ?? [];
+
   return (
-    <Screen>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
       <ErrorText error={error} />
-      <FlatList
-        data={items ?? []}
-        keyExtractor={(p) => p.photoId}
-        refreshing={items === null}
-        onRefresh={load}
-        contentContainerStyle={{ gap: 16 }}
-        ListEmptyComponent={
-          <Body muted>{items === null ? 'Loading…' : 'Nothing to approve. When a friend snaps you, it lands here first.'}</Body>
-        }
-        renderItem={({ item }) => (
-          <View style={s.card}>
+
+      {requests.length > 0 ? (
+        <>
+          <SectionLabel>Follow requests</SectionLabel>
+          {requests.map((p) => (
+            <PersonRow key={p.id} person={p}>
+              <SmallButton
+                label="Decline"
+                kind="quiet"
+                disabled={!!busy}
+                onPress={() => run(p.id, () => removeFollower(myId, p.id))}
+              />
+              <SmallButton label="Accept" disabled={!!busy} onPress={() => run(p.id, () => acceptFollower(myId, p.id))} />
+            </PersonRow>
+          ))}
+        </>
+      ) : null}
+
+      {followBack.length > 0 ? (
+        <>
+          <SectionLabel>Follow back</SectionLabel>
+          {followBack.map((p) => (
+            <PersonRow key={p.id} person={p} note="follows you">
+              <SmallButton label="Follow back" disabled={!!busy} onPress={() => run(p.id, () => follow(myId, p.id))} />
+            </PersonRow>
+          ))}
+        </>
+      ) : null}
+
+      <SectionLabel>Photos of you</SectionLabel>
+      {photos && photos.length === 0 ? (
+        <Body muted>No photos waiting. When someone snaps you, it lands here first.</Body>
+      ) : null}
+      {photos === null ? <Body muted>Loading…</Body> : null}
+      <View style={{ gap: 16 }}>
+        {(photos ?? []).map((item) => (
+          <View key={item.photoId} style={s.card}>
             {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
-            <Text style={s.by}>📸 by @{item.photographer.username}</Text>
+            <Text style={s.by}>Taken by @{item.photographer.username}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
-                <Button label="Decline" kind="secondary" onPress={() => decide(item, 'declined')} disabled={!!busy} />
+                <Button
+                  label="Decline"
+                  kind="secondary"
+                  onPress={() => run(item.photoId, () => decidePhoto(item.photoId, 'declined'))}
+                  disabled={!!busy}
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <Button label="Add to my profile" onPress={() => decide(item, 'approved')} busy={busy === item.photoId} />
+                <Button
+                  label="Add to profile"
+                  onPress={() => run(item.photoId, () => decidePhoto(item.photoId, 'approved'))}
+                  busy={busy === item.photoId}
+                />
               </View>
             </View>
           </View>
-        )}
-      />
-    </Screen>
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 

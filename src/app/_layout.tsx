@@ -26,9 +26,10 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={ready}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="send" options={{ title: 'Send to friends', presentation: 'modal' }} />
+        <Stack.Screen name="send" options={{ title: 'Who’s in it?', presentation: 'modal' }} />
         <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
-        <Stack.Screen name="friends" options={{ title: 'Friends' }} />
+        <Stack.Screen name="people" options={{ title: 'People' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="user/[username]" options={{ title: '' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
       </Stack.Protected>

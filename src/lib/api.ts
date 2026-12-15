@@ -1,7 +1,7 @@
 import { PHOTO_BUCKET, supabase } from './supabase';
 import type { PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats } from './types';
 
-const PROFILE_COLS = 'id, username, display_name, bio, avatar_photo_id, profile_layout';
+const PROFILE_COLS = 'id, username, display_name, bio, avatar_photo_id, profile_layout, is_private';
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -38,61 +38,96 @@ export async function getProfileByUsername(username: string): Promise<Profile | 
   );
 }
 
-// ---------------------------------------------------------------- friends
+// ---------------------------------------------------------------- follows
 
-export type FriendRow = { profile: Profile; status: 'pending' | 'accepted'; incoming: boolean };
+export type FollowState = {
+  /** People I follow (accepted). I can snap them. */
+  following: Profile[];
+  /** People who follow me (accepted). */
+  followers: Profile[];
+  /** People asking to follow my private account. */
+  requests: Profile[];
+  /** My requests waiting on private accounts. */
+  requested: Profile[];
+  /** Followers I don't follow (or haven't asked to) yet. */
+  followBack: Profile[];
+};
 
-export async function listFriendships(myId: string): Promise<FriendRow[]> {
+export async function getFollowState(myId: string): Promise<FollowState> {
   const rows = check(
     await supabase
-      .from('friendships')
+      .from('follows')
       .select(
-        `status, requester_id, addressee_id,
-         requester:profiles!friendships_requester_id_fkey(${PROFILE_COLS}),
-         addressee:profiles!friendships_addressee_id_fkey(${PROFILE_COLS})`,
+        `status, follower_id, followee_id,
+         follower:profiles!follows_follower_id_fkey(${PROFILE_COLS}),
+         followee:profiles!follows_followee_id_fkey(${PROFILE_COLS})`,
       )
       .order('created_at', { ascending: false }),
   ) as any[];
-  return rows.map((r) => {
-    const incoming = r.addressee_id === myId;
-    return { profile: incoming ? r.requester : r.addressee, status: r.status, incoming };
-  });
+  const out: FollowState = { following: [], followers: [], requests: [], requested: [], followBack: [] };
+  for (const r of rows) {
+    if (r.follower_id === myId) (r.status === 'accepted' ? out.following : out.requested).push(r.followee);
+    else (r.status === 'accepted' ? out.followers : out.requests).push(r.follower);
+  }
+  const mine = new Set([...out.following, ...out.requested].map((p) => p.id));
+  out.followBack = out.followers.filter((p) => !mine.has(p.id));
+  return out;
 }
 
-export async function listFriends(myId: string): Promise<Profile[]> {
-  return (await listFriendships(myId)).filter((f) => f.status === 'accepted').map((f) => f.profile);
+/** People I can tag in a photo: everyone I follow. */
+export async function listSnappable(myId: string): Promise<Profile[]> {
+  return (await getFollowState(myId)).following;
 }
 
-export async function sendFriendRequest(myId: string, username: string) {
+/** Follows someone. Instant for public accounts, a request for private ones. */
+export async function follow(myId: string, otherId: string): Promise<'accepted' | 'pending'> {
+  if (otherId === myId) throw new Error("That's you!");
+  const { data, error } = await supabase
+    .from('follows')
+    .insert({ follower_id: myId, followee_id: otherId })
+    .select('status')
+    .single();
+  if (error?.code === '23505') throw new Error('You already follow or asked to follow this person.');
+  if (error) throw new Error(error.message);
+  return data.status;
+}
+
+export async function followByUsername(myId: string, username: string) {
   const other = await getProfileByUsername(username.replace(/^@/, ''));
   if (!other) throw new Error('No one has that username.');
-  if (other.id === myId) throw new Error("That's you!");
-  const { error } = await supabase.from('friendships').insert({ requester_id: myId, addressee_id: other.id });
-  if (error?.code === '23505') throw new Error('You already have a request with this person.');
-  if (error) throw new Error(error.message);
+  return follow(myId, other.id);
 }
 
-export async function acceptFriend(myId: string, otherId: string) {
+export async function acceptFollower(myId: string, followerId: string) {
   check(
     await supabase
-      .from('friendships')
+      .from('follows')
       .update({ status: 'accepted' })
-      .eq('requester_id', otherId)
-      .eq('addressee_id', myId)
+      .eq('follower_id', followerId)
+      .eq('followee_id', myId)
       .select(),
   );
 }
 
-export async function removeFriend(myId: string, otherId: string) {
-  check(
-    await supabase
-      .from('friendships')
-      .delete()
-      .or(
-        `and(requester_id.eq.${myId},addressee_id.eq.${otherId}),and(requester_id.eq.${otherId},addressee_id.eq.${myId})`,
-      )
-      .select(),
-  );
+/** Declines a request or removes a follower. */
+export async function removeFollower(myId: string, followerId: string) {
+  check(await supabase.from('follows').delete().eq('follower_id', followerId).eq('followee_id', myId).select());
+}
+
+/** Unfollows, or cancels a pending request. */
+export async function unfollow(myId: string, otherId: string) {
+  check(await supabase.from('follows').delete().eq('follower_id', myId).eq('followee_id', otherId).select());
+}
+
+/** How I relate to another person, for their profile's Follow button. */
+export async function getRelation(myId: string, otherId: string): Promise<'none' | 'pending' | 'accepted'> {
+  const { data } = await supabase
+    .from('follows')
+    .select('status')
+    .eq('follower_id', myId)
+    .eq('followee_id', otherId)
+    .maybeSingle();
+  return (data?.status as 'pending' | 'accepted') ?? 'none';
 }
 
 export async function blockUser(myId: string, otherId: string) {
@@ -103,7 +138,7 @@ export async function blockUser(myId: string, otherId: string) {
 
 const PHOTO_SELECT = `photo_id, status,
   subject:profiles!photo_subjects_subject_id_fkey(${PROFILE_COLS}),
-  photo:photos!inner(id, storage_path, taken_at, source, created_at,
+  photo:photos!inner(id, photographer_id, storage_path, taken_at, source, created_at,
     photographer:profiles!photos_photographer_id_fkey(${PROFILE_COLS}))`;
 
 function toProfilePhoto(r: any): ProfilePhoto {
@@ -115,6 +150,25 @@ function toProfilePhoto(r: any): ProfilePhoto {
     photographer: r.photo.photographer,
     subject: r.subject,
   };
+}
+
+/**
+ * Photos a person took that made it onto someone's profile ("Taken by me").
+ * One card per photo, captioned with the first person who approved it.
+ */
+export async function getTakenBy(photographerId: string): Promise<ProfilePhoto[]> {
+  const rows = check(
+    await supabase
+      .from('photo_subjects')
+      .select(PHOTO_SELECT)
+      .eq('photo.photographer_id', photographerId)
+      .eq('status', 'approved')
+      .order('decided_at', { ascending: false })
+      .limit(90),
+  ) as any[];
+  const seen = new Set<string>();
+  const unique = rows.filter((r) => !seen.has(r.photo_id) && seen.add(r.photo_id));
+  return withImageUrls(unique.map(toProfilePhoto));
 }
 
 /** Approved photos of one person: their profile. */
@@ -143,17 +197,17 @@ export async function getPendingForMe(myId: string): Promise<ProfilePhoto[]> {
   return withImageUrls(rows.map(toProfilePhoto));
 }
 
-/** Newest approved photos on my friends' profiles. */
+/** Newest approved photos on the profiles of people I follow. */
 export async function getFeed(myId: string): Promise<ProfilePhoto[]> {
-  const friends = await listFriends(myId);
-  if (friends.length === 0) return [];
+  const following = await listSnappable(myId);
+  if (following.length === 0) return [];
   const rows = check(
     await supabase
       .from('photo_subjects')
       .select(PHOTO_SELECT)
       .in(
         'subject_id',
-        friends.map((f) => f.id),
+        following.map((f) => f.id),
       )
       .eq('status', 'approved')
       .order('decided_at', { ascending: false })
@@ -184,7 +238,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   const { data, error } = await supabase.rpc('profile_stats', { p_user_id: userId });
   if (error) throw new Error(error.message);
   const row = (Array.isArray(data) ? data[0] : data) as ProfileStats | undefined;
-  return row ?? { photos_of: 0, friends: 0, photos_taken: 0 };
+  return row ?? { photos_of: 0, followers: 0, following: 0, photos_taken: 0 };
 }
 
 /** The profile picture and who took it, or null if none is set or visible. */
@@ -210,6 +264,7 @@ export async function updateProfile(
     bio?: string | null;
     avatar_photo_id?: string | null;
     profile_layout?: ProfileLayout;
+    is_private?: boolean;
   },
 ) {
   const { error } = await supabase.from('profiles').update(changes).eq('id', myId);

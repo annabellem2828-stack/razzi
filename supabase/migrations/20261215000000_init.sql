@@ -1,5 +1,5 @@
 -- Razzi: initial schema.
--- Your profile is made only of photos friends take of you, and nothing shows
+-- Your profile is made only of photos other people take of you, and nothing shows
 -- until you approve it. Every rule that matters is enforced here, in the
 -- database, so a modified app can't skip it.
 
@@ -20,6 +20,8 @@ create table public.profiles (
   username text not null unique
     check (username ~ '^[a-z0-9_]{3,20}$'),
   display_name text check (char_length(display_name) <= 40),
+  -- Private accounts approve each follower; public accounts are followed instantly.
+  is_private boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -32,47 +34,6 @@ create policy "you can create your own profile"
 create policy "you can update your own profile"
   on public.profiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
-
-------------------------------------------------------------------------------
--- Friendships
-------------------------------------------------------------------------------
-create table public.friendships (
-  requester_id uuid not null references public.profiles (id) on delete cascade,
-  addressee_id uuid not null references public.profiles (id) on delete cascade,
-  status text not null default 'pending' check (status in ('pending', 'accepted')),
-  created_at timestamptz not null default now(),
-  primary key (requester_id, addressee_id),
-  check (requester_id <> addressee_id)
-);
-
--- Only one friendship row per pair, whichever direction it was asked in.
-create unique index friendships_pair_idx on public.friendships
-  (least(requester_id, addressee_id), greatest(requester_id, addressee_id));
-
-alter table public.friendships enable row level security;
-
-create policy "you see friendships you are part of"
-  on public.friendships for select to authenticated
-  using (auth.uid() in (requester_id, addressee_id));
-create policy "you can send friend requests"
-  on public.friendships for insert to authenticated
-  with check (requester_id = auth.uid() and status = 'pending');
-create policy "the person asked can accept"
-  on public.friendships for update to authenticated
-  using (addressee_id = auth.uid()) with check (status = 'accepted');
-create policy "either side can end a friendship"
-  on public.friendships for delete to authenticated
-  using (auth.uid() in (requester_id, addressee_id));
-
-create or replace function public.are_friends(a uuid, b uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from friendships
-    where status = 'accepted'
-      and ((requester_id = a and addressee_id = b)
-        or (requester_id = b and addressee_id = a))
-  )
-$$;
 
 ------------------------------------------------------------------------------
 -- Blocks
@@ -93,18 +54,93 @@ create policy "you can block"
 create policy "you can unblock"
   on public.blocks for delete to authenticated using (blocker_id = auth.uid());
 
--- Blocking someone also ends the friendship.
-create or replace function public.end_friendship_on_block() returns trigger
+-- True when either person blocked the other. Security definer because you
+-- can't see blocks other people made.
+create or replace function public.blocked_between(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from blocks
+                 where (blocker_id = a and blocked_id = b) or (blocker_id = b and blocked_id = a))
+$$;
+
+-- Blocking someone also ends follows in both directions.
+create or replace function public.end_follows_on_block() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  delete from friendships
-  where (requester_id = new.blocker_id and addressee_id = new.blocked_id)
-     or (requester_id = new.blocked_id and addressee_id = new.blocker_id);
+  delete from follows
+  where (follower_id = new.blocker_id and followee_id = new.blocked_id)
+     or (follower_id = new.blocked_id and followee_id = new.blocker_id);
   return new;
 end $$;
 
-create trigger blocks_end_friendship after insert on public.blocks
-  for each row execute function public.end_friendship_on_block();
+create trigger blocks_end_follows after insert on public.blocks
+  for each row execute function public.end_follows_on_block();
+
+------------------------------------------------------------------------------
+-- Follows. Following a public account is instant; a private account gets a
+-- follow request to accept. Any (accepted) follower can snap you and see your
+-- profile; you still approve every photo of you.
+------------------------------------------------------------------------------
+create table public.follows (
+  follower_id uuid not null references public.profiles (id) on delete cascade,
+  followee_id uuid not null references public.profiles (id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'accepted')),
+  created_at timestamptz not null default now(),
+  primary key (follower_id, followee_id),
+  check (follower_id <> followee_id)
+);
+
+create index follows_followee_idx on public.follows (followee_id, status);
+
+alter table public.follows enable row level security;
+
+create policy "you see follows you are part of"
+  on public.follows for select to authenticated
+  using (auth.uid() in (follower_id, followee_id));
+create policy "you can ask to follow"
+  on public.follows for insert to authenticated
+  with check (follower_id = auth.uid()
+              and not public.blocked_between(auth.uid(), followee_id));
+
+-- The server decides whether a new follow is a request or instant.
+create or replace function public.set_follow_status() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.status := case when (select is_private from profiles where id = new.followee_id)
+                     then 'pending' else 'accepted' end;
+  return new;
+end $$;
+
+create trigger follows_set_status before insert on public.follows
+  for each row execute function public.set_follow_status();
+
+-- Going public accepts everyone who was waiting.
+create or replace function public.accept_requests_when_public() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.is_private and not new.is_private then
+    update follows set status = 'accepted' where followee_id = new.id and status = 'pending';
+  end if;
+  return new;
+end $$;
+-- (trigger on profiles is created after the follows table exists)
+create trigger profiles_accept_requests_when_public after update of is_private on public.profiles
+  for each row execute function public.accept_requests_when_public();
+
+create policy "the person asked can accept"
+  on public.follows for update to authenticated
+  using (followee_id = auth.uid()) with check (status = 'accepted');
+create policy "either side can end a follow"
+  on public.follows for delete to authenticated
+  using (auth.uid() in (follower_id, followee_id));
+
+-- True when follower's request to follow followee was accepted.
+create or replace function public.is_follower(follower uuid, followee uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from follows
+    where follower_id = follower and followee_id = followee and status = 'accepted'
+  )
+$$;
 
 ------------------------------------------------------------------------------
 -- Photos
@@ -140,7 +176,8 @@ alter table public.photo_subjects enable row level security;
 
 -- Who can see a photo:
 --   * the photographer and the people tagged in it, while it is not deleted;
---   * friends of someone who approved it onto their profile.
+--   * followers of someone who approved it onto their profile;
+--   * followers of the photographer, once someone approved it ("Taken by me").
 create or replace function public.can_view_photo(p_photo_id uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
@@ -153,7 +190,8 @@ language sql stable security definer set search_path = public as $$
                      and s.status in ('pending', 'approved'))
         or exists (select 1 from photo_subjects s
                    where s.photo_id = p.id and s.status = 'approved'
-                     and are_friends(s.subject_id, auth.uid()))
+                     and (is_follower(auth.uid(), s.subject_id)
+                          or is_follower(auth.uid(), p.photographer_id)))
       )
   )
 $$;
@@ -214,7 +252,7 @@ create policy "you can file reports"
   on public.reports for insert to authenticated with check (reporter_id = auth.uid());
 
 ------------------------------------------------------------------------------
--- submit_photo: the 5-minute rule and the friends-only rule
+-- submit_photo: the 5-minute rule and the followers-only rule
 ------------------------------------------------------------------------------
 create or replace function public.submit_photo(
   p_storage_path text,
@@ -251,23 +289,24 @@ begin
   end if;
 
   if coalesce(array_length(p_subject_ids, 1), 0) = 0 then
-    raise exception 'Tag at least one friend';
+    raise exception 'Tag at least one person';
   end if;
   if array_length(p_subject_ids, 1) > 10 then
-    raise exception 'Tag at most 10 friends';
+    raise exception 'Tag at most 10 people';
   end if;
 
   foreach subject in array p_subject_ids loop
     if subject = me then
       raise exception 'You can''t post photos of yourself on Razzi';
     end if;
-    if not are_friends(me, subject) then
-      raise exception 'You can only tag friends';
+    -- You can snap someone only if you follow them (accepted, for private accounts).
+    if not is_follower(me, subject) then
+      raise exception 'You can only tag people you follow';
     end if;
     if exists (select 1 from blocks
                where (blocker_id = subject and blocked_id = me)
                   or (blocker_id = me and blocked_id = subject)) then
-      raise exception 'You can only tag friends';
+      raise exception 'You can only tag people you follow';
     end if;
   end loop;
 

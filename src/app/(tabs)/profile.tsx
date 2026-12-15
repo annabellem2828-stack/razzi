@@ -1,30 +1,33 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
-import { LayoutPicker } from '../../components/LayoutPicker';
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
-import { Body, Button, ErrorText, Screen } from '../../components/ui';
-import { decidePhoto, getProfilePhotos, updateProfile } from '../../lib/api';
+import { Segmented } from '../../components/Segmented';
+import { Body, colors, ErrorText, Screen } from '../../components/ui';
+import { decidePhoto, getProfilePhotos, getTakenBy } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
-import type { ProfileLayout, ProfilePhoto } from '../../lib/types';
+import type { ProfilePhoto } from '../../lib/types';
 
-/** My profile: only photos friends took of me that I approved. */
+type Section = 'of' | 'by';
+
+/** My profile: photos others took of me, and photos I took of others. */
 export default function MyProfile() {
   const myId = useMyId();
-  const { profile, refreshProfile } = useAuth();
-  const [layout, setLayout] = useState<ProfileLayout>(profile?.profile_layout ?? 3);
+  const { profile } = useAuth();
+  const [section, setSection] = useState<Section>('of');
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setPhotos(null);
     try {
-      setPhotos(await getProfilePhotos(myId));
+      setPhotos(section === 'of' ? await getProfilePhotos(myId) : await getTakenBy(myId));
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [myId]);
+  }, [myId, section]);
 
   useFocusEffect(
     useCallback(() => {
@@ -32,17 +35,8 @@ export default function MyProfile() {
     }, [load]),
   );
 
-  async function changeLayout(v: ProfileLayout) {
-    setLayout(v);
-    try {
-      await updateProfile(myId, { profile_layout: v });
-      await refreshProfile();
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }
-
   function confirmRemove(p: ProfilePhoto) {
+    if (section !== 'of') return;
     Alert.alert('Remove from your profile?', `This photo by @${p.photographer.username} will be hidden for good.`, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -64,25 +58,44 @@ export default function MyProfile() {
     <Screen>
       <PhotoGrid
         photos={photos ?? []}
-        columns={layout}
+        columns={profile?.profile_layout ?? 3}
+        caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={photos === null}
         onRefresh={load}
         onLongPress={confirmRemove}
-        empty="No photos yet. Your profile fills up when friends snap you and you approve them."
+        empty={
+          section === 'of'
+            ? 'No photos yet. Your profile fills up when people snap you and you approve them.'
+            : 'Nothing yet. Snap someone you follow and it shows here once they approve it.'
+        }
         header={
           profile ? (
-            <ProfileHeader profile={profile} reloadKey={photos}>
+            <ProfileHeader
+              profile={profile}
+              reloadKey={photos}
+              action={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Settings"
+                  onPress={() => router.push('/settings')}
+                  style={s.gear}>
+                  <Text style={s.gearText}>Settings</Text>
+                </Pressable>
+              }>
               <ErrorText error={error} />
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <View style={{ flex: 1 }}>
-                  <Button label="Edit profile" kind="secondary" onPress={() => router.push('/edit-profile')} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button label="Friends" kind="secondary" onPress={() => router.push('/friends')} />
-                </View>
-              </View>
-              <LayoutPicker value={layout} onChange={changeLayout} />
-              <Body muted>Long-press a photo to remove it.</Body>
+              <Segmented
+                options={[
+                  { value: 'of', label: 'Photos of me' },
+                  { value: 'by', label: 'Taken by me' },
+                ]}
+                value={section}
+                onChange={setSection}
+              />
+              <Body muted>
+                {section === 'of'
+                  ? 'Photos people took of you. Long-press one to remove it.'
+                  : 'Photos you took that made it onto other people’s profiles.'}
+              </Body>
             </ProfileHeader>
           ) : undefined
         }
@@ -90,3 +103,15 @@ export default function MyProfile() {
     </Screen>
   );
 }
+
+const s = StyleSheet.create({
+  gear: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    minHeight: 40,
+  },
+  gearText: { color: colors.accentText, fontWeight: '700', fontSize: 13 },
+});

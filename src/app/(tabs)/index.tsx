@@ -18,8 +18,8 @@ export default function CameraScreen() {
   if (!permission.granted) {
     return (
       <Screen>
-        <Title>Snap a friend</Title>
-        <Body muted>Razzi needs your camera to take photos of your friends.</Body>
+        <Title>Snap someone</Title>
+        <Body muted>Razzi needs your camera to take photos of the people you follow.</Body>
         <Button label="Allow camera" onPress={requestPermission} />
       </Screen>
     );
@@ -42,8 +42,8 @@ export default function CameraScreen() {
       <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} />
       <SafeAreaView style={s.overlay} edges={['top']}>
         <View style={s.topRow}>
-          <Pressable onPress={() => router.push('/friends')} style={s.chip}>
-            <Text style={s.chipText}>Friends</Text>
+          <Pressable onPress={() => router.push('/people')} style={s.chip}>
+            <Text style={s.chipText}>People</Text>
           </Pressable>
           <Pressable onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))} style={s.chip}>
             <Text style={s.chipText}>Flip</Text>

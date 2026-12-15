@@ -11,16 +11,16 @@ iPhone first; the same code runs on Android.
 | Screen | What it does |
 | --- | --- |
 | Sign in | Email one-time code (no passwords) |
-| Pick a username | No profile photo to choose: friends take those |
-| Snap (home) | The Razzi camera. Take a photo, then pick which friends are in it |
+| Pick a username | No profile photo to choose: other people take those |
+| Snap (home) | The Razzi camera. Take a photo, then tag who's in it |
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
-| Send | Tag friends; a timer shows how long you have left |
-| Approve | Photos friends took of you. Approve to add to your profile, or decline |
-| Feed | New photos added to your friends' profiles |
-| Me | Your profile: a picture chosen from photos friends took of you, a bio, counts, and your photos in the layout you pick (Grid 3 across, Big 2 across, Stack 1 across). Long-press one to remove it |
-| Edit profile | Name, bio and profile picture |
-| Friends | Add by username, accept requests, remove friends |
-| Friend profile | Their photos; long-press to report, or block them |
+| Send | Tag people you follow; a timer shows how long you have left |
+| Approve | Follow requests, people to follow back, and photos of you waiting for approval |
+| Feed | New photos on the profiles of people you follow |
+| Me | Picture, bio, followers and following, then two sections: Photos of me and Taken by me |
+| Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, sign out |
+| People | Follow by username; see who you follow, who follows you, and pending requests |
+| Someone's profile | Follow, block, both photo sections; long-press to report |
 
 ## How the rules are enforced
 
@@ -29,9 +29,10 @@ The rules live in the database (`supabase/migrations`), so a modified app can't 
 - **5-minute rule.** `submit_photo()` refuses a photo whose time is more than 5 minutes before the server's clock, or more than 60 seconds in the future.
 - **Camera-roll checks (in the app).** Only photos from the last 5 minutes are listed, using the Photos library's creation time. Screenshots, screen recordings and animations are left out, photos without camera EXIF are rejected, and the unedited original is always sent.
 - **No reposts.** Each photo's SHA-256 fingerprint can be used only once.
-- **Friends only.** You can tag only mutual friends who haven't blocked you, and never yourself.
-- **Approval first.** A photo is visible only to the photographer and the people tagged until someone approves it. Then the friends of whoever approved it can see it.
+- **Followers.** Following a public account is instant; a private account gets a follow request. You can tag only people you follow (accepted), who haven't blocked you, and never yourself.
+- **Approval first.** A photo is visible only to the photographer and the people tagged until someone approves it. Then the followers of whoever approved it, and the photographer's followers ("Taken by me"), can see it.
 - **Decline or remove.** When nobody tagged wants a photo, it is marked deleted and the app deletes the image file.
+- **Profile picture.** Must be an approved photo of you, so someone else took it too.
 - **Privacy.** Images are re-encoded before upload, which drops GPS and other metadata. The storage bucket is private and images are shown through short-lived signed links.
 
 Known limit: someone who changes their phone's clock or uses a modified phone could get around the camera-roll time check. A later step is Apple App Attest so only the real app can upload.
@@ -61,7 +62,7 @@ You need a computer with [Node.js](https://nodejs.org) 20 or newer.
 
 ```sh
 npm run typecheck   # TypeScript
-npm run test:db     # database rules, run against an in-memory Postgres
+npm run test:db     # 50+ checks of the database rules, against an in-memory Postgres
 ```
 
 ## Project layout

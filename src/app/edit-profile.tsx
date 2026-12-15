@@ -5,10 +5,9 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Body, Button, colors, ErrorText, Field } from '../components/ui';
 import { getProfilePhotos, updateProfile } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
-import { supabase } from '../lib/supabase';
 import type { ProfilePhoto } from '../lib/types';
 
-/** Name, bio, and a profile picture picked from photos friends took of you. */
+/** Name, bio, and a profile picture picked from photos other people took of you. */
 export default function EditProfile() {
   const myId = useMyId();
   const { profile, refreshProfile } = useAuth();
@@ -56,7 +55,7 @@ export default function EditProfile() {
       />
       <Text style={s.counter}>{bio.length}/160</Text>
       <Text style={s.label}>Profile picture</Text>
-      <Body muted>Pick one of the photos friends took of you.</Body>
+      <Body muted>Pick one of the photos people took of you.</Body>
       <View style={s.grid}>
         {(photos ?? []).map((p) => {
           const on = p.photoId === avatarId;
@@ -73,11 +72,10 @@ export default function EditProfile() {
         })}
       </View>
       {photos && photos.length === 0 ? (
-        <Body muted>No photos of you yet. Once a friend snaps you and you approve it, you can use it here.</Body>
+        <Body muted>No photos of you yet. Once someone snaps you and you approve it, you can use it here.</Body>
       ) : null}
       <ErrorText error={error} />
       <Button label="Save" onPress={save} busy={busy} />
-      <Button label="Sign out" kind="secondary" onPress={() => supabase.auth.signOut()} />
     </ScrollView>
   );
 }

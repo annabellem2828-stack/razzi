@@ -33,7 +33,7 @@ export default function SignIn() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
         <Title>Razzi</Title>
-        <Body muted>Your profile is made by your friends. Every photo of you is taken by someone else.</Body>
+        <Body muted>Your profile is made by other people. Every photo of you is taken by someone else.</Body>
         {!sent ? (
           <>
             <Field placeholder="you@example.com" keyboardType="email-address" value={email} onChangeText={setEmail} />

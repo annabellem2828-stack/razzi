@@ -1,5 +1,5 @@
 -- Profile picture, bio, profile layout and profile counts.
--- The profile picture must be a photo a friend took of you that you approved,
+-- The profile picture must be a photo someone else took of you that you approved,
 -- so even your picture is taken by someone else.
 
 alter table public.profiles
@@ -41,13 +41,13 @@ create trigger photo_subjects_clear_avatar after update of status on public.phot
 
 -- Counts shown on a profile.
 create or replace function public.profile_stats(p_user_id uuid)
-returns table (photos_of int, friends int, photos_taken int)
+returns table (photos_of int, followers int, following int, photos_taken int)
 language sql stable security definer set search_path = public as $$
   select
     (select count(*)::int from photo_subjects s join photos p on p.id = s.photo_id
       where s.subject_id = p_user_id and s.status = 'approved' and p.deleted_at is null),
-    (select count(*)::int from friendships
-      where status = 'accepted' and p_user_id in (requester_id, addressee_id)),
+    (select count(*)::int from follows where followee_id = p_user_id and status = 'accepted'),
+    (select count(*)::int from follows where follower_id = p_user_id and status = 'accepted'),
     (select count(*)::int from photos p
       where p.photographer_id = p_user_id and p.deleted_at is null
         and exists (select 1 from photo_subjects s where s.photo_id = p.id and s.status = 'approved'))

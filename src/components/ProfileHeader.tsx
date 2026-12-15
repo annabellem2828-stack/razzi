@@ -9,11 +9,14 @@ import { colors } from './ui';
 export function ProfileHeader({
   profile,
   reloadKey,
+  action,
   children,
 }: {
   profile: Profile;
   /** Change to reload the picture and counts. */
   reloadKey?: unknown;
+  /** Shown at the top right, e.g. the settings button. */
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   const [avatar, setAvatar] = useState<{ url: string; photographer: string } | null>(null);
@@ -39,12 +42,13 @@ export function ProfileHeader({
           <Text style={s.muted}>@{profile.username}</Text>
           {avatar ? <Text style={s.small}>Profile photo by @{avatar.photographer}</Text> : null}
         </View>
+        {action}
       </View>
       {profile.bio ? <Text style={s.bio}>{profile.bio}</Text> : null}
       <View style={s.stats}>
         <Stat n={stats?.photos_of} label="photos of me" />
-        <Stat n={stats?.friends} label="friends" />
-        <Stat n={stats?.photos_taken} label="photos taken" />
+        <Stat n={stats?.followers} label="followers" />
+        <Stat n={stats?.following} label="following" />
       </View>
       {children}
     </View>

@@ -12,8 +12,8 @@ function toHex(buf: ArrayBuffer): string {
 }
 
 /**
- * Sends a photo to friends. The server re-checks the 5-minute rule and that
- * everyone tagged is a friend; its error message is shown to the user.
+ * Sends a photo to the people in it. The server re-checks the 5-minute rule
+ * and that you follow everyone tagged; its error message is shown to the user.
  */
 export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: string[]) {
   // Fingerprint the original so the same photo can't be posted twice.

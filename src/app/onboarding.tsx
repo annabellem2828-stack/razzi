@@ -27,7 +27,7 @@ export default function Onboarding() {
 
   return (
     <Screen>
-      <Body>Friends find you by your username. There’s no profile photo to pick: your friends will take those.</Body>
+      <Body>People find you by your username. There’s no profile photo to pick: other people will take those.</Body>
       <Field placeholder="username" value={username} onChangeText={(t) => setUsername(t.toLowerCase())} maxLength={20} />
       <Field placeholder="Name (optional)" autoCapitalize="words" value={name} onChangeText={setName} maxLength={40} />
       <Button label="Continue" onPress={save} busy={busy} disabled={username.trim().length < 3} />

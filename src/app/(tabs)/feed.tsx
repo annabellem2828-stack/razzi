@@ -14,7 +14,7 @@ function timeAgo(iso: string): string {
   return `${Math.round(mins / 1440)}d`;
 }
 
-/** New photos added to friends' profiles. */
+/** New photos added to the profiles of people I follow. */
 export default function Feed() {
   const myId = useMyId();
   const [items, setItems] = useState<ProfilePhoto[] | null>(null);
@@ -44,7 +44,7 @@ export default function Feed() {
         onRefresh={load}
         contentContainerStyle={{ gap: 20 }}
         ListEmptyComponent={
-          <Body muted>{items === null ? 'Loading…' : 'Quiet in here. Add friends and snap them to get things going.'}</Body>
+          <Body muted>{items === null ? 'Loading…' : 'Quiet in here. Follow people and snap them to get things going.'}</Body>
         }
         renderItem={({ item }) => (
           <View style={{ gap: 8 }}>

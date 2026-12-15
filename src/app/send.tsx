@@ -3,25 +3,25 @@ import { useEffect, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
-import { listFriends } from '../lib/api';
+import { listSnappable } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { formatCountdown, msLeft } from '../lib/freshness';
 import type { PhotoSource, Profile } from '../lib/types';
 import { sendPhoto } from '../lib/upload';
 
-/** Pick which friends are in the photo, then send it for their approval. */
+/** Pick who is in the photo, then send it for their approval. */
 export default function Send() {
   const params = useLocalSearchParams<{ uri: string; takenAt: string; source: PhotoSource }>();
   const takenAt = Number(params.takenAt);
   const myId = useMyId();
-  const [friends, setFriends] = useState<Profile[] | null>(null);
+  const [people, setPeople] = useState<Profile[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [left, setLeft] = useState(msLeft(takenAt));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listFriends(myId).then(setFriends, (e) => setError(e.message));
+    listSnappable(myId).then(setPeople, (e) => setError(e.message));
   }, [myId]);
 
   useEffect(() => {
@@ -68,11 +68,11 @@ export default function Send() {
       </View>
       <Body>Who’s in it?</Body>
       <FlatList
-        data={friends ?? []}
+        data={people ?? []}
         keyExtractor={(f) => f.id}
         style={{ flex: 1 }}
         ListEmptyComponent={
-          <Body muted>{friends ? 'Add friends first: only friends can be tagged.' : 'Loading friends…'}</Body>
+          <Body muted>{people ? 'Follow people first: you can only tag people you follow.' : 'Loading…'}</Body>
         }
         renderItem={({ item }) => {
           const on = picked.has(item.id);
@@ -87,7 +87,7 @@ export default function Send() {
       />
       <ErrorText error={error} />
       <Button
-        label={picked.size > 1 ? `Send to ${picked.size} friends` : 'Send'}
+        label={picked.size > 1 ? `Send to ${picked.size} people` : 'Send'}
         onPress={send}
         busy={busy}
         disabled={expired || picked.size === 0}

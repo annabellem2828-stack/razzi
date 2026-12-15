@@ -5,10 +5,11 @@ import { colors } from './ui';
 
 const PAD = 16;
 
-/** Profile photos in the owner's chosen layout, each credited to who took it. */
+/** Profile photos in the owner's chosen layout, each with a short caption. */
 export function PhotoGrid({
   photos,
   columns = 3,
+  caption = (p) => `by @${p.photographer.username}`,
   onPress,
   onLongPress,
   empty,
@@ -18,6 +19,8 @@ export function PhotoGrid({
 }: {
   photos: ProfilePhoto[];
   columns?: ProfileLayout;
+  /** Text on each tile; defaults to who took it. */
+  caption?: (p: ProfilePhoto) => string;
   onPress?: (p: ProfilePhoto) => void;
   onLongPress?: (p: ProfilePhoto) => void;
   empty: string;
@@ -50,7 +53,7 @@ export function PhotoGrid({
           <View style={[s.tile, { width: size, height: size * ratio, borderRadius: radius }]}>
             {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} /> : null}
             <Text style={[s.credit, columns === 3 && { fontSize: 10, left: 6, right: 6, bottom: 5 }]} numberOfLines={1}>
-              by @{item.photographer.username}
+              {caption(item)}
             </Text>
           </View>
         </Pressable>

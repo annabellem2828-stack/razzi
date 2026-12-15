@@ -30,60 +30,105 @@ async function as(uid, sql, params=[]) {
   catch (e) { return 'ERR: ' + e.message; }
   finally { await db.exec('reset role'); }
 }
-const log = (label, v) => console.log(label.padEnd(48), JSON.stringify(v));
-for (const [u,n] of [[A,'anne'],[B,'bob'],[C,'cat']]) log('profile '+n, await as(u, `insert into profiles(id,username) values ($1,$2) returning username`, [u,n]));
-log('bad username', await as(A, `update profiles set username='No Spaces' where id=$1`, [A]));
-log('A requests B', await as(A, `insert into friendships(requester_id,addressee_id) values ($1,$2) returning status`, [A,B]));
-log('A tries to self-accept', await as(A, `update friendships set status='accepted' where requester_id=$1 returning status`, [A]));
-log('B accepts', await as(B, `update friendships set status='accepted' where requester_id=$1 and addressee_id=$2 returning status`, [A,B]));
-log('B duplicate reverse request', await as(B, `insert into friendships(requester_id,addressee_id) values ($1,$2)`, [B,A]));
+let failures = 0;
+const isErr = (v) => typeof v === 'string' && v.startsWith('ERR');
+/** ok: the call must succeed (and, if given, match `want` as JSON); fails: it must error or change nothing. */
+function ok(label, v, want) {
+  const pass = !isErr(v) && (want === undefined || JSON.stringify(v) === JSON.stringify(want));
+  report(label, v, pass);
+}
+function fails(label, v) { report(label, v, isErr(v) || (Array.isArray(v) && v.length === 0)); }
+function report(label, v, pass) {
+  if (!pass) failures++;
+  console.log((pass ? 'PASS ' : 'FAIL ') + label.padEnd(52), JSON.stringify(v));
+}
+const follow = (a, b) => as(a, `insert into follows(follower_id,followee_id) values ($1,$2) returning status`, [a, b]);
+const accept = (followee, follower) => as(followee, `update follows set status='accepted' where follower_id=$1 and followee_id=$2 returning status`, [follower, followee]);
+
+for (const [u,n] of [[A,'anne'],[B,'bob'],[C,'cat']]) ok('create profile ' + n, await as(u, `insert into profiles(id,username) values ($1,$2) returning username`, [u,n]), [{ username: n }]);
+fails('bad username rejected', await as(A, `update profiles set username='No Spaces' where id=$1`, [A]));
+fails('cannot create profile for someone else', await as(A, `insert into profiles(id,username) values ($1,'imposter')`, [C]));
+
+ok('B makes account private', await as(B, `update profiles set is_private=true where id=$1 returning is_private`, [B]), [{ is_private: true }]);
+ok('A asks to follow private B: pending', await follow(A, B), [{ status: 'pending' }]);
+fails('A cannot accept own request', await as(A, `update follows set status='accepted' where follower_id=$1 returning status`, [A]));
+fails('cannot make C follow B', await as(A, `insert into follows(follower_id,followee_id) values ($1,$2)`, [C, B]));
+ok('accepted status sent for private B becomes pending', await as(C, `insert into follows(follower_id,followee_id,status) values ($1,$2,'accepted') returning status`, [C, B]), [{ status: 'pending' }]);
+await as(C, `delete from follows where follower_id=$1`, [C]);
+
 const h = (c) => c.repeat(64);
-async function upload(uid, path) { await db.exec(`insert into storage.objects(bucket_id,name) values ('photos','${path}')`); }
-await upload(A, `${A}/p1.jpg`);
+async function upload(path) { await db.exec(`insert into storage.objects(bucket_id,name) values ('photos','${path}')`); }
 const submit = `select submit_photo($1,$2,$3,$4::timestamptz,$5::uuid[]) as id`;
-log('fresh photo of B', await as(A, submit, [`${A}/p1.jpg`, h('a'), 'razzi_camera', new Date().toISOString(), [B]]));
-await upload(A, `${A}/p2.jpg`);
-log('6-min-old photo rejected', await as(A, submit, [`${A}/p2.jpg`, h('b'), 'camera_roll', new Date(Date.now()-6*60e3).toISOString(), [B]]));
-log('future photo rejected', await as(A, submit, [`${A}/p2.jpg`, h('b'), 'camera_roll', new Date(Date.now()+5*60e3).toISOString(), [B]]));
-log('duplicate hash rejected', await as(A, submit, [`${A}/p2.jpg`, h('a'), 'camera_roll', new Date().toISOString(), [B]]));
-log('non-friend C rejected', await as(A, submit, [`${A}/p2.jpg`, h('c'), 'camera_roll', new Date().toISOString(), [C]]));
-log('self-tag rejected', await as(A, submit, [`${A}/p2.jpg`, h('c'), 'camera_roll', new Date().toISOString(), [A]]));
-log('other folder rejected', await as(A, submit, [`${B}/x.jpg`, h('c'), 'camera_roll', new Date().toISOString(), [B]]));
-log('not uploaded rejected', await as(A, submit, [`${A}/nope.jpg`, h('c'), 'camera_roll', new Date().toISOString(), [B]]));
-log('direct insert into photos blocked', await as(A, `insert into photos(photographer_id,storage_path,sha256,source,taken_at) values ($1,'x','${h('d')}','razzi_camera',now())`, [A]));
-const pid = (await db.query(`select id from photos limit 1`)).rows[0].id;
-log('C (stranger) sees photo?', await as(C, `select count(*)::int n from photos`));
-log('B sees pending tag', await as(B, `select status from photo_subjects where subject_id=$1`, [B]));
-log('B cannot update status directly', await as(B, `update photo_subjects set status='approved' returning status`));
-log('A cannot approve for B', await as(A, `select decide_photo($1,'approved')`, [pid]));
-log('B approves', await as(B, `select decide_photo($1,'approved') as r`, [pid]));
-log('B can see it on own profile', await as(B, `select status from photo_subjects where subject_id=$1`, [B]));
-// C becomes friend of B, should see B's approved photo
-await as(C, `insert into friendships(requester_id,addressee_id) values ($1,$2)`, [C,B]);
-await as(B, `update friendships set status='accepted' where requester_id=$1`, [C]);
-log("C (B's friend) sees B's approved photo", await as(C, `select count(*)::int n from photo_subjects where status='approved'`));
-log('C can read the image file', await as(C, `select count(*)::int n from storage.objects`));
-log('C likes it', await as(C, `insert into likes(photo_id,user_id) values ($1,$2) returning 1`, [pid, C]));
-log('B removes from profile', await as(B, `select decide_photo($1,'removed') as path`, [pid]));
-log('C no longer sees it', await as(C, `select count(*)::int n from photos`));
-log('B may delete file', await as(B, `delete from storage.objects where name=$1 returning name`, [`${A}/p1.jpg`]));
-// decline path
-await upload(A, `${A}/p3.jpg`);
-const p3 = (await as(A, submit, [`${A}/p3.jpg`, h('e'), 'razzi_camera', new Date().toISOString(), [B]]))[0].id;
-log('B declines -> returns path', await as(B, `select decide_photo($1,'declined') as path`, [p3]));
-log('B decides twice rejected', await as(B, `select decide_photo($1,'approved')`, [p3]));
-log('B sets avatar to declined photo rejected', await as(B, `update profiles set avatar_photo_id=$1 where id=$2`, [p3, B]));
-await upload(A, `${A}/p4.jpg`);
-const p4 = (await as(A, submit, [`${A}/p4.jpg`, h('f'), 'razzi_camera', new Date().toISOString(), [B]]))[0].id;
-log('C cannot set B photo as own avatar', await as(C, `update profiles set avatar_photo_id=$1 where id=$2`, [p4, C]));
-log('B avatar before approving rejected', await as(B, `update profiles set avatar_photo_id=$1 where id=$2`, [p4, B]));
+const now = () => new Date().toISOString();
+await upload(`${A}/p1.jpg`);
+fails('A cannot snap B before B accepts', await as(A, submit, [`${A}/p1.jpg`, h('a'), 'razzi_camera', now(), [B]]));
+ok('B accepts A', await accept(B, A), [{ status: 'accepted' }]);
+fails('B cannot snap A (A never accepted B)', await as(B, submit, [`${A}/p1.jpg`, h('a'), 'razzi_camera', now(), [A]]));
+const p1r = await as(A, submit, [`${A}/p1.jpg`, h('a'), 'razzi_camera', now(), [B]]);
+ok('A snaps B (fresh photo)', p1r);
+const p1 = p1r[0]?.id;
+
+await upload(`${A}/p2.jpg`);
+fails('6-minute-old photo rejected', await as(A, submit, [`${A}/p2.jpg`, h('b'), 'camera_roll', new Date(Date.now()-6*60e3).toISOString(), [B]]));
+ok('4-minute-old photo accepted', await as(A, submit, [`${A}/p2.jpg`, h('b'), 'camera_roll', new Date(Date.now()-4*60e3).toISOString(), [B]]));
+await upload(`${A}/p3.jpg`);
+fails('future photo rejected', await as(A, submit, [`${A}/p3.jpg`, h('c'), 'camera_roll', new Date(Date.now()+5*60e3).toISOString(), [B]]));
+fails('duplicate photo rejected', await as(A, submit, [`${A}/p3.jpg`, h('a'), 'camera_roll', now(), [B]]));
+fails('tagging a non-follower rejected', await as(A, submit, [`${A}/p3.jpg`, h('c'), 'camera_roll', now(), [C]]));
+fails('tagging yourself rejected', await as(A, submit, [`${A}/p3.jpg`, h('c'), 'camera_roll', now(), [A]]));
+fails('upload in someone else\'s folder rejected', await as(A, submit, [`${B}/x.jpg`, h('c'), 'camera_roll', now(), [B]]));
+fails('photo not uploaded rejected', await as(A, submit, [`${A}/nope.jpg`, h('c'), 'camera_roll', now(), [B]]));
+fails('direct insert into photos blocked', await as(A, `insert into photos(photographer_id,storage_path,sha256,source,taken_at) values ($1,'x','${h('d')}','razzi_camera',now())`, [A]));
+
+ok('C (stranger) sees no photos', await as(C, `select count(*)::int n from photos`), [{ n: 0 }]);
+ok('B sees the pending tag', await as(B, `select status from photo_subjects where photo_id=$1`, [p1]), [{ status: 'pending' }]);
+fails('B cannot update tag status directly', await as(B, `update photo_subjects set status='approved' returning status`));
+fails('A cannot approve on B\'s behalf', await as(A, `select decide_photo($1,'approved')`, [p1]));
+ok('B approves', await as(B, `select decide_photo($1,'approved') as r`, [p1]), [{ r: null }]);
+fails('B cannot decide twice', await as(B, `select decide_photo($1,'approved')`, [p1]));
+
+ok('C asks to follow private B', await follow(C, B), [{ status: 'pending' }]);
+ok('pending follower C still sees nothing', await as(C, `select count(*)::int n from photos`), [{ n: 0 }]);
+await accept(B, C);
+ok('C (follows B) sees B\'s approved photo', await as(C, `select count(*)::int n from photo_subjects where status='approved'`), [{ n: 1 }]);
+ok('C can read that image file', await as(C, `select count(*)::int n from storage.objects where name=$1`, [`${A}/p1.jpg`]), [{ n: 1 }]);
+ok('C can like it', await as(C, `insert into likes(photo_id,user_id) values ($1,$2) returning 1 as x`, [p1, C]), [{ x: 1 }]);
+await as(C, `delete from follows where follower_id=$1`, [C]);
+ok('C unfollows B: photo hidden again', await as(C, `select count(*)::int n from photos`), [{ n: 0 }]);
+ok('following public A is instant', await follow(C, A), [{ status: 'accepted' }]);
+ok('C follows A: sees "taken by A" photo', await as(C, `select count(*)::int n from photos where id=$1`, [p1]), [{ n: 1 }]);
+ok('pending photo p2 not shown to A\'s followers', await as(C, `select count(*)::int n from photos where photographer_id=$1`, [A]), [{ n: 1 }]);
+
+ok('B removes p1 from profile, gets file path', await as(B, `select decide_photo($1,'removed') as path`, [p1]), [{ path: `${A}/p1.jpg` }]);
+ok('C no longer sees p1', await as(C, `select count(*)::int n from photos where id=$1`, [p1]), [{ n: 0 }]);
+ok('B may delete the removed file', await as(B, `delete from storage.objects where name=$1 returning name`, [`${A}/p1.jpg`]), [{ name: `${A}/p1.jpg` }]);
+fails('C may not delete A\'s files', await as(C, `delete from storage.objects where name=$1 returning name`, [`${A}/p2.jpg`]));
+
+const p2 = (await db.query(`select id from photos where storage_path=$1`, [`${A}/p2.jpg`])).rows[0].id;
+ok('B declines p2, gets file path', await as(B, `select decide_photo($1,'declined') as path`, [p2]), [{ path: `${A}/p2.jpg` }]);
+fails('declined photo cannot be profile picture', await as(B, `update profiles set avatar_photo_id=$1 where id=$2 returning id`, [p2, B]));
+
+await upload(`${A}/p4.jpg`);
+const p4 = (await as(A, submit, [`${A}/p4.jpg`, h('f'), 'razzi_camera', now(), [B]]))[0].id;
+fails('pending photo cannot be profile picture', await as(B, `update profiles set avatar_photo_id=$1 where id=$2 returning id`, [p4, B]));
+fails('someone else\'s photo cannot be your picture', await as(C, `update profiles set avatar_photo_id=$1 where id=$2 returning id`, [p4, C]));
 await as(B, `select decide_photo($1,'approved')`, [p4]);
-log('B sets approved photo as avatar + bio', await as(B, `update profiles set avatar_photo_id=$1, bio='hi' where id=$2 returning bio`, [p4, B]));
-log('B stats', await as(C, `select * from profile_stats($1)`, [B]));
-log('A stats (photos taken)', await as(C, `select * from profile_stats($1)`, [A]));
+ok('approved photo as profile picture, plus bio', await as(B, `update profiles set avatar_photo_id=$1, bio='hi' where id=$2 returning bio`, [p4, B]), [{ bio: 'hi' }]);
+ok('B stats', await as(C, `select * from profile_stats($1)`, [B]), [{ photos_of: 1, followers: 1, following: 0, photos_taken: 0 }]);
+ok('A stats', await as(C, `select * from profile_stats($1)`, [A]), [{ photos_of: 0, followers: 1, following: 1, photos_taken: 1 }]);
 await as(B, `select decide_photo($1,'removed')`, [p4]);
-log('avatar cleared after removing photo', await as(B, `select avatar_photo_id from profiles where id=$1`, [B]));
-log('layout 2 saved', await as(B, `update profiles set profile_layout=2 where id=$1 returning profile_layout`, [B]));
-log('layout 5 rejected', await as(B, `update profiles set profile_layout=5 where id=$1`, [B]));
-log('B blocks A', await as(B, `insert into blocks values ($1,$2) returning 1`, [B, A]));
-log('friendship gone after block', await as(A, `select count(*)::int n from friendships`));
+ok('removing the photo clears the profile picture', await as(B, `select avatar_photo_id from profiles where id=$1`, [B]), [{ avatar_photo_id: null }]);
+
+ok('layout 2 saved', await as(B, `update profiles set profile_layout=2 where id=$1 returning profile_layout`, [B]), [{ profile_layout: 2 }]);
+fails('layout 5 rejected', await as(B, `update profiles set profile_layout=5 where id=$1`, [B]));
+
+await as(C, `delete from follows where follower_id=$1 and followee_id=$2`, [C, B]);
+await follow(C, B);
+ok('B goes public: waiting request accepted', await as(B, `update profiles set is_private=false where id=$1 returning is_private`, [B]), [{ is_private: false }]);
+ok('C now follows B', await as(C, `select status from follows where follower_id=$1 and followee_id=$2`, [C, B]), [{ status: 'accepted' }]);
+ok('B blocks A', await as(B, `insert into blocks values ($1,$2) returning 1 as x`, [B, A]), [{ x: 1 }]);
+ok('follows between A and B are gone', await as(A, `select count(*)::int n from follows where $1 in (follower_id, followee_id) and $2 in (follower_id, followee_id)`, [A, B]), [{ n: 0 }]);
+fails('A cannot ask to follow B after block', await follow(A, B));
+
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
+process.exit(failures ? 1 : 0);
