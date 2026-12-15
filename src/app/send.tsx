@@ -1,0 +1,115 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
+import { listFriends } from '../lib/api';
+import { useMyId } from '../lib/auth';
+import { formatCountdown, msLeft } from '../lib/freshness';
+import type { PhotoSource, Profile } from '../lib/types';
+import { sendPhoto } from '../lib/upload';
+
+/** Pick which friends are in the photo, then send it for their approval. */
+export default function Send() {
+  const params = useLocalSearchParams<{ uri: string; takenAt: string; source: PhotoSource }>();
+  const takenAt = Number(params.takenAt);
+  const myId = useMyId();
+  const [friends, setFriends] = useState<Profile[] | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [left, setLeft] = useState(msLeft(takenAt));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listFriends(myId).then(setFriends, (e) => setError(e.message));
+  }, [myId]);
+
+  useEffect(() => {
+    const t = setInterval(() => setLeft(msLeft(takenAt)), 1000);
+    return () => clearInterval(t);
+  }, [takenAt]);
+
+  const expired = left <= 0;
+
+  function toggle(id: string) {
+    setPicked((p) => {
+      const next = new Set(p);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function send() {
+    setBusy(true);
+    setError(null);
+    try {
+      await sendPhoto({ uri: params.uri, takenAt, source: params.source }, myId, [...picked]);
+      router.dismissTo('/');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+        <Image source={{ uri: params.uri }} style={s.preview} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[s.timer, expired && { color: colors.danger }]}>
+            {expired ? 'Too late' : formatCountdown(left)}
+          </Text>
+          <Body muted>
+            {expired ? 'Photos must be sent within 5 minutes of being taken.' : 'left to send this photo'}
+          </Body>
+        </View>
+      </View>
+      <Body>Who’s in it?</Body>
+      <FlatList
+        data={friends ?? []}
+        keyExtractor={(f) => f.id}
+        style={{ flex: 1 }}
+        ListEmptyComponent={
+          <Body muted>{friends ? 'Add friends first: only friends can be tagged.' : 'Loading friends…'}</Body>
+        }
+        renderItem={({ item }) => {
+          const on = picked.has(item.id);
+          return (
+            <Pressable onPress={() => toggle(item.id)} style={[s.row, on && { borderColor: colors.accent }]}>
+              <Text style={s.name}>{item.display_name || item.username}</Text>
+              <Text style={{ color: colors.muted }}>@{item.username}</Text>
+              <Text style={{ marginLeft: 'auto', fontSize: 18 }}>{on ? '✅' : '⬜️'}</Text>
+            </Pressable>
+          );
+        }}
+      />
+      <ErrorText error={error} />
+      <Button
+        label={picked.size > 1 ? `Send to ${picked.size} friends` : 'Send'}
+        onPress={send}
+        busy={busy}
+        disabled={expired || picked.size === 0}
+      />
+      <Body muted>They’ll each approve it before it shows on their profile.</Body>
+    </Screen>
+  );
+}
+
+const s = StyleSheet.create({
+  preview: { width: 90, height: 120, borderRadius: 10, backgroundColor: colors.card },
+  timer: { color: colors.text, fontSize: 34, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  row: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  name: { color: colors.text, fontWeight: '700', fontSize: 16 },
+});

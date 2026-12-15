@@ -1,0 +1,45 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { colors, Loading } from '../components/ui';
+import { AuthProvider, useAuth } from '../lib/auth';
+
+function RootStack() {
+  const { loading, session, profile } = useAuth();
+  if (loading) return <Loading />;
+
+  const signedIn = !!session;
+  const ready = signedIn && !!profile;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.text,
+        contentStyle: { backgroundColor: colors.bg },
+      }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !profile}>
+        <Stack.Screen name="onboarding" options={{ title: 'Pick a username', headerBackVisible: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={ready}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="send" options={{ title: 'Send to friends', presentation: 'modal' }} />
+        <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
+        <Stack.Screen name="friends" options={{ title: 'Friends' }} />
+        <Stack.Screen name="user/[username]" options={{ title: '' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <StatusBar style="light" />
+      <RootStack />
+    </AuthProvider>
+  );
+}
