@@ -77,20 +77,25 @@ export default function Feed() {
               </Pressable>
               {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
               <View style={s.actions}>
+                {/* Like counts are hidden: press and hold the heart to see who liked it. */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={e.likedByMe ? 'Unlike' : 'Like'}
+                  accessibilityHint="Hold to see who liked it"
                   accessibilityState={{ selected: e.likedByMe }}
+                  accessibilityActions={[{ name: 'longpress', label: 'See who liked it' }]}
+                  onAccessibilityAction={() => router.push(`/likes/${item.photoId}`)}
                   onPress={() => toggleLike(item.photoId)}
+                  onLongPress={() => router.push(`/likes/${item.photoId}`)}
+                  delayLongPress={400}
                   style={s.action}>
                   <Ionicons
                     name={e.likedByMe ? 'heart' : 'heart-outline'}
                     size={26}
                     color={e.likedByMe ? colors.accent : colors.text}
                   />
-                  <Text style={s.count}>{e.likes}</Text>
                 </Pressable>
-                {/* The comment count is hidden on purpose: tap to see them. */}
+                {/* The comment count is hidden too: tap to see them. */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Comments"
@@ -114,5 +119,4 @@ const s = StyleSheet.create({
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.card },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, minWidth: 44, paddingRight: 8 },
-  count: { color: colors.text, fontWeight: '700', fontSize: 14 },
 });

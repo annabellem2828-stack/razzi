@@ -9,15 +9,18 @@ export function PersonRow({
   person,
   note,
   onPress,
+  plain,
   children,
 }: {
   person: Profile;
   note?: string;
   onPress?: () => void;
+  /** No card background: for lists inside a screen section. */
+  plain?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <Pressable style={s.row} onPress={onPress} disabled={!onPress}>
+    <Pressable style={[s.row, plain && s.plain]} onPress={onPress} disabled={!onPress}>
       <View style={s.dot}>
         <Text style={s.initial}>{(person.display_name || person.username).slice(0, 1).toUpperCase()}</Text>
       </View>
@@ -67,6 +70,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     marginBottom: 8,
   },
+  plain: { backgroundColor: 'transparent', paddingHorizontal: 0, paddingVertical: 4 },
   dot: {
     width: 40,
     height: 40,

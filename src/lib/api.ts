@@ -299,6 +299,19 @@ export async function setLiked(photoId: string, myId: string, liked: boolean) {
   if (res.error && res.error.code !== '23505') throw new Error(res.error.message);
 }
 
+/** Everyone who liked a photo, newest first. */
+export async function listLikers(photoId: string): Promise<Profile[]> {
+  const rows = check(
+    await supabase
+      .from('likes')
+      .select(`created_at, user:profiles!likes_user_id_fkey(${PROFILE_COLS})`)
+      .eq('photo_id', photoId)
+      .order('created_at', { ascending: false })
+      .limit(500),
+  ) as any[];
+  return rows.map((r) => r.user);
+}
+
 export async function listComments(photoId: string): Promise<Comment[]> {
   const rows = check(
     await supabase

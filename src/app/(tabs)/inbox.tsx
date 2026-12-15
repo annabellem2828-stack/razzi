@@ -2,8 +2,8 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Collapsible, namesSummary } from '../../components/Collapsible';
 import { PersonRow, SectionLabel, SmallButton } from '../../components/PersonRow';
+import { ShowMore } from '../../components/ShowMore';
 import { Body, Button, colors, ErrorText } from '../../components/ui';
 import {
   acceptFollower,
@@ -61,35 +61,31 @@ export default function Inbox() {
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
       <ErrorText error={error} />
 
-      {requests.length > 0 ? (
-        <Collapsible
-          title={`Follow requests · ${requests.length}`}
-          summary={namesSummary(requests.map((p) => p.display_name || p.username))}>
-          {requests.map((p) => (
-            <PersonRow key={p.id} person={p}>
-              <SmallButton
-                label="Decline"
-                kind="quiet"
-                disabled={!!busy}
-                onPress={() => run(p.id, () => removeFollower(myId, p.id))}
-              />
-              <SmallButton label="Accept" disabled={!!busy} onPress={() => run(p.id, () => acceptFollower(myId, p.id))} />
-            </PersonRow>
-          ))}
-        </Collapsible>
-      ) : null}
+      <ShowMore
+        title="Follow requests"
+        items={requests}
+        render={(p) => (
+          <PersonRow key={p.id} person={p} plain>
+            <SmallButton
+              label="Decline"
+              kind="quiet"
+              disabled={!!busy}
+              onPress={() => run(p.id, () => removeFollower(myId, p.id))}
+            />
+            <SmallButton label="Accept" disabled={!!busy} onPress={() => run(p.id, () => acceptFollower(myId, p.id))} />
+          </PersonRow>
+        )}
+      />
 
-      {followBack.length > 0 ? (
-        <Collapsible
-          title={`New followers · ${followBack.length}`}
-          summary={`${namesSummary(followBack.map((p) => p.display_name || p.username))} followed you`}>
-          {followBack.map((p) => (
-            <PersonRow key={p.id} person={p} note="follows you">
-              <SmallButton label="Follow back" disabled={!!busy} onPress={() => run(p.id, () => follow(myId, p.id))} />
-            </PersonRow>
-          ))}
-        </Collapsible>
-      ) : null}
+      <ShowMore
+        title="New followers"
+        items={followBack}
+        render={(p) => (
+          <PersonRow key={p.id} person={p} note="follows you" plain>
+            <SmallButton label="Follow back" disabled={!!busy} onPress={() => run(p.id, () => follow(myId, p.id))} />
+          </PersonRow>
+        )}
+      />
 
       <SectionLabel>Photos of you</SectionLabel>
       {photos && photos.length === 0 ? (
