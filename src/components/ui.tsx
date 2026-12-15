@@ -1,14 +1,21 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
+// White base with very light purple accents. Text colours pass WCAG AA.
 export const colors = {
-  bg: '#0E0E10',
-  card: '#1A1A1F',
-  text: '#F5F5F7',
-  muted: '#9A9AA3',
-  accent: '#FF3D7F',
-  danger: '#FF5A5A',
-  ok: '#3DDC97',
+  bg: '#FFFFFF',
+  card: '#F7F6FA',
+  line: '#ECEAF2',
+  text: '#1D1F1A',
+  muted: '#6B6E66',
+  /** Links, active tabs, selection borders. */
+  accent: '#6B55A8',
+  /** Main buttons: light lavender with dark purple text. */
+  primary: '#E4DAF7',
+  primaryText: '#3F3170',
+  accentSoft: '#F3EEFC',
+  accentText: '#4B3B7A',
+  danger: '#B3261E',
 };
 
 export function Screen({ children }: { children: ReactNode }) {
@@ -36,14 +43,15 @@ export function Button({
   disabled?: boolean;
   busy?: boolean;
 }) {
-  const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : colors.card;
+  const bg = kind === 'primary' ? colors.primary : kind === 'danger' ? colors.danger : colors.accentSoft;
+  const fg = kind === 'primary' ? colors.primaryText : kind === 'danger' ? '#FFFFFF' : colors.accentText;
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled || busy}
       style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }]}>
-      {busy ? <ActivityIndicator color={colors.text} /> : <Text style={styles.buttonText}>{label}</Text>}
+      {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>}
     </Pressable>
   );
 }

@@ -2,7 +2,21 @@ export type Profile = {
   id: string;
   username: string;
   display_name: string | null;
+  bio?: string | null;
+  avatar_photo_id?: string | null;
+  /** Photos across on the profile: 3 = Grid, 2 = Big, 1 = Stack. */
+  profile_layout?: ProfileLayout;
 };
+
+export type ProfileLayout = 1 | 2 | 3;
+
+export const PROFILE_LAYOUTS: { value: ProfileLayout; label: string }[] = [
+  { value: 3, label: 'Grid' },
+  { value: 2, label: 'Big' },
+  { value: 1, label: 'Stack' },
+];
+
+export type ProfileStats = { photos_of: number; friends: number; photos_taken: number };
 
 export type PhotoSource = 'razzi_camera' | 'camera_roll';
 

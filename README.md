@@ -1,6 +1,6 @@
 # Razzi
 
-A social app where you never post to your own profile. Your profile is made only of photos your friends take of you, and nothing appears until you approve it.
+A social app, white with very light purple accents, where you never post to your own profile. Your profile is made only of photos your friends take of you, and nothing appears until you approve it.
 
 Every photo must be real and recent: taken in the Razzi camera, or taken with the phone camera no more than 5 minutes before it is sent.
 
@@ -17,7 +17,8 @@ iPhone first; the same code runs on Android.
 | Send | Tag friends; a timer shows how long you have left |
 | Approve | Photos friends took of you. Approve to add to your profile, or decline |
 | Feed | New photos added to your friends' profiles |
-| Me | Your profile. Long-press a photo to remove it |
+| Me | Your profile: a picture chosen from photos friends took of you, a bio, counts, and your photos in the layout you pick (Grid 3 across, Big 2 across, Stack 1 across). Long-press one to remove it |
+| Edit profile | Name, bio and profile picture |
 | Friends | Add by username, accept requests, remove friends |
 | Friend profile | Their photos; long-press to report, or block them |
 
@@ -40,7 +41,7 @@ Known limit: someone who changes their phone's clock or uses a modified phone co
 You need a computer with [Node.js](https://nodejs.org) 20 or newer.
 
 1. **Create a Supabase project** (free) at [supabase.com](https://supabase.com).
-2. **Set up the database.** In Supabase, open SQL Editor, paste the whole file `supabase/migrations/20261215000000_init.sql`, and click Run.
+2. **Set up the database.** In Supabase, open SQL Editor and run each file in `supabase/migrations/` in name order: paste the whole file, click Run, then the next.
 3. **Turn on email codes.** In Authentication > Email Templates > Magic Link, make sure the email includes `{{ .Token }}` so it contains the 6-digit code.
 4. **Add your keys.** Copy `.env.example` to `.env` and fill in the Project URL and anon key from Project Settings > API.
 5. **Install and start:**

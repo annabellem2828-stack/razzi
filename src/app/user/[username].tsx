@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
-import { Body, Button, ErrorText, Screen, Title } from '../../components/ui';
+import { ProfileHeader } from '../../components/ProfileHeader';
+import { Body, Button, ErrorText, Screen } from '../../components/ui';
 import { blockUser, getProfileByUsername, getProfilePhotos, reportPhoto } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { Profile, ProfilePhoto } from '../../lib/types';
@@ -58,17 +59,21 @@ export default function UserProfile() {
       <Stack.Screen options={{ title: `@${username}` }} />
       <PhotoGrid
         photos={photos ?? []}
+        columns={user?.profile_layout ?? 3}
         refreshing={photos === null}
         onRefresh={load}
         onLongPress={report}
         empty={user ? 'No photos you can see yet. Be the first to snap them.' : 'No such user.'}
         header={
-          <View style={{ gap: 8, marginBottom: 12 }}>
-            <Title>{user?.display_name || `@${username}`}</Title>
-            <Body muted>Every photo here was taken by a friend. Long-press to report.</Body>
+          user ? (
+            <ProfileHeader profile={user} reloadKey={photos}>
+              <ErrorText error={error} />
+              <Body muted>Every photo here was taken by a friend. Long-press to report.</Body>
+              {user.id !== myId ? <Button label="Block" kind="secondary" onPress={block} /> : null}
+            </ProfileHeader>
+          ) : (
             <ErrorText error={error} />
-            {user && user.id !== myId ? <Button label="Block" kind="secondary" onPress={block} /> : null}
-          </View>
+          )
         }
       />
     </Screen>

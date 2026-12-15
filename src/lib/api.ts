@@ -1,7 +1,7 @@
 import { PHOTO_BUCKET, supabase } from './supabase';
-import type { PhotoCard, Profile, ProfilePhoto } from './types';
+import type { PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats } from './types';
 
-const PROFILE_COLS = 'id, username, display_name';
+const PROFILE_COLS = 'id, username, display_name, bio, avatar_photo_id, profile_layout';
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -176,4 +176,42 @@ export async function decidePhoto(photoId: string, decision: 'approved' | 'decli
 
 export async function reportPhoto(myId: string, photoId: string, reason: string) {
   check(await supabase.from('reports').insert({ reporter_id: myId, photo_id: photoId, reason }).select());
+}
+
+// ---------------------------------------------------------------- profile details
+
+export async function getProfileStats(userId: string): Promise<ProfileStats> {
+  const { data, error } = await supabase.rpc('profile_stats', { p_user_id: userId });
+  if (error) throw new Error(error.message);
+  const row = (Array.isArray(data) ? data[0] : data) as ProfileStats | undefined;
+  return row ?? { photos_of: 0, friends: 0, photos_taken: 0 };
+}
+
+/** The profile picture and who took it, or null if none is set or visible. */
+export async function getAvatar(
+  profile: Profile,
+): Promise<{ url: string; photographer: string } | null> {
+  if (!profile.avatar_photo_id) return null;
+  const { data } = await supabase
+    .from('photos')
+    .select(`storage_path, photographer:profiles!photos_photographer_id_fkey(username)`)
+    .eq('id', profile.avatar_photo_id)
+    .maybeSingle();
+  if (!data) return null;
+  const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(data.storage_path, 60 * 60);
+  if (!signed) return null;
+  return { url: signed.signedUrl, photographer: (data.photographer as any)?.username ?? '' };
+}
+
+export async function updateProfile(
+  myId: string,
+  changes: {
+    display_name?: string | null;
+    bio?: string | null;
+    avatar_photo_id?: string | null;
+    profile_layout?: ProfileLayout;
+  },
+) {
+  const { error } = await supabase.from('profiles').update(changes).eq('id', myId);
+  if (error) throw new Error(error.message);
 }

@@ -1,11 +1,15 @@
 import { FlatList, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import type { ProfilePhoto } from '../lib/types';
+import type { ProfileLayout, ProfilePhoto } from '../lib/types';
 import { colors } from './ui';
 
-/** A 3-column grid of photos, each credited to the friend who took it. */
+const PAD = 16;
+
+/** Profile photos in the owner's chosen layout, each credited to who took it. */
 export function PhotoGrid({
   photos,
+  columns = 3,
+  onPress,
   onLongPress,
   empty,
   header,
@@ -13,6 +17,8 @@ export function PhotoGrid({
   onRefresh,
 }: {
   photos: ProfilePhoto[];
+  columns?: ProfileLayout;
+  onPress?: (p: ProfilePhoto) => void;
   onLongPress?: (p: ProfilePhoto) => void;
   empty: string;
   header?: React.ReactElement;
@@ -20,24 +26,31 @@ export function PhotoGrid({
   onRefresh?: () => void;
 }) {
   const { width } = useWindowDimensions();
-  const size = (width - 4) / 3;
+  const gap = columns === 3 ? 6 : 10;
+  const size = (width - PAD * 2 - gap * (columns - 1)) / columns;
+  const ratio = columns === 1 ? 5 / 4 : 4 / 3;
+  const radius = columns === 3 ? 12 : 16;
   return (
     <FlatList
+      // numColumns can't change on the fly, so remount when the layout changes.
+      key={columns}
       data={photos}
       keyExtractor={(p) => p.photoId}
-      numColumns={3}
+      numColumns={columns}
       ListHeaderComponent={header}
       refreshing={refreshing}
       onRefresh={onRefresh}
       ListEmptyComponent={<Text style={s.empty}>{empty}</Text>}
-      columnWrapperStyle={{ gap: 2 }}
-      contentContainerStyle={{ gap: 2 }}
+      columnWrapperStyle={columns > 1 ? { gap } : undefined}
+      contentContainerStyle={{ gap, paddingBottom: 24 }}
       renderItem={({ item }) => (
-        <Pressable onLongPress={onLongPress ? () => onLongPress(item) : undefined}>
-          <View style={{ width: size, height: size * 1.33 }}>
+        <Pressable
+          onPress={onPress ? () => onPress(item) : undefined}
+          onLongPress={onLongPress ? () => onLongPress(item) : undefined}>
+          <View style={[s.tile, { width: size, height: size * ratio, borderRadius: radius }]}>
             {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} /> : null}
-            <Text style={s.credit} numberOfLines={1}>
-              📸 @{item.photographer.username}
+            <Text style={[s.credit, columns === 3 && { fontSize: 10, left: 6, right: 6, bottom: 5 }]} numberOfLines={1}>
+              by @{item.photographer.username}
             </Text>
           </View>
         </Pressable>
@@ -47,14 +60,15 @@ export function PhotoGrid({
 }
 
 const s = StyleSheet.create({
+  tile: { overflow: 'hidden', backgroundColor: colors.card },
   credit: {
     position: 'absolute',
-    left: 4,
-    bottom: 4,
-    right: 4,
+    left: 10,
+    bottom: 8,
+    right: 10,
     color: '#fff',
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '700',
     textShadowColor: '#000',
     textShadowRadius: 3,
   },

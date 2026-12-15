@@ -66,6 +66,6 @@ const s = StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'space-between' },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   chip: { backgroundColor: '#0008', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, minWidth: 90, alignItems: 'center' },
-  chipText: { color: colors.text, fontWeight: '700' },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 5, borderColor: '#fff', backgroundColor: colors.accent },
+  chipText: { color: '#FFFFFF', fontWeight: '700' },
+  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 5, borderColor: '#fff', backgroundColor: colors.primary },
 });

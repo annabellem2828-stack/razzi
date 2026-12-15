@@ -2,17 +2,19 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { LayoutPicker } from '../../components/LayoutPicker';
 import { PhotoGrid } from '../../components/PhotoGrid';
-import { Body, Button, ErrorText, Screen, Title } from '../../components/ui';
-import { decidePhoto, getProfilePhotos } from '../../lib/api';
+import { ProfileHeader } from '../../components/ProfileHeader';
+import { Body, Button, ErrorText, Screen } from '../../components/ui';
+import { decidePhoto, getProfilePhotos, updateProfile } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
-import { supabase } from '../../lib/supabase';
-import type { ProfilePhoto } from '../../lib/types';
+import type { ProfileLayout, ProfilePhoto } from '../../lib/types';
 
 /** My profile: only photos friends took of me that I approved. */
 export default function MyProfile() {
   const myId = useMyId();
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
+  const [layout, setLayout] = useState<ProfileLayout>(profile?.profile_layout ?? 3);
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +31,16 @@ export default function MyProfile() {
       load();
     }, [load]),
   );
+
+  async function changeLayout(v: ProfileLayout) {
+    setLayout(v);
+    try {
+      await updateProfile(myId, { profile_layout: v });
+      await refreshProfile();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
 
   function confirmRemove(p: ProfilePhoto) {
     Alert.alert('Remove from your profile?', `This photo by @${p.photographer.username} will be hidden for good.`, [
@@ -52,25 +64,27 @@ export default function MyProfile() {
     <Screen>
       <PhotoGrid
         photos={photos ?? []}
+        columns={layout}
         refreshing={photos === null}
         onRefresh={load}
         onLongPress={confirmRemove}
         empty="No photos yet. Your profile fills up when friends snap you and you approve them."
         header={
-          <View style={{ gap: 8, marginBottom: 12 }}>
-            <Title>{profile?.display_name || `@${profile?.username}`}</Title>
-            {profile?.display_name ? <Body muted>@{profile.username}</Body> : null}
-            <Body muted>Long-press a photo to remove it.</Body>
-            <ErrorText error={error} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Button label="Friends" kind="secondary" onPress={() => router.push('/friends')} />
+          profile ? (
+            <ProfileHeader profile={profile} reloadKey={photos}>
+              <ErrorText error={error} />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Button label="Edit profile" kind="secondary" onPress={() => router.push('/edit-profile')} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Button label="Friends" kind="secondary" onPress={() => router.push('/friends')} />
+                </View>
               </View>
-              <View style={{ flex: 1 }}>
-                <Button label="Sign out" kind="secondary" onPress={() => supabase.auth.signOut()} />
-              </View>
-            </View>
-          </View>
+              <LayoutPicker value={layout} onChange={changeLayout} />
+              <Body muted>Long-press a photo to remove it.</Body>
+            </ProfileHeader>
+          ) : undefined
         }
       />
     </Screen>

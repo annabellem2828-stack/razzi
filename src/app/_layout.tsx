@@ -30,6 +30,7 @@ function RootStack() {
         <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
         <Stack.Screen name="friends" options={{ title: 'Friends' }} />
         <Stack.Screen name="user/[username]" options={{ title: '' }} />
+        <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );
@@ -38,7 +39,7 @@ function RootStack() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <RootStack />
     </AuthProvider>
   );
