@@ -61,6 +61,7 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Snap', headerShown: false, tabBarIcon: icon('camera-outline') }} />
+      <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: approveIcon(approve.count) }} />
       <Tabs.Screen
         name="feed"
         options={{
@@ -77,7 +78,6 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: approveIcon(approve.count) }} />
       <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('chatbubbles-outline') }} />
       <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('person-outline') }} />
     </Tabs>

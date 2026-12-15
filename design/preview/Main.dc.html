@@ -408,7 +408,7 @@ class Component extends DCLogic {
     const likerPool = ['sam', 'priya', 'noor', 'leo', 'ellie', 'ben', 'tara', 'omar'];
     const tints = ['#C9BEDF', '#E3C6D6', '#BDCBE0', '#E2D2C4', '#CFC6E4'];
     const names = (list) => list.length <= 2 ? list.map((x) => x.name).join(' and ') : list.slice(0, 2).map((x) => x.name).join(', ') + ' and ' + (list.length - 2) + ' more';
-    const tabDefs = [['camera', 'Snap', ''], ['feed', 'Feed', ''], ['inbox', 'Approve', badge ? String(badge) : ''], ['chats', 'Chats', ''], ['profile', 'Me', '']];
+    const tabDefs = [['camera', 'Snap', ''], ['inbox', 'Approve', badge ? String(badge) : ''], ['feed', 'Feed', ''], ['chats', 'Chats', ''], ['profile', 'Me', '']];
     const decide = (id, ok) => {
       const p = s.pending.find((x) => x.id === id);
       this.setState({ pending: s.pending.filter((x) => x.id !== id), profile: ok ? [{ id, by: p.by, bg: p.bg }, ...s.profile] : s.profile });
