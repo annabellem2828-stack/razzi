@@ -23,7 +23,7 @@ import type { ProfilePhoto } from '../../lib/types';
 
 /**
  * One photo from a profile, on its own: who's in it, who took it, likes, comments
- * and save. Drag left for the more recent photo in that grid, right for the older one.
+ * and save. Drag left for the older photo in that grid, right for the more recent one.
  */
 export default function PhotoScreen() {
   const params = useLocalSearchParams<{ photoId: string; subject: string }>();
@@ -71,8 +71,8 @@ export default function PhotoScreen() {
       onPanResponderTerminationRequest: () => false,
       onPanResponderRelease: (_, g) => {
         const w = widthRef.current;
-        // Finger left: the more recent photo (earlier in the grid). Finger right: the older one.
-        const next = indexRef.current + (g.dx < 0 ? -1 : 1);
+        // Finger left: the older photo (later in the grid). Finger right: the more recent one.
+        const next = indexRef.current + (g.dx < 0 ? 1 : -1);
         const far = Math.abs(g.dx) > w / 4 || Math.abs(g.vx) > 0.5;
         if (indexRef.current < 0 || !far || next < 0 || next >= list.length) {
           Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
