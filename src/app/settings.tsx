@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { SectionLabel } from '../components/PersonRow';
 import { colors, ErrorText } from '../components/ui';
-import { updateProfile } from '../lib/api';
+import { deleteAccount, updateProfile } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { PROFILE_LAYOUTS, type ProfileLayout } from '../lib/types';
@@ -19,6 +19,31 @@ export default function Settings() {
   const myId = useMyId();
   const { profile, refreshProfile } = useAuth();
   const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  function confirmDelete() {
+    Alert.alert(
+      'Delete your account?',
+      'This deletes your profile, the photos and videos you took, photos of you that nobody else is in, your chats and your followers. It can’t be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: async () => {
+            setError(null);
+            setDeleting(true);
+            try {
+              await deleteAccount();
+            } catch (e) {
+              setError((e as Error).message);
+              setDeleting(false);
+            }
+          },
+        },
+      ],
+    );
+  }
 
   async function save(changes: Parameters<typeof updateProfile>[1]) {
     setError(null);
@@ -117,6 +142,26 @@ export default function Settings() {
         </Pressable>
         <Pressable style={[s.row, s.divider]} onPress={() => supabase.auth.signOut()}>
           <Text style={[s.title, { color: colors.danger }]}>Sign out</Text>
+        </Pressable>
+      </View>
+
+      <SectionLabel>About</SectionLabel>
+      <View style={s.group}>
+        <Pressable style={s.row} onPress={() => router.push('/legal/rules')}>
+          <Text style={s.title}>Community Rules</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/legal/terms')}>
+          <Text style={s.title}>Terms of Use</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/legal/privacy')}>
+          <Text style={s.title}>Privacy Policy</Text>
+        </Pressable>
+      </View>
+
+      <View style={[s.group, { marginTop: 24 }]}>
+        <Pressable style={s.row} onPress={confirmDelete} disabled={deleting} accessibilityRole="button">
+          <Text style={[s.title, { color: colors.danger, flex: 1 }]}>Delete account</Text>
+          {deleting ? <ActivityIndicator color={colors.danger} /> : null}
         </Pressable>
       </View>
     </ScrollView>

@@ -7,7 +7,7 @@ const db = new PGlite();
 const migrationsDir = new URL("../migrations/", import.meta.url);
 const migration = fs.readdirSync(migrationsDir).sort().map((f) => fs.readFileSync(new URL(f, migrationsDir), "utf8")).join("\n");
 await db.exec(`
-create role authenticated; create role anon;
+create role authenticated; create role anon; create role service_role;
 create schema auth; create schema storage;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$;
@@ -241,5 +241,29 @@ ok('C approves the video', await as(C, `select decide_photo($1,'approved') as r`
 await follow(E, C);
 ok('after approval, E (following C) can load the video and its still', await as(E, `select count(*)::int n from storage.objects where name in ($1,$2)`, [`${A}/v1.mp4`, `${A}/v1.mp4.jpg`]), [{ n: 2 }]);
 fails('direct insert of a video row blocked', await as(A, `insert into photos(photographer_id,storage_path,sha256,source,taken_at,media_type,poster_path,duration_ms) values ($1,'${A}/x.mp4','${h('8')}','razzi_camera',now(),'video','${A}/x.mp4.jpg',1000)`, [A]));
+
+// ---- delete account
+fails('people cannot list someone else\'s account files', await as(B, `select * from account_files($1)`, [A]));
+fails('people cannot purge photos of someone', await as(B, `select purge_photos_of($1)`, [A]));
+{
+  // As the service role (no RLS): what goes when C deletes their account.
+  const F = '00000000-0000-0000-0000-00000000000f';
+  await db.exec(`reset role; insert into auth.users values ('${F}'); insert into profiles(id,username) values ('${F}','fern');
+    insert into photos(id,photographer_id,storage_path,sha256,source,taken_at) values
+      ('10000000-0000-0000-0000-000000000001','${F}','${F}/solo.jpg','${h('1')}','razzi_camera',now()),
+      ('10000000-0000-0000-0000-000000000002','${F}','${F}/group.jpg','${h('2')}','razzi_camera',now()),
+      ('10000000-0000-0000-0000-000000000003','${A}','${A}/byA.jpg','${h('3')}','razzi_camera',now());
+    insert into photo_subjects(photo_id,subject_id,status) values
+      ('10000000-0000-0000-0000-000000000001','${A}','approved'),
+      ('10000000-0000-0000-0000-000000000003','${F}','approved');
+    insert into storage.objects(bucket_id,name) values ('avatars','${F}/me.jpg');`);
+  const files = (await db.query(`select bucket, path from account_files($1) order by 1,2`, [F])).rows;
+  ok('account files: what they took, solo photos of them, avatar', files,
+    [{ bucket: 'avatars', path: `${F}/me.jpg` }, { bucket: 'photos', path: `${A}/byA.jpg` }, { bucket: 'photos', path: `${F}/group.jpg` }, { bucket: 'photos', path: `${F}/solo.jpg` }]);
+  await db.query(`select purge_photos_of($1)`, [F]);
+  await db.exec(`delete from auth.users where id='${F}'`);
+  ok('after delete: their photos and solo photos of them are gone', (await db.query(`select count(*)::int n from photos where id in ('10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000003')`)).rows, [{ n: 0 }]);
+  ok('after delete: their profile is gone', (await db.query(`select count(*)::int n from profiles where id=$1`, [F])).rows, [{ n: 0 }]);
+}
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

@@ -53,19 +53,24 @@ You need a computer with [Node.js](https://nodejs.org) 20 or newer.
 1. **Create a Supabase project** (free) at [supabase.com](https://supabase.com).
 2. **Set up the database.** In Supabase, open SQL Editor and run each file in `supabase/migrations/` in name order: paste the whole file, click Run, then the next.
 3. **Turn on email codes.** In Authentication > Email Templates, make sure both **Confirm signup** and **Magic Link** include `{{ .Token }}` so they contain the 6-digit code the app asks for. (For quick testing you can instead turn off Authentication > Sign In / Providers > Email > Confirm email, and new accounts go straight in.)
-4. **Add your keys.** Copy `.env.example` to `.env` and fill in the Project URL and anon key from Project Settings > API.
-5. **Install and start:**
+4. **Add the Delete account function.** In Edge Functions, choose Deploy a new function > Via Editor, name it `delete-account`, paste `supabase/functions/delete-account/index.ts` and deploy. Apple requires that people can delete their account in the app.
+5. **Add your keys.** Copy `.env.example` to `.env` and fill in the Project URL and anon key from Project Settings > API.
+6. **Install and start:**
 
    ```sh
    npm install
    npx expo start
    ```
 
-6. **Open it on your iPhone.** The camera and photo library need a development build, which you can make in the cloud with an Expo account and an Apple Developer account:
+7. **Open it on your iPhone.** The camera and photo library need a development build, which you can make in the cloud with an Expo account and an Apple Developer account:
 
    ```sh
    npx eas-cli@latest build --profile development --platform ios
    ```
+
+## Legal
+
+The Privacy Policy, Terms of Use and Community Rules shown in the app are in `src/lib/legal.ts`. They are drafts: fill in the [bracketed] parts and have a lawyer review them before the App Store launch. The App Store also needs the privacy policy at a public web address.
 
 ## Checks
 

@@ -16,6 +16,7 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '../components/ui';
@@ -92,6 +93,7 @@ export default function SignIn() {
   useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
   const [step, setStep] = useState<Step>('welcome');
   const [firstName, setFirstName] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -117,14 +119,14 @@ export default function SignIn() {
   }
 
   const usernameOk = /^[a-z0-9_]{3,20}$/.test(username);
-  const canSignUp = firstName.trim().length > 0 && usernameOk && email.includes('@') && password.length >= 8;
+  const canSignUp = firstName.trim().length > 0 && usernameOk && email.includes('@') && password.length >= 8 && agreed;
 
   const signUp = () =>
     run(async () => {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { first_name: firstName.trim(), username } },
+        options: { data: { first_name: firstName.trim(), username, agreed_to_terms_at: new Date().toISOString() } },
       });
       if (error) throw error;
       // With email confirmation on, there's no session yet: ask for the code.
@@ -248,6 +250,21 @@ export default function SignIn() {
               />
               <Input label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" />
               <Input label="Password" placeholder="At least 8 characters" value={password} onChangeText={setPassword} secureTextEntry textContentType="newPassword" />
+              <Pressable
+                onPress={() => setAgreed((a) => !a)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: agreed }}
+                style={s.agreeRow}>
+                <View style={[s.box, agreed && s.boxOn]}>
+                  {agreed ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}
+                </View>
+                <Text style={s.agreeText}>
+                  I’m 13 or older and agree to the{' '}
+                  <Text style={s.inlineLink} onPress={() => router.push('/legal/terms')}>Terms</Text>,{' '}
+                  <Text style={s.inlineLink} onPress={() => router.push('/legal/rules')}>Community Rules</Text> and{' '}
+                  <Text style={s.inlineLink} onPress={() => router.push('/legal/privacy')}>Privacy Policy</Text>.
+                </Text>
+              </Pressable>
               <Big label="Create my account" onPress={signUp} busy={busy} disabled={!canSignUp} />
               <Inline text="Already on Razzi?" link="Log in" onPress={() => go('login')} />
             </>
@@ -403,5 +420,9 @@ const s = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 13 },
   inline: { textAlign: 'center', fontSize: 15, color: INK, marginTop: 18 },
   inlineLink: { color: INK, fontWeight: '600', textDecorationLine: 'underline' },
+  agreeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 6 },
+  box: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: INK, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  boxOn: { backgroundColor: INK },
+  agreeText: { flex: 1, fontSize: 14, lineHeight: 20, color: INK },
   error: { color: colors.danger, fontSize: 14 },
 });

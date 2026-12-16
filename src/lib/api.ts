@@ -243,6 +243,24 @@ export async function getFeed(myId: string): Promise<ProfilePhoto[]> {
  * Approve, decline, or remove a photo of me. When nobody tagged wants the
  * photo any more, the server marks it deleted and we delete the image file.
  */
+/**
+ * Deletes your account and everything that goes with it (see the
+ * delete-account Edge Function), then signs you out.
+ */
+export async function deleteAccount() {
+  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+  if (error) {
+    // The function's own message, when it sent one.
+    let message = error.message;
+    try {
+      const body = await (error as { context?: Response }).context?.json();
+      if (body?.error) message = body.error;
+    } catch {}
+    throw new Error(message);
+  }
+  await supabase.auth.signOut();
+}
+
 export async function decidePhoto(photoId: string, decision: 'approved' | 'declined' | 'removed') {
   const { data, error } = await supabase.rpc('decide_photo', { p_photo_id: photoId, p_decision: decision });
   if (error) throw new Error(error.message);
