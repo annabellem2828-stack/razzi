@@ -151,8 +151,24 @@ export default function Feed() {
   return (
     <Screen>
       <ErrorText error={error} />
+      {/* Drag anywhere here, on the page names or the photos, to switch pages. */}
+      <View style={{ flex: 1 }} {...pan.panHandlers}>
       <Animated.View
-        {...pan.panHandlers}
+        accessibilityRole="tablist"
+        style={[s.pager, { transform: [{ translateX: Animated.multiply(dragX, 0.5) }] }]}>
+        {/* The page you're on is always in the middle, with the other two either side. */}
+        {rotated(filter).map((p) => (
+          <Pressable
+            key={p.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: filter === p.value }}
+            onPress={() => setFilter(p.value)}
+            style={s.pagerTab}>
+            <Text style={filter === p.value ? s.pagerOn : s.pagerOff}>{p.label}</Text>
+          </Pressable>
+        ))}
+      </Animated.View>
+      <Animated.View
         style={{
           flex: 1,
           transform: [{ translateX: dragX }],
@@ -170,21 +186,6 @@ export default function Feed() {
         refreshing={items === null}
         onRefresh={load}
         contentContainerStyle={{ gap: 24, paddingBottom: 24 }}
-        ListHeaderComponent={
-          <View accessibilityRole="tablist" style={s.pager}>
-            {/* The page you're on is always in the middle, with the other two either side. */}
-            {rotated(filter).map((p) => (
-              <Pressable
-                key={p.value}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: filter === p.value }}
-                onPress={() => setFilter(p.value)}
-                style={s.pagerTab}>
-                <Text style={filter === p.value ? s.pagerOn : s.pagerOff}>{p.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        }
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
@@ -282,6 +283,7 @@ export default function Feed() {
         }}
       />
       </Animated.View>
+      </View>
     </Screen>
   );
 }
@@ -293,7 +295,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.card },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  pager: { flexDirection: 'row' },
+  pager: { flexDirection: 'row', marginBottom: 12 },
   pagerTab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40 },
   pagerOn: { color: colors.text, fontWeight: '800', fontSize: 18 },
   pagerOff: { color: '#A9ABB2', fontWeight: '600', fontSize: 14 },
