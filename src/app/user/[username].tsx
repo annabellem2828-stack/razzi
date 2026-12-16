@@ -1,11 +1,13 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
+import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { Segmented } from '../../components/Segmented';
-import { Button, colors, ErrorText, Screen } from '../../components/ui';
+import { colors, ErrorText, Screen } from '../../components/ui';
 import {
   blockUser,
   follow,
@@ -90,9 +92,7 @@ export default function UserProfile() {
     ]);
   }
 
-  const followLabel = relation === 'accepted' ? 'Following ▾' : relation === 'pending' ? 'Requested ▾' : 'Follow';
-
-  /** Following ▾ (or ⋯ when you don't follow them) opens Unfollow / Block. */
+  /** The ✓ (or ⋯ when you don't follow them) opens Unfollow / Block. */
   function openMenu() {
     if (!user) return;
     const actions: { text: string; run: () => void; destructive?: boolean }[] = [];
@@ -138,33 +138,26 @@ export default function UserProfile() {
         }
         header={
           user ? (
-            <ProfileHeader profile={user} reloadKey={photos}>
-              <ErrorText error={error} />
-              {!isMe ? (
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label={followLabel}
-                      kind={relation === 'none' ? 'primary' : 'secondary'}
+            <ProfileHeader
+              profile={user}
+              reloadKey={photos}
+              belowCounts={
+                !isMe ? (
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                    <IconButton
+                      icon={relation === 'accepted' ? 'checkmark' : relation === 'pending' ? 'time-outline' : 'add'}
+                      label={relation === 'accepted' ? 'Following, more options' : relation === 'pending' ? 'Requested, more options' : 'Follow'}
                       onPress={relation === 'none' ? toggleFollow : openMenu}
-                      busy={busy}
+                      disabled={busy}
                     />
+                    {canMessage ? (
+                      <IconButton icon="chatbubble-outline" label="Message" onPress={() => router.push(`/chat/${user.id}`)} />
+                    ) : null}
+                    {relation === 'none' ? <IconButton icon="ellipsis-horizontal" label="More" onPress={openMenu} /> : null}
                   </View>
-                  {canMessage ? (
-                    <View style={{ flex: 1 }}>
-                      <Button label="Message" kind="primary" onPress={() => router.push(`/chat/${user.id}`)} />
-                    </View>
-                  ) : null}
-                  {relation === 'none' ? (
-                    <Pressable
-                      onPress={openMenu}
-                      accessibilityLabel="More"
-                      style={{ width: 48, borderRadius: 12, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ color: colors.accentText, fontSize: 18, fontWeight: '800' }}>⋯</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              ) : null}
+                ) : undefined
+              }>
+              <ErrorText error={error} />
               <Segmented
                 options={[
                   { value: 'of', label: 'Photos of them' },
@@ -183,3 +176,38 @@ export default function UserProfile() {
   );
 }
 
+
+/** A small white square with a light purple outline and icon. */
+function IconButton({
+  icon,
+  label,
+  onPress,
+  disabled,
+}: {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: 36,
+        height: 36,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: colors.primary,
+        backgroundColor: pressed ? colors.accentSoft : colors.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.5 : 1,
+      })}>
+      <Ionicons name={icon} size={18} color={colors.accent} />
+    </Pressable>
+  );
+}

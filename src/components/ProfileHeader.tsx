@@ -11,6 +11,7 @@ export function ProfileHeader({
   profile,
   reloadKey,
   action,
+  belowCounts,
   onPressCounts,
   children,
 }: {
@@ -19,6 +20,8 @@ export function ProfileHeader({
   reloadKey?: unknown;
   /** Shown at the top right, e.g. the settings button. */
   action?: ReactNode;
+  /** Small buttons right under the follower counts (follow, message). */
+  belowCounts?: ReactNode;
   /** Makes the follower and following counts tappable (your own profile). */
   onPressCounts?: () => void;
   children?: ReactNode;
@@ -63,6 +66,7 @@ export function ProfileHeader({
               <Text style={s.count}>{stats?.following ?? '–'}</Text> following
             </Text>
           </Pressable>
+          {belowCounts}
         </View>
         {action}
       </View>
