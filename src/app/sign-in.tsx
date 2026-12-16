@@ -33,22 +33,25 @@ const SLIDES = [
     num: '01',
     title: 'Your friends capture you.',
     body: 'No posting to your own profile. Your friends add the moments they capture of you.',
-    tone: '#3A332D',
-    rot: '-3deg',
+    photo: require('../../assets/welcome/ob1.jpg'),
+    who: 'jules',
+    by: 'theo',
   },
   {
     num: '02',
     title: 'You decide what stays.',
     body: 'Every photo comes to you for approval before it appears on your profile.',
-    tone: '#3A332D',
-    rot: '2deg',
+    photo: require('../../assets/welcome/ob2.jpg'),
+    who: 'sienna',
+    by: 'kai',
   },
   {
     num: '03',
     title: 'Keep it real.',
     body: 'Every photo is captured in the moment. No old camera rolls, no curated memories.',
-    tone: '#3A332D',
-    rot: '-2deg',
+    photo: require('../../assets/welcome/ob3.jpg'),
+    who: 'nico',
+    by: 'ava',
   },
 ];
 
@@ -196,7 +199,12 @@ export default function SignIn() {
             <View style={{ width: 24 }} />
           </View>
           <View style={s.obPhotoWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={[s.photo, s.obPhoto, { backgroundColor: sl.tone, transform: [{ rotate: sl.rot }] }]} />
+            <View style={s.obPhoto}>
+              <Image source={sl.photo} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              <Text style={s.obTag}>
+                @{sl.who} <Text style={{ fontWeight: '400' }}>by</Text> @{sl.by}
+              </Text>
+            </View>
           </View>
           <Text style={s.obNum}>{sl.num}</Text>
           <Text style={s.obTitle}>{sl.title}</Text>
@@ -357,7 +365,23 @@ const s = StyleSheet.create({
   progress: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D6D0C8' },
   progressOn: { width: 22, backgroundColor: INK },
   obPhotoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
-  obPhoto: { position: 'relative', width: 230, height: 290 },
+  obPhoto: {
+    height: '100%',
+    maxHeight: 330,
+    aspectRatio: 3 / 4,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#2A2724',
+    justifyContent: 'flex-end',
+  },
+  obTag: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
+    margin: 12,
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowRadius: 4,
+  },
   obNum: { fontFamily: SERIF_ITALIC, fontSize: 26, color: LILAC },
   obTitle: { fontSize: 30, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6, color: INK, marginTop: 2 },
   obBody: { fontSize: 16, lineHeight: 24, color: '#5E5A55', marginTop: 12, marginBottom: 26 },

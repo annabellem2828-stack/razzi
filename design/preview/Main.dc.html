@@ -42,7 +42,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{obDots}}" as="d" hint-placeholder-count="3"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for></div>
 <span style="width: 22px"></span>
 </div>
-<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px 0" aria-hidden="true"><div style="width: 230px; height: 290px; border-radius: 12px; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; transform: rotate({{ob.rot}}deg); box-shadow: 0 14px 30px rgba(40,30,20,.22)"></div></div>
+<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0"><div role="img" aria-label="{{ob.alt}}" style="position: relative; height: 100%; max-height: 330px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; box-shadow: 0 14px 30px rgba(40,30,20,.18)"><span style="position: absolute; left: 12px; bottom: 10px; color: #FFFFFF; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6)">@{{ob.who}} <span style="font-weight: 400; opacity: .85">by</span> @{{ob.by}}</span></div></div>
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; color: #8C80B4">{{ob.num}}</p>
 <p style="margin: 2px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.1; color: #1C1C1C">{{ob.title}}</p>
 <p style="margin: 12px 0 26px; font-size: 16px; line-height: 1.5; color: #5E5A55">{{ob.body}}</p>
@@ -631,7 +631,7 @@ class Component extends DCLogic {
         { num: '01', title: 'Your friends capture you.', body: 'No posting to your own profile. Your friends add the moments they capture of you.' },
         { num: '02', title: 'You decide what stays.', body: 'Every photo comes to you for approval before it appears on your profile.' },
         { num: '03', title: 'Keep it real.', body: 'Every photo is captured in the moment. No old camera rolls, no curated memories.' },
-      ].map((o, i) => ({ ...o, img: ['url(/_blob/343ed608ebd2d687c8c164b20f4442ad)', 'url(/_blob/9f376a8bcf4d1781a784582cd74da6d4)', 'url(/_blob/a8ff7c019e10a5fd2f61da80deecdb00)'][i], rot: [-3, 2, -2][i], cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
+      ].map((o, i) => ({ ...o, img: ['url(/_blob/efd314dba584793d9f856bef7a808f38)', 'url(/_blob/2a12fcd295009d221a4ba04fd4bb3f4d)', 'url(/_blob/5e5c40828dcd07a557e73cbd54b5a928)'][i], who: ['jules', 'sienna', 'nico'][i], by: ['theo', 'kai', 'ava'][i], alt: ['Someone skiing down a snowy run', 'Someone walking a lit garden path at night', 'Someone leaning on a horse at a ranch'][i], cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
       obDots: [0, 1, 2].map((i) => ({ w: i === (s.obStep || 0) ? 22 : 6, bg: i === (s.obStep || 0) ? '#1C1C1C' : '#D6D0C8' })),
       startOnboarding: () => this.setState({ screen: 'onboard', obStep: 0 }),
       obNext: () => (s.obStep || 0) >= 2 ? this.setState({ screen: 'signup' }) : this.setState({ obStep: (s.obStep || 0) + 1 }),
