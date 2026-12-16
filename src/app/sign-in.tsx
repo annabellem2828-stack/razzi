@@ -52,6 +52,29 @@ const SLIDES = [
   },
 ];
 
+/** The welcome screen's photo wall: three straight, staggered columns. */
+const WALL: { photos: ImageSourcePropType[]; ratio: number; offset: number }[] = [
+  {
+    photos: [
+      require('../../assets/welcome/snow.jpg'),
+      require('../../assets/welcome/bed.jpg'),
+      require('../../assets/welcome/beanie.jpg'),
+    ],
+    ratio: 4 / 5,
+    offset: 30,
+  },
+  {
+    photos: [
+      require('../../assets/welcome/room.jpg'),
+      require('../../assets/welcome/garden.jpg'),
+      require('../../assets/welcome/hike.jpg'),
+    ],
+    ratio: 4 / 5,
+    offset: 0,
+  },
+  { photos: [require('../../assets/welcome/party.jpg'), require('../../assets/welcome/trail.jpg')], ratio: 4 / 7, offset: 44 },
+];
+
 type Step = 'welcome' | 0 | 1 | 2 | 'signup' | 'login' | 'verify';
 
 /**
@@ -134,10 +157,16 @@ export default function SignIn() {
           </Text>
           <Text style={s.script}>your life through their lens.</Text>
           <View style={s.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Polaroid source={require('../../assets/welcome/party.jpg')} ratio={597 / 900} width={138} left={232} top={40} rot="3deg" />
-            <Polaroid source={require('../../assets/welcome/snow.jpg')} ratio={900 / 597} width={200} left={22} top={64} rot="-3deg" />
-            <Polaroid source={require('../../assets/welcome/beanie.jpg')} ratio={900 / 597} width={180} left={8} top={216} rot="-2deg" />
-            <Polaroid source={require('../../assets/welcome/garden.jpg')} ratio={900 / 597} width={206} left={166} top={266} rot="2deg" />
+            <View style={s.columns}>
+              {WALL.map((col, i) => (
+                <View key={i} style={[s.column, { marginTop: col.offset }]}>
+                  {col.photos.map((src, j) => (
+                    <Image key={j} source={src} style={[s.wallPhoto, { aspectRatio: col.ratio }]} resizeMode="cover" />
+                  ))}
+                </View>
+              ))}
+            </View>
+            <LinearFade />
           </View>
           <Big label="Get started" onPress={() => go(0)} />
           <Inline text="Already have an account?" link="Log in" onPress={() => go('login')} />
@@ -239,25 +268,13 @@ export default function SignIn() {
   );
 }
 
-/** A photo with rounded corners and a soft shadow, slightly tilted. */
-function Polaroid({
-  source,
-  ratio,
-  width,
-  left,
-  top,
-  rot,
-}: {
-  source: ImageSourcePropType;
-  ratio: number;
-  width: number;
-  left: number;
-  top: number;
-  rot: string;
-}) {
+/** Fades the bottom of the photo wall into the background. */
+function LinearFade() {
   return (
-    <View style={[s.polaroid, { left, top, width, transform: [{ rotate: rot }] }]}>
-      <Image source={source} style={{ width: '100%', aspectRatio: ratio, borderRadius: 14 }} resizeMode="cover" />
+    <View pointerEvents="none" style={s.fade}>
+      {[0.15, 0.35, 0.6, 0.85, 1].map((o, i) => (
+        <View key={i} style={{ flex: 1, backgroundColor: CREAM, opacity: o }} />
+      ))}
     </View>
   );
 }
@@ -326,16 +343,11 @@ const s = StyleSheet.create({
   wordmark: { fontFamily: SERIF_ITALIC, fontSize: 92, lineHeight: 96, letterSpacing: -2, color: INK },
   dot: { fontFamily: SERIF, color: DOT },
   script: { fontFamily: SERIF_ITALIC, fontSize: 30, lineHeight: 33, color: LILAC, marginTop: 6, marginLeft: 4 },
-  collage: { flex: 1, marginHorizontal: -30 },
-  polaroid: {
-    position: 'absolute',
-    borderRadius: 14,
-    backgroundColor: '#2A2724',
-    shadowColor: '#28201A',
-    shadowOpacity: 0.18,
-    shadowRadius: 13,
-    shadowOffset: { width: 0, height: 10 },
-  },
+  collage: { flex: 1, marginHorizontal: -30, marginVertical: 20, overflow: 'hidden' },
+  columns: { flexDirection: 'row', gap: 8, paddingHorizontal: 12 },
+  column: { flex: 1, gap: 8 },
+  wallPhoto: { width: '100%', borderRadius: 12, backgroundColor: '#2A2724' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
   photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
   big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
   bigText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
