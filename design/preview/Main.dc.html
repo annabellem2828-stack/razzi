@@ -503,12 +503,16 @@ class Component extends DCLogic {
       priya: { id: 'priya', name: 'Priya', bg: '#E2D2C4', followers: 302, following: 260, bio: 'film > digital', ofMe: 1, byMe: 1, since: 'First razzi: October 2026' }
     };
     const openUser = (id) => id === 'anne' ? this.go('profile') : this.setState({ screen: 'user', viewUser: id, back2: s.screen, userSection: 'of', followMenu: false });
-    const vu = profiles[s.viewUser] || profiles.maya;
+    const vu0 = profiles[s.viewUser] || profiles.maya;
+    // Sample photos on someone's profile; people with none show just the icon, no number.
+    const ofN = vu0.ofMe ? 3 + (vu0.ofMe % 3) : (vu0.badge ? 4 : 0), byN = vu0.byMe ? 1 + (vu0.byMe % 3) : 0;
+    const vu = { ...vu0,
+      ofList: ['#C9BEDF', '#E3C6D6', '#BDCBE0', '#E2D2C4', '#CFC6E4'].slice(0, ofN).map((bg, i) => ({ bg, label: 'by @' + ['sam', 'leo', 'priya', 'anne', 'noor'][i] })),
+      byList: ['#E2D2C4', '#BDCBE0', '#CFC6E4'].slice(0, byN).map((bg, i) => ({ bg, label: 'of @' + ['anne', 'sam', 'ellie'][i] })) };
     const follows = (p) => (s.flip || {})[p.id] ? p.followed === false : p.followed !== false;
     const uSec = s.userSection || 'of';
-    const viewed = { ...vu, sections: [['of', 'Photos of them', 3 + (vu.ofMe % 3)], ['by', 'Taken by them', 1 + (vu.byMe % 3)]].map(([k, label, count]) => ({ label, count, is_of: k === 'of', is_by: k === 'by', bg: uSec === k ? '#FFFFFF' : 'transparent', fg: uSec === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ userSection: k }) })), isFollowing: follows(vu), notFollowing: !follows(vu), followAria: follows(vu) ? 'Following, more options' : 'Follow', menuOpen: !!s.followMenu, canUnfollow: follows(vu), showMore: !follows(vu), menuSide: follows(vu) ? 'left: 0' : 'right: 0', moreTap: () => this.setState({ followMenu: !s.followMenu }), closeMenu: () => this.setState({ followMenu: false }), followTap: () => follows(vu) ? this.setState({ followMenu: !s.followMenu }) : this.setState({ flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), unfollow: () => this.setState({ followMenu: false, flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), grid: uSec === 'of'
-      ? ['#C9BEDF', '#E3C6D6', '#BDCBE0', '#E2D2C4', '#CFC6E4'].slice(0, 3 + (vu.ofMe % 3)).map((bg, i) => ({ bg, label: 'by @' + ['sam', 'leo', 'priya', 'anne', 'noor'][i] }))
-      : ['#E2D2C4', '#BDCBE0', '#CFC6E4'].slice(0, 1 + (vu.byMe % 3)).map((bg, i) => ({ bg, label: 'of @' + ['anne', 'sam', 'ellie'][i] })) };
+    const viewed = { ...vu, sections: [['of', 'Photos of them', vu.ofList.length], ['by', 'Taken by them', vu.byList.length]].map(([k, label, count]) => ({ label, count: count || '', is_of: k === 'of', is_by: k === 'by', bg: uSec === k ? '#FFFFFF' : 'transparent', fg: uSec === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ userSection: k }) })), isFollowing: follows(vu), notFollowing: !follows(vu), followAria: follows(vu) ? 'Following, more options' : 'Follow', menuOpen: !!s.followMenu, canUnfollow: follows(vu), showMore: !follows(vu), menuSide: follows(vu) ? 'left: 0' : 'right: 0', moreTap: () => this.setState({ followMenu: !s.followMenu }), closeMenu: () => this.setState({ followMenu: false }), followTap: () => follows(vu) ? this.setState({ followMenu: !s.followMenu }) : this.setState({ flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), unfollow: () => this.setState({ followMenu: false, flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), grid: uSec === 'of'
+      ? vu.ofList : vu.byList };
     const chatUser = profiles[s.chatWith] || profiles.maya;
     const post = s.feed.find((x) => x.id === s.openPost);
     const likesPost = s.feed.find((x) => x.id === s.likesPost);
@@ -623,7 +627,7 @@ class Component extends DCLogic {
       toggleBack: () => this.setState({ backOpen: !s.backOpen }),
       photoCount: s.profile.length, followerCount: s.followers, followingCount: s.following,
       goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
-      sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, count, is_of: k === 'of', is_by: k === 'by', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
+      sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, count: count || '', is_of: k === 'of', is_by: k === 'by', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
       grid: s.section === 'of' ? s.profile.map((g) => ({ bg: g.bg, caption: 'by @' + g.by })) : taken.map((g) => ({ bg: g.bg, caption: 'of @' + g.of })),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',

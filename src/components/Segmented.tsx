@@ -26,13 +26,14 @@ export function Segmented<T extends string>({
             key={o.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={o.icon ? `${o.label}, ${o.count ?? ''}` : undefined}
+            accessibilityLabel={o.icon ? (o.count ? `${o.label}, ${o.count}` : o.label) : undefined}
             onPress={() => onChange(o.value)}
             style={[s.item, on && s.itemOn]}>
             {o.icon ? (
               <View style={s.iconRow}>
                 <Ionicons name={o.icon} size={17} color={on ? colors.primaryText : colors.muted} />
-                <Text style={[s.count, on && { color: colors.primaryText }]}>{o.count ?? '–'}</Text>
+                {/* No number at all when there are none (or while loading). */}
+                {o.count ? <Text style={[s.count, on && { color: colors.primaryText }]}>{o.count}</Text> : null}
               </View>
             ) : (
               <Text style={[s.text, on && { color: colors.primaryText }]}>{o.label}</Text>
