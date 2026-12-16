@@ -100,8 +100,11 @@ export default function Settings() {
         <Pressable style={s.row} onPress={() => router.push('/edit-profile')}>
           <Text style={s.title}>Edit profile</Text>
         </Pressable>
-        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/people')}>
-          <Text style={s.title}>Followers and following</Text>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/people?show=following')}>
+          <Text style={s.title}>Following</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/people?show=followers')}>
+          <Text style={s.title}>Followers</Text>
         </Pressable>
         <Pressable style={[s.row, s.divider]} onPress={() => router.push('/saved')}>
           <Text style={s.title}>Saved posts</Text>

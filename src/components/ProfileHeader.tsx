@@ -12,7 +12,8 @@ export function ProfileHeader({
   reloadKey,
   action,
   belowCounts,
-  onPressCounts,
+  onPressFollowers,
+  onPressFollowing,
   children,
 }: {
   profile: Profile;
@@ -23,7 +24,8 @@ export function ProfileHeader({
   /** Small buttons right under the follower counts (follow, message). */
   belowCounts?: ReactNode;
   /** Makes the follower and following counts tappable (your own profile). */
-  onPressCounts?: () => void;
+  onPressFollowers?: () => void;
+  onPressFollowing?: () => void;
   /** Shown under the bio. A function gets the profile's counts (e.g. for the photo tabs). */
   children?: ReactNode | ((stats: ProfileStats | null) => ReactNode);
 }) {
@@ -53,20 +55,26 @@ export function ProfileHeader({
             <AccountBadge profile={profile} />
           </View>
           <Text style={s.muted}>@{profile.username}</Text>
-          <Pressable
-            style={s.counts}
-            onPress={onPressCounts}
-            disabled={!onPressCounts}
-            accessibilityRole={onPressCounts ? 'button' : undefined}
-            accessibilityHint={onPressCounts ? 'Shows your followers and who you follow' : undefined}
-            hitSlop={8}>
-            <Text style={s.muted}>
-              <Text style={s.count}>{stats?.followers ?? '–'}</Text> followers
-            </Text>
-            <Text style={s.muted}>
-              <Text style={s.count}>{stats?.following ?? '–'}</Text> following
-            </Text>
-          </Pressable>
+          <View style={s.counts}>
+            <Pressable
+              onPress={onPressFollowers}
+              disabled={!onPressFollowers}
+              accessibilityRole={onPressFollowers ? 'button' : undefined}
+              hitSlop={8}>
+              <Text style={s.muted}>
+                <Text style={s.count}>{stats?.followers ?? '–'}</Text> followers
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={onPressFollowing}
+              disabled={!onPressFollowing}
+              accessibilityRole={onPressFollowing ? 'button' : undefined}
+              hitSlop={8}>
+              <Text style={s.muted}>
+                <Text style={s.count}>{stats?.following ?? '–'}</Text> following
+              </Text>
+            </Pressable>
+          </View>
           {belowCounts}
         </View>
         {action}

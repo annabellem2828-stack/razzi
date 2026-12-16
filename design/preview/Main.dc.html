@@ -84,16 +84,16 @@ button{font-family:inherit;cursor:pointer}
 
 <sc-if value="{{showFriends}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goBack}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 22px; font-weight: 800">People</h1></div>
-<div style="display: flex; gap: 8px"><label style="flex: 1"><span style="position: absolute; left: -9999px">Username</span><input placeholder="@username" style="width: 100%; box-sizing: border-box; background: #F7F6FA; color: #1D1F1A; border: 0; border-radius: 12px; padding: 14px; font-size: 15px; font-family: inherit"></label><button style="background: #E4DAF7; color: #3F3170; border: 0; border-radius: 12px; padding: 0 18px; font-weight: 700; font-size: 15px">Follow</button></div>
-<p style="margin: 8px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">FOLLOWING · YOU CAN SNAP THEM</p>
+<div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goBack}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 22px; font-weight: 800">{{peopleTitle}}</h1></div>
+<sc-if value="{{peopleFollowing}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px"><label style="flex: 1"><span style="position: absolute; left: -9999px">Username</span><input placeholder="@username" style="width: 100%; box-sizing: border-box; background: #F7F6FA; color: #1D1F1A; border: 0; border-radius: 12px; padding: 14px; font-size: 15px; font-family: inherit"></label><button style="background: #E4DAF7; color: #3F3170; border: 0; border-radius: 12px; padding: 0 18px; font-weight: 700; font-size: 15px">Follow</button></div>
+<p style="margin: 8px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">YOU CAN SNAP THEM</p>
 <sc-for list="{{friends}}" as="f" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; gap: 10px; background: #F7F6FA; border-radius: 12px; padding: 10px 14px"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700">{{f.name}}</span><span style="color: #6B6E66; font-size: 13px">@{{f.username}}</span></span><button style="background: #F3EEFC; color: #4B3B7A; border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13px">Unfollow</button></div>
-</sc-for>
-<p style="margin: 8px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">FOLLOWERS · THEY CAN SNAP YOU</p>
+</sc-for></sc-if>
+<sc-if value="{{peopleFollowers}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">THEY CAN SNAP YOU</p>
 <sc-for list="{{friends}}" as="f" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; gap: 10px; background: #F7F6FA; border-radius: 12px; padding: 10px 14px"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700">{{f.name}}</span><span style="color: #6B6E66; font-size: 13px">@{{f.username}}</span></span><button style="background: #F3EEFC; color: #4B3B7A; border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13px">Remove</button></div>
-</sc-for>
+</sc-for></sc-if>
 </div>
 </sc-if>
 
@@ -206,7 +206,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
 <h1 style="margin: 0; font-size: 22px; font-weight: 800">Anne</h1>
 <p style="margin: 0; color: #6B6E66; font-size: 14px">@anne</p>
-<p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><button onClick="{{goFriends}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</button><button onClick="{{goFriends}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</button></p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><button onClick="{{goFollowers}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</button><button onClick="{{goFollowing}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</button></p>
 </div>
 <button onClick="{{goSettings}}" aria-label="Settings" style="background: #F7F6FA; border: 0; border-radius: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; align-self: flex-start">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3B7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
@@ -254,7 +254,8 @@ button{font-family:inherit;cursor:pointer}
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">ACCOUNT</p>
 <div style="background: #F7F6FA; border-radius: 14px; overflow: hidden">
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Edit profile</button>
-<button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFriends}}">Followers and following</button>
+<button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowing}}">Following</button>
+<button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowers}}">Followers</button>
 <button onClick="{{goSaved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Saved posts</button>
 <button onClick="{{goRemoved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Removed posts</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Blocked accounts</button>
@@ -633,7 +634,8 @@ class Component extends DCLogic {
       messages: (s.chats[s.chatWith] || []).map((m) => ({ text: m.text, side: m.from === 'me' ? 'flex-end' : 'flex-start', bg: m.from === 'me' ? '#E4DAF7' : '#F7F6FA' })),
       chatDraft: s.chatDraft, setChatDraft: (e) => this.setState({ chatDraft: e.target.value }),
       sendChat: () => { const t = s.chatDraft.trim(); if (!t) return; const list = [...(s.chats[s.chatWith] || []), { from: 'me', text: t, when: 'now' }]; this.setState({ chatDraft: '', chats: { ...s.chats, [s.chatWith]: list } }); },
-      goCamera: () => this.go('camera'), goFriends: () => this.setState({ screen: 'friends', back2: s.screen }), goRecent: () => this.go('recent'),
+      goCamera: () => this.go('camera'), goFriends: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'following' }), goFollowers: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'followers' }), goFollowing: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'following' }),
+      peopleFollowers: s.peopleMode === 'followers', peopleFollowing: s.peopleMode !== 'followers', peopleTitle: s.peopleMode === 'followers' ? 'Followers' : 'Following', goRecent: () => this.go('recent'),
       snap: () => this.setState({ screen: 'send', picked: [], left: 300, captionDraft: '' }),
       recent: [['#D3C3E2', 252], ['#C2D0DC', 131], ['#E2D2C4', 40]].map(([bg, l]) => ({ bg, left: Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'), pick: () => this.setState({ screen: 'send', picked: [], left: l }) })),
       countdown: s.left > 0 ? mm + ':' + ss : 'Too late',

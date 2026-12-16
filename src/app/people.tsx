@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -8,9 +8,11 @@ import { followByUsername, getFollowState, removeFollower, unfollow, type Follow
 import { useMyId } from '../lib/auth';
 import type { Profile } from '../lib/types';
 
-/** Find people to follow, and manage followers and following. */
+/** Your followers, or the people you follow (find and follow people here too). */
 export default function People() {
   const myId = useMyId();
+  const { show } = useLocalSearchParams<{ show?: string }>();
+  const showFollowers = show === 'followers';
   const [state, setState] = useState<FollowState | null>(null);
   const [username, setUsername] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,52 +52,76 @@ export default function People() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Field placeholder="@username" value={username} onChangeText={setUsername} />
-        </View>
-        <Button
-          label="Follow"
-          busy={busy}
-          disabled={username.trim().length < 3}
-          onPress={() =>
-            run(async () => {
-              const status = await followByUsername(myId, username.trim());
-              setUsername('');
-              setNote(status === 'pending' ? 'Request sent. Their account is private.' : 'Following.');
-            })
-          }
-        />
-      </View>
+      <Stack.Screen options={{ title: showFollowers ? 'Followers' : 'Following' }} />
       <ErrorText error={error} />
-      {note ? <Body muted>{note}</Body> : null}
-
-      <SectionLabel>Following · you can snap them</SectionLabel>
-      {state?.following.length === 0 ? <Body muted>You don’t follow anyone yet.</Body> : null}
-      {state?.following.map((p) => (
-        <PersonRow key={p.id} person={p} onPress={() => open(p)}>
-          <SmallButton label="Unfollow" kind="quiet" disabled={busy} onPress={() => run(() => unfollow(myId, p.id))} />
-        </PersonRow>
-      ))}
-
-      {state && state.requested.length > 0 ? (
+      {showFollowers ? null : (
         <>
-          <SectionLabel>Requested</SectionLabel>
-          {state.requested.map((p) => (
-            <PersonRow key={p.id} person={p} note="waiting for them to accept">
-              <SmallButton label="Cancel" kind="quiet" disabled={busy} onPress={() => run(() => unfollow(myId, p.id))} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Field placeholder="@username" value={username} onChangeText={setUsername} />
+            </View>
+            <Button
+              label="Follow"
+              busy={busy}
+              disabled={username.trim().length < 3}
+              onPress={() =>
+                run(async () => {
+                  const status = await followByUsername(myId, username.trim());
+                  setUsername('');
+                  setNote(status === 'pending' ? 'Request sent. Their account is private.' : 'Following.');
+                })
+              }
+            />
+          </View>
+          {note ? <Body muted>{note}</Body> : null}
+
+          <SectionLabel>You can snap them</SectionLabel>
+          {state?.following.length === 0 ? <Body muted>You don’t follow anyone yet.</Body> : null}
+          {state?.following.map((p) => (
+            <PersonRow key={p.id} person={p} onPress={() => open(p)}>
+              <SmallButton
+                label="Unfollow"
+                kind="quiet"
+                disabled={busy}
+                onPress={() => run(() => unfollow(myId, p.id))}
+              />
+            </PersonRow>
+          ))}
+
+          {state && state.requested.length > 0 ? (
+            <>
+              <SectionLabel>Requested</SectionLabel>
+              {state.requested.map((p) => (
+                <PersonRow key={p.id} person={p} note="waiting for them to accept">
+                  <SmallButton
+                    label="Cancel"
+                    kind="quiet"
+                    disabled={busy}
+                    onPress={() => run(() => unfollow(myId, p.id))}
+                  />
+                </PersonRow>
+              ))}
+            </>
+          ) : null}
+        </>
+      )}
+
+      {showFollowers ? (
+        <>
+          <SectionLabel>They can snap you</SectionLabel>
+          {state?.followers.length === 0 ? <Body muted>No followers yet.</Body> : null}
+          {state?.followers.map((p) => (
+            <PersonRow key={p.id} person={p} onPress={() => open(p)}>
+              <SmallButton
+                label="Remove"
+                kind="quiet"
+                disabled={busy}
+                onPress={() => run(() => removeFollower(myId, p.id))}
+              />
             </PersonRow>
           ))}
         </>
       ) : null}
-
-      <SectionLabel>Followers · they can snap you</SectionLabel>
-      {state?.followers.length === 0 ? <Body muted>No followers yet.</Body> : null}
-      {state?.followers.map((p) => (
-        <PersonRow key={p.id} person={p} onPress={() => open(p)}>
-          <SmallButton label="Remove" kind="quiet" disabled={busy} onPress={() => run(() => removeFollower(myId, p.id))} />
-        </PersonRow>
-      ))}
     </ScrollView>
   );
 }
