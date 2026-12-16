@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   FlatList,
   Image,
   PanResponder,
@@ -37,9 +38,11 @@ const PAGES: { value: Page; label: string }[] = [
 ];
 
 /** The three pages in display order, with the current one in the middle. */
-function rotated(current: Page) {
+/** Five label slots around the current page (-2..2); the middle three show, the outer two slide in. */
+function slots(current: Page) {
   const at = PAGES.findIndex((p) => p.value === current);
-  return [PAGES[(at + PAGES.length - 1) % PAGES.length], PAGES[at], PAGES[(at + 1) % PAGES.length]];
+  const n = PAGES.length;
+  return [-2, -1, 0, 1, 2].map((k) => ({ k, ...PAGES[(at + k + 2 * n) % n] }));
 }
 
 function timeAgo(iso: string): string {
@@ -62,6 +65,11 @@ export default function Feed() {
   const [razzin, setRazzin] = useState<ProfilePhoto[] | null>(null);
   const { width } = useWindowDimensions();
   const dragX = useRef(new Animated.Value(0)).current;
+  const labelX = useRef(new Animated.Value(0)).current; // the label strip, one slot per page
+  const [highlight, setHighlight] = useState(0); // which slot is bold while gliding
+  const slotW = (width - 32) / 3;
+  const slotWRef = useRef(slotW);
+  slotWRef.current = slotW;
   const filterRef = useRef(filter);
   filterRef.current = filter;
   const widthRef = useRef(width);
@@ -72,26 +80,53 @@ export default function Feed() {
    * flick) and it slides off and the next page slides in; otherwise it springs
    * back. The pages go round in a circle, so you can keep going either way.
    */
+  const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
+  const paging = useRef(false);
+  /** Glide one page: the labels move one slot as the page slides off, then the new page slides in. */
+  const goPage = useRef((dir: 1 | -1) => {
+    if (paging.current) return;
+    paging.current = true;
+    const w = widthRef.current;
+    setHighlight(dir);
+    Animated.parallel([
+      Animated.timing(dragX, { toValue: -dir * w, duration: 220, easing: ease, useNativeDriver: true }),
+      Animated.timing(labelX, { toValue: -dir * slotWRef.current, duration: 220, easing: ease, useNativeDriver: true }),
+    ]).start(() => {
+      const at = PAGES.findIndex((p) => p.value === filterRef.current);
+      setFilter(PAGES[(at + dir + PAGES.length) % PAGES.length].value);
+      setHighlight(0);
+      labelX.setValue(0);
+      dragX.setValue(dir * w);
+      Animated.timing(dragX, { toValue: 0, duration: 220, easing: ease, useNativeDriver: true }).start(() => {
+        paging.current = false;
+      });
+    });
+  }).current;
+  const springBack = () =>
+    Animated.parallel([
+      Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 4 }),
+      Animated.spring(labelX, { toValue: 0, useNativeDriver: true, bounciness: 4 }),
+    ]).start();
+
+  /**
+   * Drag the page (or the page names) sideways with your finger. Let go past a third
+   * of the way (or flick) and everything glides to the next page; otherwise it springs
+   * back. The pages go round in a circle, so you can keep going either way.
+   */
   const pan = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
-      onPanResponderMove: (_, g) => dragX.setValue(g.dx),
+      onMoveShouldSetPanResponderCapture: (_, g) =>
+        !paging.current && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onPanResponderMove: (_, g) => {
+        dragX.setValue(g.dx);
+        labelX.setValue((g.dx * slotWRef.current) / widthRef.current);
+      },
       onPanResponderTerminationRequest: () => false,
       onPanResponderRelease: (_, g) => {
-        const w = widthRef.current;
-        if (Math.abs(g.dx) < w / 3 && Math.abs(g.vx) < 0.5) {
-          Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
-          return;
-        }
-        const dir = g.dx < 0 ? 1 : -1; // finger left = next page
-        Animated.timing(dragX, { toValue: -dir * w, duration: 160, useNativeDriver: true }).start(() => {
-          const at = PAGES.findIndex((p) => p.value === filterRef.current);
-          setFilter(PAGES[(at + dir + PAGES.length) % PAGES.length].value);
-          dragX.setValue(dir * w);
-          Animated.timing(dragX, { toValue: 0, duration: 180, useNativeDriver: true }).start();
-        });
+        if (Math.abs(g.dx) < widthRef.current / 3 && Math.abs(g.vx) < 0.5) return springBack();
+        goPage(g.dx < 0 ? 1 : -1); // finger left = next page
       },
-      onPanResponderTerminate: () => Animated.spring(dragX, { toValue: 0, useNativeDriver: true }).start(),
+      onPanResponderTerminate: () => springBack(),
     }),
   ).current;
   const [friends, setFriends] = useState<Set<string>>(new Set());
@@ -153,26 +188,28 @@ export default function Feed() {
       <ErrorText error={error} />
       {/* Drag anywhere here, on the page names or the photos, to switch pages. */}
       <View style={{ flex: 1 }} {...pan.panHandlers}>
-      <Animated.View
-        accessibilityRole="tablist"
-        style={[s.pager, { transform: [{ translateX: Animated.multiply(dragX, 0.5) }] }]}>
-        {/* The page you're on is always in the middle, with the other two either side. */}
-        {rotated(filter).map((p) => (
-          <Pressable
-            key={p.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: filter === p.value }}
-            onPress={() => setFilter(p.value)}
-            style={s.pagerTab}>
-            <Text style={filter === p.value ? s.pagerOn : s.pagerOff}>{p.label}</Text>
-          </Pressable>
-        ))}
-      </Animated.View>
+      <View style={s.pagerClip}>
+        <Animated.View
+          accessibilityRole="tablist"
+          style={[s.pager, { width: slotW * 5, transform: [{ translateX: Animated.add(labelX, -slotW) }] }]}>
+          {/* The page you're on is always in the middle, with the other two either side. */}
+          {slots(filter).map((p) => (
+            <Pressable
+              key={p.k}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: p.k === 0 }}
+              accessibilityElementsHidden={Math.abs(p.k) === 2}
+              onPress={() => p.k !== 0 && goPage(p.k > 0 ? 1 : -1)}
+              style={[s.pagerTab, { width: slotW }]}>
+              <Text style={p.k === highlight ? s.pagerOn : s.pagerOff}>{p.label}</Text>
+            </Pressable>
+          ))}
+        </Animated.View>
+      </View>
       <Animated.View
         style={{
           flex: 1,
           transform: [{ translateX: dragX }],
-          opacity: dragX.interpolate({ inputRange: [-width, 0, width], outputRange: [0.3, 1, 0.3], extrapolate: 'clamp' }),
         }}>
       <FlatList
         data={
@@ -295,8 +332,9 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.card },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  pager: { flexDirection: 'row', marginBottom: 12 },
-  pagerTab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40 },
+  pagerClip: { overflow: 'hidden', marginBottom: 12 },
+  pager: { flexDirection: 'row' },
+  pagerTab: { alignItems: 'center', justifyContent: 'center', minHeight: 40 },
   pagerOn: { color: colors.text, fontWeight: '800', fontSize: 18 },
   pagerOff: { color: '#A9ABB2', fontWeight: '600', fontSize: 14 },
   tile: { flex: 1, gap: 4, marginBottom: 6 },
