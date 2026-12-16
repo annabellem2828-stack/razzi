@@ -52,7 +52,7 @@ export default function Recent() {
     setError(null);
     try {
       const { uri, takenAt } = await prepareCameraRollPhoto(p.id);
-      router.push({ pathname: '/send', params: { uri, takenAt: String(takenAt), source: 'camera_roll' } });
+      router.push({ pathname: '/review', params: { uri, takenAt: String(takenAt), source: 'camera_roll' } });
     } catch (e) {
       setError(e instanceof NotFreshError ? e.message : `Couldn't open that photo: ${(e as Error).message}`);
     } finally {

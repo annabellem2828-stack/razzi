@@ -45,7 +45,7 @@ export default function CameraScreen() {
     try {
       const takenAt = Date.now();
       const pic = await camera.current.takePictureAsync({ quality: 0.9 });
-      router.push({ pathname: '/send', params: { uri: pic.uri, takenAt: String(takenAt), source: 'razzi_camera' } });
+      router.push({ pathname: '/review', params: { uri: pic.uri, takenAt: String(takenAt), source: 'razzi_camera' } });
     } finally {
       setBusy(false);
     }
@@ -65,7 +65,7 @@ export default function CameraScreen() {
       const durationMs = Math.min(Date.now() - takenAt, MAX_VIDEO_SECONDS * 1000);
       if (clip?.uri && durationMs >= 500) {
         router.push({
-          pathname: '/send',
+          pathname: '/review',
           params: {
             uri: clip.uri,
             takenAt: String(takenAt),

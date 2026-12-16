@@ -98,11 +98,24 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </sc-if>
 
+<sc-if value="{{showReview}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; position: relative; background: #000000 {{reviewImg}} center / cover no-repeat; display: flex; flex-direction: column; justify-content: space-between; padding: 56px 16px 28px">
+<sc-if value="{{sendVideo}}" hint-placeholder-val="{{ false }}"><video src="{{reviewVsrc}}" autoplay muted loop playsinline aria-label="Your video" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video></sc-if>
+<div style="position: relative; display: flex; align-items: center; justify-content: space-between">
+<button onClick="{{retake}}" aria-label="{{retakeLabel}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<span style="background: rgba(0,0,0,.5); color: #FFFFFF; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 16px; font-variant-numeric: tabular-nums">{{countdown}} left to send</span>
+</div>
+<div style="position: relative; display: flex; align-items: center; gap: 12px">
+<button onClick="{{retake}}" style="flex: 0 0 auto; min-height: 56px; padding: 0 20px; border-radius: 18px; border: 0; background: rgba(0,0,0,.5); color: #FFFFFF; font-size: 16px; font-weight: 700">{{retakeLabel}}</button>
+<button onClick="{{goTag}}" style="flex: 1; position: relative; min-height: 56px; border-radius: 18px; border: 0; background: #FFFFFF; color: #1C1C1C; font-size: 17px; font-weight: 700">Tag people<span style="position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{showSend}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 20px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goCamera}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Cancel</button><h1 style="margin: 0; font-size: 22px; font-weight: 800">Who’s in it?</h1></div>
+<div style="display: flex; align-items: center; gap: 8px"><button onClick="{{backToReview}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Cancel</button><h1 style="margin: 0; font-size: 22px; font-weight: 800">Who’s in it?</h1></div>
 <div style="display: flex; gap: 14px; align-items: center">
-<div style="position: relative; width: 84px; height: 112px; border-radius: 10px; background: #CDBFE3"><sc-if value="{{sendVideo}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span style="position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 8px">0:04</span></sc-if></div>
+<div style="position: relative; width: 84px; height: 112px; border-radius: 10px; background: #CDBFE3; background-image: {{reviewImg}}; background-size: cover; background-position: center"><sc-if value="{{sendVideo}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span style="position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 8px">0:04</span></sc-if></div>
 <div><p style="margin: 0; font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums">{{countdown}}</p><p style="margin: 0; color: #6B6E66; font-size: 14px">left to send this {{sendNoun}}</p></div>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 16px; font-weight: 700">Caption</span>
@@ -557,7 +570,7 @@ class Component extends DCLogic {
       setTimeout(() => { this.setState({ dragX: 0, dragAnim: true }); this.paging = false; }, 30);
     }, 220);
   }
-  componentDidMount() { this.t = setInterval(() => { if (this.state.screen === 'send' && this.state.left > 0) this.setState({ left: this.state.left - 1 }); }, 1000); }
+  componentDidMount() { this.t = setInterval(() => { if ((this.state.screen === 'send' || this.state.screen === 'review') && this.state.left > 0) this.setState({ left: this.state.left - 1 }); }, 1000); }
   componentWillUnmount() { clearInterval(this.t); }
   go(k) {
     // Each tab remembers where you were. Tapping the tab you're on steps back to its first screen; on Feed, one more tap goes to Friends.
@@ -656,7 +669,13 @@ class Component extends DCLogic {
       skipToApp: () => s.agreed && this.setState({ screen: 'camera', tab: 'camera' }),
       toggleAgree: () => this.setState({ agreed: !s.agreed }),
       agreeAria: s.agreed ? 'true' : 'false', agreeBg: s.agreed ? '#1C1C1C' : 'transparent', createOpacity: s.agreed ? 1 : 0.4,
-      showCamera: s.screen === 'camera', showRecent: s.screen === 'recent', showSend: s.screen === 'send',
+      showCamera: s.screen === 'camera', showRecent: s.screen === 'recent', showSend: s.screen === 'send', showReview: s.screen === 'review',
+      reviewImg: s.sendVideo ? 'url(/_blob/8befd7e18e232ab6e16c2e11d82abb26)' : 'url(/_blob/f23bb04c1aff385a887abac893d3592f)',
+      reviewVsrc: '/_blob/339b88b4277fbaa3d603ca70238c20bd',
+      retake: () => this.setState({ screen: s.reviewFrom === 'recent' ? 'recent' : 'camera' }),
+      retakeLabel: s.reviewFrom === 'recent' ? 'Pick another' : 'Retake',
+      goTag: () => this.setState({ screen: 'send' }),
+      backToReview: () => this.setState({ screen: 'review' }),
       showFriends: s.screen === 'friends', showInbox: s.screen === 'inbox', showFeed: s.screen === 'feed', showProfile: s.screen === 'profile',
       showTabs: ['camera', 'feed', 'inbox', 'chats', 'profile', 'user', 'search', 'photo'].includes(s.screen),
       showSearch: s.screen === 'search',
@@ -713,7 +732,7 @@ class Component extends DCLogic {
       sendChat: () => { const t = s.chatDraft.trim(); if (!t) return; const list = [...(s.chats[s.chatWith] || []), { from: 'me', text: t, when: 'now' }]; this.setState({ chatDraft: '', chats: { ...s.chats, [s.chatWith]: list } }); },
       goCamera: () => this.go('camera'), goFriends: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'following', peopleQ: '' }), goFollowers: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'followers', peopleQ: '' }), goFollowing: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'following', peopleQ: '' }),
       peopleFollowers: s.peopleMode === 'followers', peopleFollowing: s.peopleMode !== 'followers', peopleTitle: s.peopleMode === 'followers' ? 'Followers' : 'Following', goRecent: () => this.go('recent'),
-      snap: () => this.setState({ screen: 'send', picked: [], left: 300, captionDraft: '', sendVideo: false }),
+      snap: () => this.setState({ screen: 'review', reviewFrom: 'camera', picked: [], left: 300, captionDraft: '', sendVideo: false }),
       camMode: s.camMode || 'photo', isPhotoMode: (s.camMode || 'photo') === 'photo' ? 'true' : 'false', isVideoMode: s.camMode === 'video' ? 'true' : 'false',
       photoModeColor: (s.camMode || 'photo') === 'photo' ? '#FFFFFF' : 'rgba(255,255,255,.55)', videoModeColor: s.camMode === 'video' ? '#FFFFFF' : 'rgba(255,255,255,.55)',
       modePhoto: () => this.setState({ camMode: 'photo', recording: false }), modeVideo: () => this.setState({ camMode: 'video' }),
@@ -721,10 +740,10 @@ class Component extends DCLogic {
       shutterFill: s.camMode === 'video' ? 'transparent' : '#E4DAF7', recDot: s.camMode === 'video' ? (s.recording ? 26 : 56) : 0, recRadius: s.recording ? 6 : 28,
       shutterLabel: s.camMode === 'video' ? 'Hold to record video' : 'Take photo',
       sendVideo: !!s.sendVideo, sendNoun: s.sendVideo ? 'video' : 'photo',
-      shutterTap: () => { if ((s.camMode || 'photo') === 'photo') this.setState({ screen: 'send', picked: [], left: 300, captionDraft: '', sendVideo: false }); },
+      shutterTap: () => { if ((s.camMode || 'photo') === 'photo') this.setState({ screen: 'review', reviewFrom: 'camera', picked: [], left: 300, captionDraft: '', sendVideo: false }); },
       recStart: () => { if (s.camMode === 'video') this.setState({ recording: true }); },
-      recStop: () => { if (s.camMode === 'video' && s.recording) this.setState({ recording: false, screen: 'send', picked: [], left: 300, captionDraft: '', sendVideo: true }); },
-      recent: [['#D3C3E2', 252], ['#C2D0DC', 131], ['#E2D2C4', 40]].map(([bg, l]) => ({ bg, left: Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'), pick: () => this.setState({ screen: 'send', picked: [], left: l }) })),
+      recStop: () => { if (s.camMode === 'video' && s.recording) this.setState({ recording: false, screen: 'review', reviewFrom: 'camera', picked: [], left: 300, captionDraft: '', sendVideo: true }); },
+      recent: [['#D3C3E2', 252], ['#C2D0DC', 131], ['#E2D2C4', 40]].map(([bg, l]) => ({ bg, left: Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'), pick: () => this.setState({ screen: 'review', reviewFrom: 'recent', picked: [], left: l, captionDraft: '', sendVideo: false }) })),
       countdown: s.left > 0 ? mm + ':' + ss : 'Too late',
       peopleQ: s.peopleQ || '', setPeopleQ: (e) => this.setState({ peopleQ: e.target.value }),
       peopleList: people.filter(([u, name]) => { const q = (s.peopleQ || '').trim().toLowerCase().replace(/^@/, ''); return !q || u.includes(q) || name.toLowerCase().includes(q); }).map(([u, name, bg]) => ({ username: u, name, bg })),

@@ -29,6 +29,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={ready}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="review" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="send" options={{ title: 'Who’s in it?', presentation: 'modal' }} />
         <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
         <Stack.Screen name="people" options={{ title: 'People' }} />
