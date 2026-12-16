@@ -97,7 +97,7 @@ export default function PhotoScreen() {
   function openMenu() {
     if (!photo) return;
     const confirmRemove = () =>
-      Alert.alert('Remove from your profile?', `This photo by @${photo.photographer.username} will be hidden for good.`, [
+      Alert.alert('Remove from your profile?', `This photo by @${photo.photographer.username} will move to Removed posts in Settings, where you can put it back.`, [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Remove',

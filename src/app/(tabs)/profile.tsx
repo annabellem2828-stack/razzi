@@ -39,7 +39,7 @@ export default function MyProfile() {
 
   function confirmRemove(p: ProfilePhoto) {
     if (section !== 'of') return;
-    Alert.alert('Remove from your profile?', `This photo by @${p.photographer.username} will be hidden for good.`, [
+    Alert.alert('Remove from your profile?', `This photo by @${p.photographer.username} will move to Removed posts in Settings, where you can put it back.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',

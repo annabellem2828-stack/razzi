@@ -106,6 +106,9 @@ export default function Settings() {
         <Pressable style={[s.row, s.divider]} onPress={() => router.push('/saved')}>
           <Text style={s.title}>Saved posts</Text>
         </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => router.push('/removed')}>
+          <Text style={s.title}>Removed posts</Text>
+        </Pressable>
         <Pressable style={[s.row, s.divider]} onPress={() => router.push('/blocked')}>
           <Text style={s.title}>Blocked accounts</Text>
         </Pressable>

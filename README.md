@@ -19,7 +19,7 @@ iPhone first; the same code runs on Android.
 | Feed | Starts on **Friends**. Profiles you open from the feed stay in the Feed tab, so switching tabs and coming back puts you where you were; tap Feed again to go back to your page, and once more for Friends. Three pages you swipe between in a circle (or tap at the top, where the one you're on is always in the middle and bold): **Following**, **Friends** (people who follow you back) and **Razzin** (explore: razzis on creators' and brands' profiles you don't follow yet, two across, most liked this week first). Captions and tappable names on every post. Tap either name to open that profile. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
 | Me | Your picture, name, followers and following on one line (tap them to see the lists), bio, then two sections: Photos of me and Taken by me |
 | Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, Creator account, edit profile, followers and following, saved posts, blocked accounts, sign out |
-| Saved posts | Posts you saved with the bookmark in the Feed. Only you can see them; long-press to remove |
+| Saved posts, Removed posts (photos you took off your profile; tap to put back) | Posts you saved with the bookmark in the Feed. Only you can see them; long-press to remove |
 | Edit profile | Name, bio, and a profile picture you choose from your photos |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
 | Someone's profile | Follow (Following ▾ opens Unfollow and Block; ⋯ has Block if you don't follow them), Message, both photo sections; long-press to report |

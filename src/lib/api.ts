@@ -293,6 +293,25 @@ export async function updateProfile(
   if (error) throw new Error(error.message);
 }
 
+/** Photos you took off your profile (newest first). Only you see these; you can put them back. */
+export async function getRemovedPosts(myId: string): Promise<ProfilePhoto[]> {
+  const rows = check(
+    await supabase
+      .from('photo_subjects')
+      .select(PHOTO_SELECT)
+      .eq('subject_id', myId)
+      .eq('status', 'removed')
+      .order('decided_at', { ascending: false })
+      .limit(90),
+  ) as any[];
+  return withImageUrls(rows.map(toProfilePhoto));
+}
+
+export async function restorePhoto(photoId: string) {
+  const { error } = await supabase.rpc('restore_photo', { p_photo_id: photoId });
+  if (error) throw new Error(error.message);
+}
+
 /** One photo as it appears on one person's profile (null if it's gone or you can't see it). */
 export async function getPhoto(photoId: string, subjectId: string): Promise<ProfilePhoto | null> {
   const rows = check(

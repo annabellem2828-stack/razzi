@@ -100,9 +100,15 @@ ok('following public A is instant', await follow(C, A), [{ status: 'accepted' }]
 ok('C follows A: sees "taken by A" photo', await as(C, `select count(*)::int n from photos where id=$1`, [p1]), [{ n: 1 }]);
 ok('pending photo p2 not shown to A\'s followers', await as(C, `select count(*)::int n from photos where photographer_id=$1`, [A]), [{ n: 1 }]);
 
-ok('B removes p1 from profile, gets file path', await as(B, `select decide_photo($1,'removed') as path`, [p1]), [{ path: `${A}/p1.jpg` }]);
+ok('B removes p1 from profile; the file is kept', await as(B, `select decide_photo($1,'removed') as path`, [p1]), [{ path: null }]);
 ok('C no longer sees p1', await as(C, `select count(*)::int n from photos where id=$1`, [p1]), [{ n: 0 }]);
-ok('B may delete the removed file', await as(B, `delete from storage.objects where name=$1 returning name`, [`${A}/p1.jpg`]), [{ name: `${A}/p1.jpg` }]);
+ok('B still sees it in removed posts', await as(B, `select count(*)::int n from photo_subjects where photo_id=$1 and subject_id=$2 and status='removed'`, [p1, B]), [{ n: 1 }]);
+ok('B can still load the removed file', await as(B, `select count(*)::int n from storage.objects where name=$1`, [`${A}/p1.jpg`]), [{ n: 1 }]);
+fails('C cannot restore B\'s photo', await as(C, `select restore_photo($1)`, [p1]));
+ok('B puts p1 back', await as(B, `select 1 as x from (select restore_photo($1)) t`, [p1]), [{ x: 1 }]);
+ok('C sees p1 again', await as(C, `select count(*)::int n from photos where id=$1`, [p1]), [{ n: 1 }]);
+fails('cannot restore a photo that is not removed', await as(B, `select restore_photo($1)`, [p1]));
+ok('B removes p1 again', await as(B, `select decide_photo($1,'removed') as path`, [p1]), [{ path: null }]);
 fails('C may not delete A\'s files', await as(C, `delete from storage.objects where name=$1 returning name`, [`${A}/p2.jpg`]));
 
 const p2 = (await db.query(`select id from photos where storage_path=$1`, [`${A}/p2.jpg`])).rows[0].id;

@@ -255,6 +255,7 @@ button{font-family:inherit;cursor:pointer}
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Edit profile</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFriends}}">Followers and following</button>
 <button onClick="{{goSaved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Saved posts</button>
+<button onClick="{{goRemoved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Removed posts</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Blocked accounts</button>
 <button style="width: 100%; background: none; border: 0; padding: 14px; text-align: left; color: #B3261E; font-size: 15px; font-weight: 700; min-height: 52px">Sign out</button>
 </div>
@@ -282,7 +283,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{showPhoto}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden">
 <div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{ph.back}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; align-self: flex-start; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="display: flex; align-items: center; gap: 10px; position: relative"><span style="font-size: 12px; color: #A9ABB2; font-weight: 600">{{ph.pos}}</span><sc-if value="{{ph.canRemove}}" hint-placeholder-val="{{ false }}"><button onClick="{{ph.toggleMenu}}" aria-label="More options" style="width: 36px; height: 36px; border: 0; background: none; font-size: 20px; font-weight: 800; color: #1D1F1A; cursor: pointer">⋯</button></sc-if>
-<sc-if value="{{ph.menuOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 40px; right: 0; width: 200px; background: #FFFFFF; border: 1px solid #ECEAF2; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{ph.remove}}" style="width: 100%; background: none; border: 0; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #B3261E; min-height: 46px; white-space: nowrap">Remove from my profile</button></div></sc-if></span></div>
+<sc-if value="{{ph.menuOpen}}" hint-placeholder-val="{{ false }}"><button onClick="{{ph.closeMenu}}" aria-label="Close menu" style="position: fixed; inset: 0; background: transparent; border: 0; padding: 0; z-index: 4; cursor: default"></button><div style="position: absolute; top: 40px; right: 0; width: 200px; background: #FFFFFF; border: 1px solid #ECEAF2; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{ph.remove}}" style="width: 100%; background: none; border: 0; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #B3261E; min-height: 46px; white-space: nowrap">Remove from my profile</button></div></sc-if></span></div>
 <div onPointerDown="{{ph.down}}" onPointerMove="{{ph.move}}" onPointerUp="{{ph.up}}" onPointerCancel="{{ph.up}}" onPointerLeave="{{ph.up}}" style="display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform: translateX({{ph.shift}}); transition: {{ph.anim}}">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 14px"><button onClick="{{ph.openWho}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: #1D1F1A; cursor: pointer">@{{ph.who}}</button><span style="color: #6B6E66">by</span><button onClick="{{ph.openBy}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #4B3B7A; cursor: pointer">@{{ph.by}}</button></p>
 <div style="aspect-ratio: 3 / 4; border-radius: 14px; background: {{ph.bg}}; background-image: {{ph.img}}; background-size: cover; background-position: center; flex-shrink: 0"></div>
@@ -310,6 +311,7 @@ button{font-family:inherit;cursor:pointer}
 <button onClick="{{openChatWithUser}}" aria-label="Message" style="width: 40px; height: 26px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CFCFD4; color: #1D1F1A; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 <sc-if value="{{u.showMore}}" hint-placeholder-val="{{ false }}"><button onClick="{{u.moreTap}}" aria-label="More" style="width: 40px; height: 26px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CFCFD4; color: #1D1F1A; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font-size: 16px; font-weight: 800">⋯</button></sc-if>
 <sc-if value="{{u.menuOpen}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{u.closeMenu}}" aria-label="Close menu" style="position: fixed; inset: 0; background: transparent; border: 0; padding: 0; z-index: 4; cursor: default"></button>
 <div style="position: absolute; top: 34px; left: 0; width: 160px; background: #FFFFFF; border: 1px solid #ECEAF2; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5">
 <sc-if value="{{u.canUnfollow}}" hint-placeholder-val="{{ true }}"><button onClick="{{u.unfollow}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #ECEAF2; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #1D1F1A; min-height: 46px">Unfollow</button></sc-if>
 <button onClick="{{u.closeMenu}}" style="width: 100%; background: none; border: 0; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #B3261E; min-height: 46px">Block</button>
@@ -355,6 +357,18 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{savedPosts}}" as="g" hint-placeholder-count="2">
 <button onClick="{{g.unsave}}" aria-label="Remove from saved" style="aspect-ratio: 3 / 4; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); text-align: left">{{g.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showRemoved}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+<div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goSettings}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Removed posts</h1></div>
+<sc-if value="{{removedEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">Nothing here. Photos you remove from your profile wait here, and only you can see them. Tap one to put it back.</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{removedPosts}}" as="g" hint-placeholder-count="2">
+<button onClick="{{g.restore}}" aria-label="Put back on my profile" style="aspect-ratio: 3 / 4; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); text-align: left">{{g.label}}</button>
 </sc-for>
 </div>
 </div>
@@ -454,7 +468,7 @@ class Component extends DCLogic {
         leo: [{ from: 'leo', text: 'race you up the hill tomorrow', when: '3h' }],
         priya: []
       }, chatRead: { sam: true }, chatSort: 'recent', friendSince: { priya: '5h' }, reqsOpen: false, backOpen: false,
-      openPost: null, likesPost: null, draft: '', captionDraft: '',
+      removed: [], openPost: null, likesPost: null, draft: '', captionDraft: '',
       feed: [
         { id: 'f1', who: 'maya', by: 'leo', when: '5m', bg: '#B9C6DD', caption: 'caught mid-laugh at the farmers market', likes: 24, liked: false, comments: [{ by: 'sam', text: 'this is so you' }, { by: 'priya', text: 'the light!!' }] },
         { id: 'f2', who: 'sam', by: 'anne', when: '1h', bg: '#BDCBE0', caption: 'refused to smile, smiled anyway', likes: 51, liked: true, comments: [{ by: 'leo', text: 'iconic' }] },
@@ -486,6 +500,7 @@ class Component extends DCLogic {
   go(k) {
     // Each tab remembers where you were. Tapping the tab you're on steps back to its first screen; on Feed, one more tap goes to Friends.
     const s = this.state; const tab = s.tab || 'camera';
+    if (!['camera', 'inbox', 'feed', 'chats', 'profile'].includes(k)) { this.setState({ screen: k }); return; } // a screen inside the current tab
     const keys = ['screen', 'viewUser', 'back2', 'chatWith', 'userSection', 'followMenu', 'photoView', 'photoBack'];
     if (k !== tab) {
       const mem = { ...(s.tabMem || {}), [tab]: Object.fromEntries(keys.map((x) => [x, s[x]])) };
@@ -576,8 +591,8 @@ class Component extends DCLogic {
           back: () => this.setState({ screen: s.photoBack || 'profile' }),
           // Your own profile: a ⋯ menu to take the photo off it.
           canRemove: v.who === 'anne' && v.id != null, menuOpen: !!s.photoMenu,
-          toggleMenu: () => this.setState({ photoMenu: !s.photoMenu }),
-          remove: () => this.setState({ profile: s.profile.filter((g) => g.id !== v.id), screen: s.photoBack || 'profile', photoMenu: false }),
+          toggleMenu: () => this.setState({ photoMenu: !s.photoMenu }), closeMenu: () => this.setState({ photoMenu: false }),
+          remove: () => this.setState({ profile: s.profile.filter((g) => g.id !== v.id), removed: [...s.profile.filter((g) => g.id === v.id), ...s.removed], screen: s.photoBack || 'profile', photoMenu: false }),
           shift: (s.photoDX || 0) + 'px', anim: s.photoAnim ? 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none',
           pos: pv.list.length > 1 ? (pv.i + 1) + ' of ' + pv.list.length : '',
           down: (e) => { this.phX = e.clientX; this.phY = e.clientY; this.phDrag = false; },
@@ -633,6 +648,8 @@ class Component extends DCLogic {
       hasNotes: s.notices.length > 0, noteCount: s.notices.length,
       notesShown: (s.notesOpen ? s.notices : s.notices.slice(0, 1)).map((n) => ({ ...n, bg: (profiles[n.who] || {}).bg || '#E4DAF7', text: n.kind === 'they' ? (realName[n.who] || n.who) + ' declined your razzi' : 'You declined ' + (realName[n.who] || n.who) + '\u2019s razzi' })),
       notesHasMore: s.notices.length > 1, notesMore: s.notesOpen ? 'Show less' : 'Show more (' + (s.notices.length - 1) + ')', toggleNotes: () => this.setState({ notesOpen: !s.notesOpen }),
+      showRemoved: s.screen === 'removed', goRemoved: () => this.go('removed'), removedEmpty: s.removed.length === 0,
+      removedPosts: s.removed.map((g) => ({ bg: g.bg, label: 'by @' + g.by, restore: () => this.setState({ removed: s.removed.filter((x) => x.id !== g.id), profile: [g, ...s.profile] }) })),
       showSaved: s.screen === 'saved', goSaved: () => this.go('saved'), savedEmpty: s.saved.length === 0,
       savedPosts: s.feed.filter((x) => s.saved.includes(x.id)).map((x) => ({ ...x, label: '@' + x.who + ' by @' + x.by, unsave: () => this.setState({ saved: s.saved.filter((y) => y !== x.id) }) })),
       inboxEmpty: s.pending.length === 0,
