@@ -518,12 +518,22 @@ export async function getSavedPosts(myId: string): Promise<ProfilePhoto[]> {
 
 // ---------------------------------------------------------------- decline notices
 
-export type Decline = { photoId: string; photographer: Profile; subject: Profile; decidedAt: string };
+export type Decline = {
+  photoId: string;
+  photographer: Profile;
+  subject: Profile;
+  /** declined, or approved (someone added your razzi to their profile). */
+  status: 'declined' | 'approved';
+  decidedAt: string;
+};
 
-/** Razzis declined between you and others (yours declined by them, theirs declined by you). */
+/**
+ * Updates on razzis between you and others: declines both ways, and when someone
+ * adds a razzi you took to their profile.
+ */
 export async function getDeclines(otherId?: string): Promise<Decline[]> {
-  const rows = check(await supabase.rpc('razzi_declines', otherId ? { p_other: otherId } : {})) as
-    | { photo_id: string; photographer_id: string; subject_id: string; decided_at: string }[]
+  const rows = check(await supabase.rpc('razzi_updates', otherId ? { p_other: otherId } : {})) as
+    | { photo_id: string; photographer_id: string; subject_id: string; status: 'declined' | 'approved'; decided_at: string }[]
     | null;
   if (!rows?.length) return [];
   const ids = [...new Set(rows.flatMap((r) => [r.photographer_id, r.subject_id]))];
@@ -535,13 +545,15 @@ export async function getDeclines(otherId?: string): Promise<Decline[]> {
       photoId: r.photo_id,
       photographer: byId.get(r.photographer_id)!,
       subject: byId.get(r.subject_id)!,
+      status: r.status,
       decidedAt: r.decided_at,
     }));
 }
 
-/** "Maya declined your razzi" or "You declined Maya's razzi". */
+/** "Maya added your razzi to their profile", "Maya declined your razzi" or "You declined Maya's razzi". */
 export function declineText(d: Decline, myId: string): string {
   const name = (p: Profile) => p.display_name || p.username;
+  if (d.status === 'approved') return `${name(d.subject)} added your razzi to their profile`;
   return d.photographer.id === myId ? `${name(d.subject)} declined your razzi` : `You declined ${name(d.photographer)}’s razzi`;
 }
 

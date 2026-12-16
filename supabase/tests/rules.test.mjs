@@ -189,6 +189,10 @@ await as(B, `select decide_photo($1,'declined')`, [p7]);
 ok('A sees B declined A\'s razzi', await as(A, `select photographer_id, subject_id from razzi_declines() where photo_id=$1`, [p7]), [{ photographer_id: A, subject_id: B }]);
 ok('B sees it too, in the chat with A', await as(B, `select count(*)::int n from razzi_declines($1) where photo_id=$2`, [A, p7]), [{ n: 1 }]);
 ok('C (not involved) sees nothing', await as(C, `select count(*)::int n from razzi_declines() where photo_id=$1`, [p7]), [{ n: 0 }]);
+ok('updates include the decline', await as(A, `select status from razzi_updates() where status='declined' limit 1`), [{ status: 'declined' }]);
+ok('A hears when someone adds A\'s razzi', await as(A, `select count(*) > 0 as yes from razzi_updates() where status='approved' and photographer_id=$1`, [A]), [{ yes: true }]);
+ok('the person in it gets no approval update', await as(B, `select count(*)::int n from razzi_updates() where status='approved' and subject_id=$1`, [B]), [{ n: 0 }]);
+ok('C (not involved) sees no approvals', await as(C, `select count(*)::int n from razzi_updates() where status='approved' and photographer_id<>$1`, [C]), [{ n: 0 }]);
 // Creators, brands and Razzin.
 const D='00000000-0000-0000-0000-00000000000d';
 await db.exec(`insert into auth.users values ('${D}');`);
