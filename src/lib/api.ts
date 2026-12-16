@@ -293,6 +293,22 @@ export async function updateProfile(
   if (error) throw new Error(error.message);
 }
 
+/** One photo as it appears on one person's profile (null if it's gone or you can't see it). */
+export async function getPhoto(photoId: string, subjectId: string): Promise<ProfilePhoto | null> {
+  const rows = check(
+    await supabase
+      .from('photo_subjects')
+      .select(PHOTO_SELECT)
+      .eq('photo_id', photoId)
+      .eq('subject_id', subjectId)
+      .eq('status', 'approved')
+      .limit(1),
+  ) as any[];
+  if (!rows[0]) return null;
+  const [photo] = await withImageUrls([toProfilePhoto(rows[0])]);
+  return photo;
+}
+
 // ---------------------------------------------------------------- likes and comments
 
 export type Engagement = { likes: number; likedByMe: boolean };

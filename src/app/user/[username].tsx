@@ -122,6 +122,7 @@ export default function UserProfile() {
       <Stack.Screen options={{ title: `@${username}` }} />
       <PhotoGrid
         photos={photos ?? []}
+        onPress={(p) => router.push(`/photo/${p.photoId}?subject=${p.subject.id}`)}
         columns={user?.profile_layout ?? 3}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={photos === null}

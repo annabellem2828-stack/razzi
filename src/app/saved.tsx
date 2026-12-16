@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -35,6 +35,7 @@ export default function Saved() {
     <Screen>
       <PhotoGrid
         photos={photos ?? []}
+        onPress={(p) => router.push(`/photo/${p.photoId}?subject=${p.subject.id}`)}
         columns={3}
         caption={(p) => `@${p.subject.username} by @${p.photographer.username}`}
         refreshing={photos === null}

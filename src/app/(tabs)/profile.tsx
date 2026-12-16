@@ -59,6 +59,7 @@ export default function MyProfile() {
     <Screen>
       <PhotoGrid
         photos={photos ?? []}
+        onPress={(p) => router.push(`/photo/${p.photoId}?subject=${p.subject.id}`)}
         columns={profile?.profile_layout ?? 3}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={photos === null}
