@@ -1,7 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import {
+  Animated,
+  FlatList,
+  Image,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { AccountBadge } from '../../components/AccountBadge';
 import { Caption } from '../../components/Caption';
@@ -50,7 +60,40 @@ export default function Feed() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Page>('following');
   const [razzin, setRazzin] = useState<ProfilePhoto[] | null>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const { width } = useWindowDimensions();
+  const dragX = useRef(new Animated.Value(0)).current;
+  const filterRef = useRef(filter);
+  filterRef.current = filter;
+  const widthRef = useRef(width);
+  widthRef.current = width;
+
+  /**
+   * Drag the page sideways with your finger. Let go past a third of the way (or
+   * flick) and it slides off and the next page slides in; otherwise it springs
+   * back. The pages go round in a circle, so you can keep going either way.
+   */
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onPanResponderMove: (_, g) => dragX.setValue(g.dx),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_, g) => {
+        const w = widthRef.current;
+        if (Math.abs(g.dx) < w / 3 && Math.abs(g.vx) < 0.5) {
+          Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+          return;
+        }
+        const dir = g.dx < 0 ? 1 : -1; // finger left = next page
+        Animated.timing(dragX, { toValue: -dir * w, duration: 160, useNativeDriver: true }).start(() => {
+          const at = PAGES.findIndex((p) => p.value === filterRef.current);
+          setFilter(PAGES[(at + dir + PAGES.length) % PAGES.length].value);
+          dragX.setValue(dir * w);
+          Animated.timing(dragX, { toValue: 0, duration: 180, useNativeDriver: true }).start();
+        });
+      },
+      onPanResponderTerminate: () => Animated.spring(dragX, { toValue: 0, useNativeDriver: true }).start(),
+    }),
+  ).current;
   const [friends, setFriends] = useState<Set<string>>(new Set());
   const [saved, setSavedIds] = useState<Set<string>>(new Set());
 
@@ -93,20 +136,6 @@ export default function Feed() {
     }
   }
 
-  /** Swipe left or right to move between the three pages. */
-  function onTouchEnd(e: GestureResponderEvent) {
-    const start = touch.current;
-    touch.current = null;
-    if (!start) return;
-    const dx = e.nativeEvent.pageX - start.x;
-    const dy = e.nativeEvent.pageY - start.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const at = PAGES.findIndex((p) => p.value === filter);
-    // The pages go round in a circle, so you can keep swiping either way.
-    const next = PAGES[(at + (dx < 0 ? 1 : PAGES.length - 1)) % PAGES.length];
-    setFilter(next.value);
-  }
-
   async function toggleLike(photoId: string) {
     const was = likes[photoId] ?? { likes: 0, likedByMe: false };
     const next = { likes: was.likes + (was.likedByMe ? -1 : 1), likedByMe: !was.likedByMe };
@@ -122,10 +151,13 @@ export default function Feed() {
   return (
     <Screen>
       <ErrorText error={error} />
-      <View
-        style={{ flex: 1 }}
-        onTouchStart={(e) => (touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })}
-        onTouchEnd={onTouchEnd}>
+      <Animated.View
+        {...pan.panHandlers}
+        style={{
+          flex: 1,
+          transform: [{ translateX: dragX }],
+          opacity: dragX.interpolate({ inputRange: [-width, 0, width], outputRange: [0.3, 1, 0.3], extrapolate: 'clamp' }),
+        }}>
       <FlatList
         data={
           filter === 'razzin'
@@ -249,7 +281,7 @@ export default function Feed() {
           );
         }}
       />
-      </View>
+      </Animated.View>
     </Screen>
   );
 }
