@@ -98,7 +98,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showInbox}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
 <h1 style="margin: 0; font-size: 28px; font-weight: 800">Approve</h1>
 <sc-if value="{{hasReqs}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">FOLLOW REQUESTS · {{reqCount}}</p>
@@ -150,7 +150,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showFeed}}" hint-placeholder-val="{{ false }}">
-<div onPointerDown="{{swipeStart}}" onPointerMove="{{swipeMove}}" onPointerUp="{{swipeEnd}}" onPointerCancel="{{swipeEnd}}" onPointerLeave="{{swipeEnd}}" style="touch-action: pan-y; user-select: none; -webkit-user-select: none; flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; user-select: none">
+<div onPointerDown="{{swipeStart}}" onPointerMove="{{swipeMove}}" onPointerUp="{{swipeEnd}}" onPointerCancel="{{swipeEnd}}" onPointerLeave="{{swipeEnd}}" class="scrollcol" style="min-height: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; user-select: none">
 <div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 28px; font-weight: 800">Feed</h1><button onClick="{{goSearch}}" aria-label="Search people" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #F3EEFC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B3B7A" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button></div>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -6px; width: 100%; overflow: hidden; flex-shrink: 0">
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 166.6667%; flex-shrink: 0; align-self: flex-start; transform: translateX({{tabsShift}}); transition: {{dragTransition}}">
@@ -200,7 +200,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showProfile}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
 <div style="display: flex; align-items: center; gap: 16px">
 <div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: #C9BEDF; flex-shrink: 0"></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
@@ -267,7 +267,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; inset: 0; background: rgba(29,31,26,.35); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
 <div style="background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; max-height: 70%">
 <div style="display: flex; align-items: center"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 800">Comments</h2><button onClick="{{closeComments}}" style="background: #F7F6FA; color: #4B3B7A; border: 0; border-radius: 16px; padding: 8px 14px; font-weight: 700; min-height: 40px">Done</button></div>
-<div style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<div class="scrollcol" style="min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
 <sc-if value="{{noComments}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #6B6E66">No comments yet. Say something nice.</p></sc-if>
 <sc-for list="{{sheetComments}}" as="c" hint-placeholder-count="2">
 <p style="margin: 0; font-size: 15px; line-height: 21px"><span style="font-weight: 800">@{{c.by}}</span> {{c.text}}</p>
@@ -282,7 +282,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showPhoto}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden">
 <div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{ph.back}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; align-self: flex-start; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="display: flex; align-items: center; gap: 10px; position: relative"><span style="font-size: 12px; color: #A9ABB2; font-weight: 600">{{ph.pos}}</span><sc-if value="{{ph.canRemove}}" hint-placeholder-val="{{ false }}"><button onClick="{{ph.toggleMenu}}" aria-label="More options" style="width: 36px; height: 36px; border: 0; background: none; font-size: 20px; font-weight: 800; color: #1D1F1A; cursor: pointer">⋯</button></sc-if>
 <sc-if value="{{ph.menuOpen}}" hint-placeholder-val="{{ false }}"><button onClick="{{ph.closeMenu}}" aria-label="Close menu" style="position: fixed; inset: 0; background: transparent; border: 0; padding: 0; z-index: 4; cursor: default"></button><div style="position: absolute; top: 40px; right: 0; width: 200px; background: #FFFFFF; border: 1px solid #ECEAF2; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{ph.remove}}" style="width: 100%; background: none; border: 0; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #B3261E; min-height: 46px; white-space: nowrap">Remove from my profile</button></div></sc-if></span></div>
 <div onPointerDown="{{ph.down}}" onPointerMove="{{ph.move}}" onPointerUp="{{ph.up}}" onPointerCancel="{{ph.up}}" onPointerLeave="{{ph.up}}" style="display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform: translateX({{ph.shift}}); transition: {{ph.anim}}">
@@ -299,7 +299,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showUser}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
 <button onClick="{{goBack}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; align-self: flex-start; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <div style="display: flex; align-items: center; gap: 16px">
 <div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: {{u.bg}}; flex-shrink: 0"></div>
@@ -336,7 +336,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showSearch}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
 <div style="display: flex; align-items: center; gap: 10px">
 <button onClick="{{goFeed}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <input value="{{searchQ}}" onInput="{{setSearchQ}}" placeholder="Search names or @usernames" style="flex: 1; border: 0; background: #F7F6FA; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-family: inherit; color: #1D1F1A; outline: none">
@@ -352,7 +352,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showSaved}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
 <div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goSettings}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Saved posts</h1></div>
 <sc-if value="{{savedEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">Nothing saved yet. Tap the bookmark on a post in your Feed to save it here. Only you can see this.</p></sc-if>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
@@ -364,7 +364,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showRemoved}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
 <div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goSettings}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Removed posts</h1></div>
 <sc-if value="{{removedEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">Nothing here. Photos you remove from your profile wait here, and only you can see them. Tap one to put it back.</p></sc-if>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
@@ -376,7 +376,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showChats}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
+<div class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
 <h1 style="margin: 0 0 10px; font-size: 28px; font-weight: 800">Chats</h1>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F7F6FA; border-radius: 14px; padding: 4px; margin-bottom: 6px">
 <sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
@@ -409,7 +409,7 @@ button{font-family:inherit;cursor:pointer}
 <span style="color: #6B6E66; font-size: 12px">{{cu.since}}</span>
 </div>
 </sc-if>
-<div style="flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><p style="align-self: center; margin: 8px 0; color: #6B6E66; font-size: 13px; font-weight: 600">{{chatEmptyText}}</p></sc-if>
 <sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
 <div style="align-self: {{m.side}}; max-width: 75%; background: {{m.bg}}; color: #1D1F1A; border-radius: 18px; padding: 9px 13px; font-size: 15px; line-height: 20px">{{m.text}}</div>
@@ -436,7 +436,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; inset: 0; background: rgba(29,31,26,.35); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
 <div style="background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 10px; max-height: 70%">
 <div style="display: flex; align-items: center"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 800">{{likesTitle}}</h2><button onClick="{{closeLikes}}" style="background: #F7F6FA; color: #4B3B7A; border: 0; border-radius: 16px; padding: 8px 14px; font-weight: 700; min-height: 40px">Done</button></div>
-<div style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto">
+<div class="scrollcol" style="min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto">
 <sc-for list="{{likers}}" as="lk" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 12px"><span style="width: 36px; height: 36px; border-radius: 9px; background: {{lk.bg}}; flex-shrink: 0"></span><span style="font-weight: 700; font-size: 15px">@{{lk.name}}</span></div>
 </sc-for>
