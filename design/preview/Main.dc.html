@@ -10,6 +10,7 @@
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
 <style>
+.scrollcol > * { flex-shrink: 0; }
 body{margin:0;background:#FFFFFF}
 a{color:#6B55A8}a:hover{color:#4B3B7A}
 button{font-family:inherit;cursor:pointer}
@@ -37,7 +38,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showRecent}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goCamera}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 22px; font-weight: 800">Last 5 minutes</h1></div>
 <p style="margin: 0; color: #6B6E66; font-size: 14px; line-height: 20px">Only photos from your camera in the last 5 minutes show here. Screenshots and saved pictures never do.</p>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
@@ -49,7 +50,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showSend}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 20px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goCamera}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Cancel</button><h1 style="margin: 0; font-size: 22px; font-weight: 800">Who’s in it?</h1></div>
 <div style="display: flex; gap: 14px; align-items: center">
 <div style="width: 84px; height: 112px; border-radius: 10px; background: #CDBFE3"></div>
@@ -82,7 +83,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showFriends}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goBack}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 22px; font-weight: 800">People</h1></div>
 <div style="display: flex; gap: 8px"><label style="flex: 1"><span style="position: absolute; left: -9999px">Username</span><input placeholder="@username" style="width: 100%; box-sizing: border-box; background: #F7F6FA; color: #1D1F1A; border: 0; border-radius: 12px; padding: 14px; font-size: 15px; font-family: inherit"></label><button style="background: #E4DAF7; color: #3F3170; border: 0; border-radius: 12px; padding: 0 18px; font-weight: 700; font-size: 15px">Follow</button></div>
 <p style="margin: 8px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">FOLLOWING · YOU CAN SNAP THEM</p>
@@ -226,7 +227,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goProfile}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Settings</h1></div>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">PROFILE LAYOUT</p>
 <div style="background: #F7F6FA; border-radius: 14px; overflow: hidden">
