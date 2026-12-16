@@ -431,7 +431,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      screen: 'camera', picked: [], left: 300, layout: 3, isPrivate: false, viewUser: 'maya', back2: 'feed', chatWith: 'maya', chatDraft: '', searchQ: '',
+      screen: 'camera', tab: 'camera', feedFilter: 'friends', picked: [], left: 300, layout: 3, isPrivate: false, viewUser: 'maya', back2: 'feed', chatWith: 'maya', chatDraft: '', searchQ: '',
       chats: {
         maya: [{ from: 'maya', text: 'ok that photo of you at the market is elite' }, { from: 'me', text: 'you caught me mid-sneeze I swear' }, { from: 'maya', text: 'approve it anyway', when: '2m' }],
         sam: [{ from: 'me', text: 'smile next time??' }, { from: 'sam', text: 'never', when: '1h' }],
@@ -457,7 +457,7 @@ class Component extends DCLogic {
   goPage(dir) {
     // dir 1 = next page (finger moves left), -1 = previous. Labels glide one slot while the page slides off, then the new page slides in.
     if (this.paging) return; this.paging = true;
-    const order = ['razzin', 'following', 'friends']; const at = order.indexOf(this.state.feedFilter || 'following');
+    const order = ['razzin', 'following', 'friends']; const at = order.indexOf(this.state.feedFilter || 'friends');
     const next = order[(at + dir + 3) % 3]; const w = 380;
     this.setState({ dragX: -dir * w, labelSlot: dir, dragAnim: true, userDrag: false });
     setTimeout(() => {
@@ -467,7 +467,18 @@ class Component extends DCLogic {
   }
   componentDidMount() { this.t = setInterval(() => { if (this.state.screen === 'send' && this.state.left > 0) this.setState({ left: this.state.left - 1 }); }, 1000); }
   componentWillUnmount() { clearInterval(this.t); }
-  go(screen) { this.setState({ screen }); }
+  go(k) {
+    // Each tab remembers where you were. Tapping the tab you're on steps back to its first screen; on Feed, one more tap goes to Friends.
+    const s = this.state; const tab = s.tab || 'camera';
+    const keys = ['screen', 'viewUser', 'back2', 'chatWith', 'userSection', 'followMenu'];
+    if (k !== tab) {
+      const mem = { ...(s.tabMem || {}), [tab]: Object.fromEntries(keys.map((x) => [x, s[x]])) };
+      this.setState({ ...(mem[k] || { screen: k }), followMenu: false, tab: k, tabMem: mem });
+      return;
+    }
+    if (s.screen !== k) { this.setState({ screen: k, followMenu: false }); return; }
+    if (k === 'feed' && (s.feedFilter || 'friends') !== 'friends') this.setState({ feedFilter: 'friends' });
+  }
   renderVals() {
     const s = this.state;
     const people = [['maya', 'Maya', '#B9C6DD'], ['leo', 'Leo', '#E3C6D6'], ['sam', 'Sam', '#BDCBE0'], ['priya', 'Priya', '#D6CFE0']];
@@ -491,7 +502,7 @@ class Component extends DCLogic {
       tara: { id: 'tara', name: 'Tara', bg: '#D6CFE0', followers: 52, following: 60, bio: 'tea over coffee', ofMe: 0, byMe: 0, since: 'No razzis between you yet.', followed: false },
       priya: { id: 'priya', name: 'Priya', bg: '#E2D2C4', followers: 302, following: 260, bio: 'film > digital', ofMe: 1, byMe: 1, since: 'First razzi: October 2026' }
     };
-    const openUser = (id) => id === 'anne' ? this.setState({ screen: 'profile' }) : this.setState({ screen: 'user', viewUser: id, back2: s.screen, userSection: 'of', followMenu: false });
+    const openUser = (id) => id === 'anne' ? this.go('profile') : this.setState({ screen: 'user', viewUser: id, back2: s.screen, userSection: 'of', followMenu: false });
     const vu = profiles[s.viewUser] || profiles.maya;
     const follows = (p) => (s.flip || {})[p.id] ? p.followed === false : p.followed !== false;
     const uSec = s.userSection || 'of';
@@ -518,9 +529,9 @@ class Component extends DCLogic {
       showUser: s.screen === 'user', showChats: s.screen === 'chats', showChat: s.screen === 'chat',
       u: viewed, cu: chatUser,
       goBack: () => this.setState({ screen: s.back2 || 'feed' }),
-      goChats: () => this.setState({ screen: 'chats' }),
+      goChats: () => this.go('chats'),
       goSearch: () => this.setState({ screen: 'search', searchQ: '' }),
-      goFeed: () => this.setState({ screen: 'feed' }),
+      goFeed: () => this.go('feed'),
       searchQ: s.searchQ || '', setSearchQ: (e) => this.setState({ searchQ: e.target.value }),
       searchLabel: (s.searchQ || '').trim() ? 'PEOPLE' : 'SUGGESTED',
       searchResults: Object.values(profiles).filter((p) => { const q = (s.searchQ || '').trim().toLowerCase().replace(/^@/, ''); return !q || p.id.includes(q) || p.name.toLowerCase().includes(q); }).map((p) => ({ ...p, note: follows(p) ? 'Following' : p.followers + ' followers', open: () => this.setState({ screen: 'user', viewUser: p.id, back2: 'search' }) })),
@@ -553,7 +564,7 @@ class Component extends DCLogic {
       }),
       sendBg: ready ? '#E4DAF7' : '#ECEAF2', sendColor: ready ? '#3F3170' : '#6B6E66',
       sendLabel: s.left <= 0 ? 'Too late to send' : n > 1 ? 'Send to ' + n + ' people' : n === 1 ? 'Send' : 'Tag someone first',
-      send: () => { if (ready) this.setState({ screen: 'feed' }); },
+      send: () => { if (ready) this.go('feed'); },
       pending: s.pending.map((p) => ({ ...p, hasCaption: !!p.caption, approve: () => decide(p.id, true), approveNoCaption: () => decide(p.id, true), decline: () => decide(p.id, false), menuOpen: s.pendingMenu === p.id, toggleMenu: () => this.setState({ pendingMenu: s.pendingMenu === p.id ? null : p.id }) })),
       hasNotes: s.notices.length > 0, noteCount: s.notices.length,
       notesShown: (s.notesOpen ? s.notices : s.notices.slice(0, 1)).map((n) => ({ ...n, bg: (profiles[n.who] || {}).bg || '#E4DAF7', text: n.kind === 'they' ? (realName[n.who] || n.who) + ' declined your razzi' : 'You declined ' + (realName[n.who] || n.who) + '\u2019s razzi' })),
@@ -561,7 +572,7 @@ class Component extends DCLogic {
       showSaved: s.screen === 'saved', goSaved: () => this.go('saved'), savedEmpty: s.saved.length === 0,
       savedPosts: s.feed.filter((x) => s.saved.includes(x.id)).map((x) => ({ ...x, label: '@' + x.who + ' by @' + x.by, unsave: () => this.setState({ saved: s.saved.filter((y) => y !== x.id) }) })),
       inboxEmpty: s.pending.length === 0,
-      feedTabs: (() => { const order = [['razzin', 'Razzin'], ['following', 'Following'], ['friends', 'Friends']]; const at = order.findIndex(([k]) => k === (s.feedFilter || 'following')); const hl = s.labelSlot || 0; return [-2, -1, 0, 1, 2].map((k) => { const [key, label] = order[(at + k + 6) % 3]; const on = k === hl; return { label, fg: on ? '#1D1F1A' : '#A9ABB2', size: on ? '18px' : '14px', weight: on ? 800 : 600, pick: () => { if (this.justDragged || k === 0) return; this.goPage(k > 0 ? 1 : -1); } }; }); })(),
+      feedTabs: (() => { const order = [['razzin', 'Razzin'], ['following', 'Following'], ['friends', 'Friends']]; const at = order.findIndex(([k]) => k === (s.feedFilter || 'friends')); const hl = s.labelSlot || 0; return [-2, -1, 0, 1, 2].map((k) => { const [key, label] = order[(at + k + 6) % 3]; const on = k === hl; return { label, fg: on ? '#1D1F1A' : '#A9ABB2', size: on ? '18px' : '14px', weight: on ? 800 : 600, pick: () => { if (this.justDragged || k === 0) return; this.goPage(k > 0 ? 1 : -1); } }; }); })(),
       showRazzin: s.feedFilter === 'razzin', showFollowFeed: s.feedFilter !== 'razzin',
       swipeStart: (e) => { this.swipeX = e.clientX; this.swipeY = e.clientY; this.dragging = false; this.justDragged = false; },
       swipeMove: (e) => { if (this.swipeX == null) return; const dx = e.clientX - this.swipeX; const dy = e.clientY - this.swipeY; if (!this.dragging) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) this.dragging = true; else return; } this.setState({ dragX: dx, dragAnim: false, userDrag: true }); },
@@ -623,7 +634,7 @@ class Component extends DCLogic {
       hasReqs: s.reqs.length > 0, hasBack: s.back.length > 0,
       reqsShown: (s.reqsOpen ? s.reqs : s.reqs.slice(0, 1)).map((q) => ({ ...q, username: q.id, accept: () => this.setState({ reqs: s.reqs.filter((x) => x.id !== q.id), followers: s.followers + 1, back: [...s.back, { ...q, state: 0 }] }), decline: () => this.setState({ reqs: s.reqs.filter((x) => x.id !== q.id) }) })),
       backShown: (s.backOpen ? s.back : s.back.slice(0, 1)).map((k) => ({ ...k, label: k.state ? 'Requested' : 'Follow back', btnBg: k.state ? '#ECEAF2' : '#E4DAF7', btnFg: k.state ? '#6B6E66' : '#3F3170', follow: () => this.setState({ back: s.back.map((x) => x.id === k.id ? { ...x, state: 1 } : x) }) })),
-      tabs: tabDefs.map(([k, label, badge]) => ({ label, badge, is_camera: k === 'camera', is_feed: k === 'feed', inboxCheck: k === 'inbox' && !badge, inboxCount: k === 'inbox' && !!badge, is_chats: k === 'chats', is_profile: k === 'profile', color: (s.screen === k || (k === 'feed' && s.screen === 'search')) ? '#6B55A8' : '#6B6E66', go: () => this.go(k) }))
+      tabs: tabDefs.map(([k, label, badge]) => ({ label, badge, is_camera: k === 'camera', is_feed: k === 'feed', inboxCheck: k === 'inbox' && !badge, inboxCount: k === 'inbox' && !!badge, is_chats: k === 'chats', is_profile: k === 'profile', color: (s.tab || 'camera') === k ? '#6B55A8' : '#6B6E66', go: () => this.go(k) }))
     };
   }
 }

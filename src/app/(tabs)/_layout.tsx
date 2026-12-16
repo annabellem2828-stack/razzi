@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Tabs } from 'expo-router/tabs';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { colors } from '../../components/ui';
 import { getFollowState, getPendingForMe } from '../../lib/api';
@@ -65,19 +65,8 @@ export default function TabLayout() {
       <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: approveIcon(approve.count) }} />
       <Tabs.Screen
         name="feed"
-        options={{
-          title: 'Feed',
-          tabBarIcon: icon('home-outline'),
-          headerRight: () => (
-            <Pressable
-              onPress={() => router.push('/search')}
-              accessibilityLabel="Search people"
-              hitSlop={10}
-              style={{ marginRight: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="search" size={18} color={colors.accentText} />
-            </Pressable>
-          ),
-        }}
+        // Feed has its own stack, so a profile opened from it stays here when you switch tabs.
+        options={{ title: 'Feed', headerShown: false, tabBarIcon: icon('home-outline') }}
       />
       <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('chatbubbles-outline') }} />
       <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('person-outline') }} />

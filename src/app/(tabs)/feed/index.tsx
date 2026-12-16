@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -14,9 +14,9 @@ import {
   View,
 } from 'react-native';
 
-import { AccountBadge } from '../../components/AccountBadge';
-import { Caption } from '../../components/Caption';
-import { Body, colors, ErrorText, Screen } from '../../components/ui';
+import { AccountBadge } from '../../../components/AccountBadge';
+import { Caption } from '../../../components/Caption';
+import { Body, colors, ErrorText, Screen } from '../../../components/ui';
 import {
   getEngagement,
   getFeed,
@@ -26,9 +26,9 @@ import {
   setLiked,
   setSaved,
   type Engagement,
-} from '../../lib/api';
-import { useMyId } from '../../lib/auth';
-import type { ProfilePhoto } from '../../lib/types';
+} from '../../../lib/api';
+import { useMyId } from '../../../lib/auth';
+import type { ProfilePhoto } from '../../../lib/types';
 
 type Page = 'razzin' | 'following' | 'friends';
 const PAGES: { value: Page; label: string }[] = [
@@ -61,7 +61,7 @@ export default function Feed() {
   const [items, setItems] = useState<ProfilePhoto[] | null>(null);
   const [likes, setLikes] = useState<Record<string, Engagement>>({});
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Page>('following');
+  const [filter, setFilter] = useState<Page>('friends');
   const [razzin, setRazzin] = useState<ProfilePhoto[] | null>(null);
   const { width } = useWindowDimensions();
   const dragX = useRef(new Animated.Value(0)).current;
@@ -102,6 +102,20 @@ export default function Feed() {
       });
     });
   }).current;
+
+  // Tapping the Feed tab while you're already on the feed takes you back to Friends.
+  // (If a profile is open, the first tap just closes it and leaves you on your page.)
+  const navigation = useNavigation();
+  useEffect(() => {
+    const tabs = navigation.getParent();
+    if (!tabs) return;
+    return tabs.addListener('tabPress' as never, () => {
+      if (!tabs.isFocused() || !navigation.isFocused()) return;
+      const at = PAGES.findIndex((p) => p.value === filterRef.current);
+      const home = PAGES.findIndex((p) => p.value === 'friends');
+      if (at !== home) goPage(((home - at + PAGES.length) % PAGES.length === 1 ? 1 : -1) as 1 | -1);
+    });
+  }, [navigation, goPage]);
   const springBack = () =>
     Animated.parallel([
       Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 4 }),
@@ -239,11 +253,11 @@ export default function Feed() {
           if (filter === 'razzin') {
             return (
               <View style={s.tile}>
-                <Pressable onPress={() => router.push(`/user/${item.subject.username}`)}>
+                <Pressable onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
                   {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.tileImage} /> : <View style={s.tileImage} />}
                 </Pressable>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Text style={s.tileWho} numberOfLines={1} onPress={() => router.push(`/user/${item.subject.username}`)}>
+                  <Text style={s.tileWho} numberOfLines={1} onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
                     @{item.subject.username}
                   </Text>
                   <AccountBadge profile={item.subject} />
@@ -253,7 +267,7 @@ export default function Feed() {
                     {item.caption}
                   </Text>
                 ) : null}
-                <Text style={s.tileBy} onPress={() => router.push(`/user/${item.photographer.username}`)}>
+                <Text style={s.tileBy} onPress={() => router.push(`/feed/user/${item.photographer.username}`)}>
                   by @{item.photographer.username}
                 </Text>
               </View>
@@ -263,12 +277,12 @@ export default function Feed() {
           return (
             <View style={{ gap: 8 }}>
               <View style={s.header}>
-                <Text style={s.who} onPress={() => router.push(`/user/${item.subject.username}`)}>
+                <Text style={s.who} onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
                   @{item.subject.username}
                 </Text>
                 <AccountBadge profile={item.subject} />
                 <Text style={s.meta}>by</Text>
-                <Text style={s.by} onPress={() => router.push(`/user/${item.photographer.username}`)}>
+                <Text style={s.by} onPress={() => router.push(`/feed/user/${item.photographer.username}`)}>
                   @{item.photographer.username}
                 </Text>
                 <Text style={s.meta}>· {timeAgo(item.takenAt)}</Text>
