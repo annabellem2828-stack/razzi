@@ -177,7 +177,7 @@ export default function UserProfile() {
 }
 
 
-/** A small white rectangle with a black outline and icon. */
+/** A small white rectangle with a soft outline and a black icon. */
 function IconButton({
   icon,
   label,
@@ -201,7 +201,7 @@ function IconButton({
         height: 26,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: colors.text,
+        borderColor: colors.primary,
         backgroundColor: pressed ? colors.accentSoft : colors.bg,
         alignItems: 'center',
         justifyContent: 'center',
