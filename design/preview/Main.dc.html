@@ -42,7 +42,7 @@ button{font-family:inherit;cursor:pointer}
 <p style="margin: 0; color: #6B6E66; font-size: 14px; line-height: 20px">Only photos from your camera in the last 5 minutes show here. Screenshots and saved pictures never do.</p>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
-<button onClick="{{r.pick}}" style="aspect-ratio: 1; border: 0; border-radius: 10px; background: {{r.bg}}; color: #1D1F1A; font-size: 15px; font-weight: 800; display: flex; align-items: flex-end; padding: 8px">{{r.left}}</button>
+<button onClick="{{r.pick}}" style="aspect-ratio: 1; border: 0; border-radius: 10px; background: {{r.bg}}; background-image: {{r.img}}; background-size: cover; background-position: center; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-size: 15px; font-weight: 800; display: flex; align-items: flex-end; padding: 8px">{{r.left}}</button>
 </sc-for>
 </div>
 </div>
@@ -126,7 +126,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">No photos waiting. When someone snaps you, it lands here first.</p></sc-if>
 <sc-for list="{{pending}}" as="p" hint-placeholder-count="1">
 <div style="background: #F7F6FA; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
-<div style="height: 280px; border-radius: 10px; background: {{p.bg}}"></div>
+<div style="height: 280px; border-radius: 10px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center"></div>
 <p style="margin: 0; font-weight: 700">Taken by @{{p.by}} · {{p.when}}</p>
 <sc-if value="{{p.hasCaption}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 21px"><span style="font-weight: 800; color: #4B3B7A">Anne</span> {{p.caption}}</p></sc-if>
 <div style="position: relative; display: flex; gap: 8px"><button onClick="{{p.decline}}" style="flex: 1; background: #ECEAF2; color: #1D1F1A; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 15px">Decline</button><span style="flex: 1.3; display: flex; gap: 2px"><button onClick="{{p.approve}}" style="flex: 1; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 12px 0 0 12px; padding: 14px 8px; font-weight: 700; font-size: 15px">Add to profile</button><button onClick="{{p.toggleMenu}}" aria-label="More ways to add" style="width: 40px; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 0 12px 12px 0; font-weight: 800; font-size: 14px">▾</button></span>
@@ -163,7 +163,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start">
 <sc-for list="{{razzin}}" as="x" hint-placeholder-count="4">
 <div style="display: flex; flex-direction: column; gap: 5px; min-width: 0">
-<button onClick="{{x.openWho}}" aria-label="Open @{{x.whoUser}}" style="height: {{x.h}}; border-radius: 12px; background: {{x.bg}}; border: 0; padding: 0"></button>
+<button onClick="{{x.openWho}}" aria-label="Open @{{x.whoUser}}" style="height: {{x.h}}; border-radius: 12px; background: {{x.bg}}; background-image: {{x.img}}; background-size: cover; background-position: center; border: 0; padding: 0"></button>
 <div style="display: flex; align-items: center; gap: 4px; min-width: 0">
 <button onClick="{{x.openWho}}" style="background: none; border: 0; padding: 0; font-family: inherit; font-weight: 800; font-size: 13px; color: #1D1F1A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">@{{x.whoUser}}</button>
 <span style="font-size: 9px; font-weight: 800; color: #4B3B7A; background: #F3EEFC; border-radius: 5px; padding: 1px 5px; flex-shrink: 0">{{x.badge}}</span>
@@ -178,7 +178,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{feed}}" as="x" hint-placeholder-count="2">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap"><button onClick="{{x.openWho}}" style="background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; font-weight: 800; font-size: 16px; color: #1D1F1A">@{{x.who}}</button><span style="color: #6B6E66; font-size: 14px">by</span><button onClick="{{x.openBy}}" style="background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; font-size: 14px; color: #4B3B7A; font-weight: 700">@{{x.by}}</button><span style="color: #6B6E66; font-size: 14px">· {{x.when}}</span></p>
-<div style="height: 360px; border-radius: 14px; background: {{x.bg}}"></div>
+<div style="height: 360px; border-radius: 14px; background: {{x.bg}}; background-image: {{x.img}}; background-size: cover; background-position: center"></div>
 <div style="display: flex; align-items: center; gap: 4px">
 <button onPointerDown="{{x.pressStart}}" onPointerUp="{{x.pressEnd}}" onPointerLeave="{{x.pressCancel}}" onContextMenu="{{x.showLikes}}" aria-label="{{x.likeLabel}}. Hold to see who liked it" aria-pressed="{{x.likedAria}}" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px 6px 0; min-height: 44px; min-width: 44px; touch-action: manipulation; user-select: none; -webkit-user-select: none">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="{{x.heartFill}}" stroke="{{x.heartStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.5 3 5 6.4 5c2 0 3.4 1.1 4.1 2.4h3C14.2 6.1 15.6 5 17.6 5 21 5 22.7 8.5 21.2 11.4 19 15.6 12 20 12 20z"></path></svg>
@@ -219,7 +219,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="6">
-<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #1D1F1A; font-family: inherit; text-align: left; cursor: pointer">{{g.caption}}</button>
+<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer">{{g.caption}}</button>
 </sc-for>
 </div>
 </div>
@@ -284,7 +284,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{ph.back}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; align-self: flex-start; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="font-size: 12px; color: #A9ABB2; font-weight: 600">{{ph.pos}}</span></div>
 <div onPointerDown="{{ph.down}}" onPointerMove="{{ph.move}}" onPointerUp="{{ph.up}}" onPointerCancel="{{ph.up}}" onPointerLeave="{{ph.up}}" style="display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform: translateX({{ph.shift}}); transition: {{ph.anim}}">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 14px"><button onClick="{{ph.openWho}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: #1D1F1A; cursor: pointer">@{{ph.who}}</button><span style="color: #6B6E66">by</span><button onClick="{{ph.openBy}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #4B3B7A; cursor: pointer">@{{ph.by}}</button></p>
-<div style="aspect-ratio: 3 / 4; border-radius: 14px; background: {{ph.bg}}; flex-shrink: 0"></div>
+<div style="aspect-ratio: 3 / 4; border-radius: 14px; background: {{ph.bg}}; background-image: {{ph.img}}; background-size: cover; background-position: center; flex-shrink: 0"></div>
 <div style="display: flex; align-items: center; gap: 4px">
 <button onClick="{{ph.like}}" aria-label="{{ph.likeLabel}}" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px 6px 0; min-height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{ph.heartFill}}" stroke="{{ph.heartStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.5 3 5 6.5 5c2 0 3.5 1.2 5.5 3.3C14 6.2 15.5 5 17.5 5 21 5 22.7 8.5 21.2 11.4 19 15.6 12 20 12 20z"></path></svg></button>
 <button aria-label="Comments" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px; min-height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1F1A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></button>
@@ -325,7 +325,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{u.grid}}" as="g" hint-placeholder-count="3">
-<button onClick="{{g.open}}" aria-label="Open photo {{g.label}}" style="aspect-ratio: 3 / 4; background: {{g.bg}}; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #1D1F1A; font-family: inherit; text-align: left; cursor: pointer">{{g.label}}</button>
+<button onClick="{{g.open}}" aria-label="Open photo {{g.label}}" style="aspect-ratio: 3 / 4; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer">{{g.label}}</button>
 </sc-for>
 </div>
 </div>
@@ -353,7 +353,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{savedEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">Nothing saved yet. Tap the bookmark on a post in your Feed to save it here. Only you can see this.</p></sc-if>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{savedPosts}}" as="g" hint-placeholder-count="2">
-<button onClick="{{g.unsave}}" aria-label="Remove from saved" style="aspect-ratio: 3 / 4; background: {{g.bg}}; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #1D1F1A; text-align: left">{{g.label}}</button>
+<button onClick="{{g.unsave}}" aria-label="Remove from saved" style="aspect-ratio: 3 / 4; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); text-align: left">{{g.label}}</button>
 </sc-for>
 </div>
 </div>
@@ -404,7 +404,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{chatRazzis}}" as="p" hint-placeholder-count="1">
 <div style="align-self: flex-start; width: 72%; background: #F3EEFC; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
 <p style="margin: 0 2px; font-size: 13px; font-weight: 700; color: #4B3B7A">{{p.title}}</p>
-<div style="height: 200px; border-radius: 12px; background: {{p.bg}}"></div>
+<div style="height: 200px; border-radius: 12px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center"></div>
 <div style="display: flex; gap: 6px"><button onClick="{{p.decline}}" style="flex: 1; background: #FFFFFF; color: #1D1F1A; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; min-height: 40px">Decline</button><button onClick="{{p.approve}}" style="flex: 1.4; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; min-height: 40px">Add to profile</button></div>
 </div>
 </sc-for>
@@ -494,7 +494,21 @@ class Component extends DCLogic {
     if (s.screen !== k) { this.setState({ screen: k, followMenu: false }); return; }
     if (k === 'feed' && (s.feedFilter || 'friends') !== 'friends') this.goPage(s.feedFilter === 'following' ? 1 : -1); // glide, like a swipe
   }
+  // Sample photos stand in for real ones: every item with a colour block also gets a photo (img), in a fixed order.
   renderVals() {
+    const PHOTOS = ['a4a35fbfed248b290deb5f055930fea2', '73319651975169475eee8da3d6a474d1', '343ed608ebd2d687c8c164b20f4442ad', '756e1759396d01ca37068e7e35318662', 'cdce0c1f54f7e96c744c7fbe839c0011', '9f376a8bcf4d1781a784582cd74da6d4', 'a8ff7c019e10a5fd2f61da80deecdb00', 'f3e1c34eb026dce61824f201dc00c536', '00fa05d3727d7da04696d4e703ec5e29'].map((id) => `url(/_blob/${id})`);
+    let n = 0;
+    const add = (v, d) => {
+      if (d > 6 || v == null || typeof v !== 'object') return v;
+      if (Array.isArray(v)) return v.map((x) => add(x, d + 1));
+      const o = {};
+      for (const k of Object.keys(v)) o[k] = typeof v[k] === 'function' ? v[k] : add(v[k], d + 1);
+      if (typeof v.bg === 'string' && !('img' in v)) o.img = PHOTOS[n++ % PHOTOS.length];
+      return o;
+    };
+    return add(this.renderVals0(), 0);
+  }
+  renderVals0() {
     const s = this.state;
     const people = [['maya', 'Maya', '#B9C6DD'], ['leo', 'Leo', '#E3C6D6'], ['sam', 'Sam', '#BDCBE0'], ['priya', 'Priya', '#D6CFE0']];
     const mm = Math.floor(s.left / 60), ss = String(s.left % 60).padStart(2, '0');
