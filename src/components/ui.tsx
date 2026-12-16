@@ -3,9 +3,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type T
 
 // White base with very light purple accents. Text colours pass WCAG AA.
 export const colors = {
-  bg: '#FFFFFF',
-  card: '#F7F6FA',
-  line: '#ECEAF2',
+  bg: '#EFEBE6',
+  card: '#FFFFFF',
+  line: '#E2DDD5',
   text: '#1D1F1A',
   muted: '#6B6E66',
   /** Links, active tabs, selection borders. */
