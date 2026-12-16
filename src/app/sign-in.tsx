@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
+  type ImageSourcePropType,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -134,11 +136,11 @@ export default function SignIn() {
           </Text>
           <Text style={s.script}>{'your life\nthrough their lens.'}</Text>
           <View style={s.underline} />
-          {/* Stand-ins for a few real razzis: swap in photos when you have them. */}
           <View style={s.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={[s.photo, { right: -6, top: 16, width: 140, height: 184, transform: [{ rotate: '4deg' }] }]} />
-            <View style={[s.photo, { left: -40, top: 130, width: 170, height: 214, transform: [{ rotate: '-4deg' }], backgroundColor: '#4A3F36' }]} />
-            <View style={[s.photo, { left: 150, top: 230, width: 196, height: 152, transform: [{ rotate: '3deg' }], backgroundColor: '#2E2A27' }]} />
+            <Polaroid source={require('../../assets/welcome/party.jpg')} ratio={597 / 900} width={136} left={236} top={14} rot="5deg" />
+            <Polaroid source={require('../../assets/welcome/snow.jpg')} ratio={900 / 597} width={196} left={18} top={44} rot="-5deg" />
+            <Polaroid source={require('../../assets/welcome/beanie.jpg')} ratio={900 / 597} width={178} left={4} top={210} rot="-2deg" />
+            <Polaroid source={require('../../assets/welcome/garden.jpg')} ratio={900 / 597} width={206} left={168} top={244} rot="4deg" />
           </View>
           <Big label="Get started" onPress={() => go(0)} />
           <Inline text="Already have an account?" link="Log in" onPress={() => go('login')} />
@@ -240,6 +242,29 @@ export default function SignIn() {
   );
 }
 
+/** A photo in a white instant-film frame, tilted. */
+function Polaroid({
+  source,
+  ratio,
+  width,
+  left,
+  top,
+  rot,
+}: {
+  source: ImageSourcePropType;
+  ratio: number;
+  width: number;
+  left: number;
+  top: number;
+  rot: string;
+}) {
+  return (
+    <View style={[s.polaroid, { left, top, width, transform: [{ rotate: rot }] }]}>
+      <Image source={source} style={{ width: '100%', aspectRatio: ratio }} resizeMode="cover" />
+    </View>
+  );
+}
+
 function Big({ label, onPress, busy, disabled }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean }) {
   return (
     <Pressable
@@ -306,6 +331,18 @@ const s = StyleSheet.create({
   script: { fontFamily: SCRIPT, fontSize: 40, lineHeight: 38, color: LILAC, marginTop: 2, marginLeft: 8, transform: [{ rotate: '-3deg' }] },
   underline: { height: 1.5, width: 150, marginLeft: 70, marginTop: 4, borderRadius: 1, backgroundColor: LILAC, transform: [{ rotate: '-2deg' }] },
   collage: { flex: 1, marginHorizontal: -30 },
+  polaroid: {
+    position: 'absolute',
+    backgroundColor: '#FBFAF7',
+    paddingTop: 7,
+    paddingHorizontal: 7,
+    paddingBottom: 26,
+    borderRadius: 3,
+    shadowColor: '#28201A',
+    shadowOpacity: 0.2,
+    shadowRadius: 11,
+    shadowOffset: { width: 0, height: 8 },
+  },
   photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
   big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
   bigText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
