@@ -24,7 +24,8 @@ export function ProfileHeader({
   belowCounts?: ReactNode;
   /** Makes the follower and following counts tappable (your own profile). */
   onPressCounts?: () => void;
-  children?: ReactNode;
+  /** Shown under the bio. A function gets the profile's counts (e.g. for the photo tabs). */
+  children?: ReactNode | ((stats: ProfileStats | null) => ReactNode);
 }) {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [stats, setStats] = useState<ProfileStats | null>(null);
@@ -71,7 +72,7 @@ export function ProfileHeader({
         {action}
       </View>
       {profile.bio ? <Text style={s.bio}>{profile.bio}</Text> : null}
-      {children}
+      {typeof children === 'function' ? children(stats) : children}
     </View>
   );
 }

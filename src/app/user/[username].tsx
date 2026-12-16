@@ -157,15 +157,19 @@ export default function UserProfile() {
                   </View>
                 ) : undefined
               }>
-              <ErrorText error={error} />
-              <Segmented
-                options={[
-                  { value: 'of', label: 'Photos of them' },
-                  { value: 'by', label: 'Taken by them' },
-                ]}
-                value={section}
-                onChange={setSection}
-              />
+              {(stats) => (
+                <>
+                  <ErrorText error={error} />
+                  <Segmented
+                    options={[
+                      { value: 'of', label: 'Photos of them', icon: 'person-outline', count: stats?.photos_of },
+                      { value: 'by', label: 'Taken by them', icon: 'camera-outline', count: stats?.photos_taken },
+                    ]}
+                    value={section}
+                    onChange={setSection}
+                  />
+                </>
+              )}
             </ProfileHeader>
           ) : (
             <ErrorText error={error} />

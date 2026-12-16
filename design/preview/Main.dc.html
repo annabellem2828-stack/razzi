@@ -215,7 +215,7 @@ button{font-family:inherit;cursor:pointer}
 <p style="margin: 0; font-size: 15px; line-height: 21px">film cameras and long walks. snap me if you see me</p>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F7F6FA; border-radius: 14px; padding: 4px">
 <sc-for list="{{sections}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 14px; font-weight: 700; min-height: 40px">{{t.label}}</button>
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 800; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px"><sc-if value="{{t.is_of}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></sc-if><sc-if value="{{t.is_by}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></sc-if>{{t.count}}</button>
 </sc-for>
 </div>
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
@@ -305,7 +305,7 @@ button{font-family:inherit;cursor:pointer}
 <p style="margin: 0; font-size: 15px; line-height: 21px">{{u.bio}}</p>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F7F6FA; border-radius: 14px; padding: 4px">
 <sc-for list="{{u.sections}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 14px; font-weight: 700; min-height: 40px">{{t.label}}</button>
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 800; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px"><sc-if value="{{t.is_of}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></sc-if><sc-if value="{{t.is_by}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></sc-if>{{t.count}}</button>
 </sc-for>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
@@ -506,7 +506,7 @@ class Component extends DCLogic {
     const vu = profiles[s.viewUser] || profiles.maya;
     const follows = (p) => (s.flip || {})[p.id] ? p.followed === false : p.followed !== false;
     const uSec = s.userSection || 'of';
-    const viewed = { ...vu, sections: [['of', 'Photos of them'], ['by', 'Taken by them']].map(([k, label]) => ({ label, bg: uSec === k ? '#FFFFFF' : 'transparent', fg: uSec === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ userSection: k }) })), isFollowing: follows(vu), notFollowing: !follows(vu), followAria: follows(vu) ? 'Following, more options' : 'Follow', menuOpen: !!s.followMenu, canUnfollow: follows(vu), showMore: !follows(vu), menuSide: follows(vu) ? 'left: 0' : 'right: 0', moreTap: () => this.setState({ followMenu: !s.followMenu }), closeMenu: () => this.setState({ followMenu: false }), followTap: () => follows(vu) ? this.setState({ followMenu: !s.followMenu }) : this.setState({ flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), unfollow: () => this.setState({ followMenu: false, flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), grid: uSec === 'of'
+    const viewed = { ...vu, sections: [['of', 'Photos of them', 3 + (vu.ofMe % 3)], ['by', 'Taken by them', 1 + (vu.byMe % 3)]].map(([k, label, count]) => ({ label, count, is_of: k === 'of', is_by: k === 'by', bg: uSec === k ? '#FFFFFF' : 'transparent', fg: uSec === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ userSection: k }) })), isFollowing: follows(vu), notFollowing: !follows(vu), followAria: follows(vu) ? 'Following, more options' : 'Follow', menuOpen: !!s.followMenu, canUnfollow: follows(vu), showMore: !follows(vu), menuSide: follows(vu) ? 'left: 0' : 'right: 0', moreTap: () => this.setState({ followMenu: !s.followMenu }), closeMenu: () => this.setState({ followMenu: false }), followTap: () => follows(vu) ? this.setState({ followMenu: !s.followMenu }) : this.setState({ flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), unfollow: () => this.setState({ followMenu: false, flip: { ...(s.flip || {}), [vu.id]: !(s.flip || {})[vu.id] } }), grid: uSec === 'of'
       ? ['#C9BEDF', '#E3C6D6', '#BDCBE0', '#E2D2C4', '#CFC6E4'].slice(0, 3 + (vu.ofMe % 3)).map((bg, i) => ({ bg, label: 'by @' + ['sam', 'leo', 'priya', 'anne', 'noor'][i] }))
       : ['#E2D2C4', '#BDCBE0', '#CFC6E4'].slice(0, 1 + (vu.byMe % 3)).map((bg, i) => ({ bg, label: 'of @' + ['anne', 'sam', 'ellie'][i] })) };
     const chatUser = profiles[s.chatWith] || profiles.maya;
@@ -623,7 +623,7 @@ class Component extends DCLogic {
       toggleBack: () => this.setState({ backOpen: !s.backOpen }),
       photoCount: s.profile.length, followerCount: s.followers, followingCount: s.following,
       goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
-      sections: [['of', 'Photos of me'], ['by', 'Taken by me']].map(([k, label]) => ({ label, bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
+      sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, count, is_of: k === 'of', is_by: k === 'by', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
       grid: s.section === 'of' ? s.profile.map((g) => ({ bg: g.bg, caption: 'by @' + g.by })) : taken.map((g) => ({ bg: g.bg, caption: 'of @' + g.of })),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',

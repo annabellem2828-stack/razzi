@@ -84,15 +84,19 @@ export default function MyProfile() {
                   <Ionicons name="settings-outline" size={22} color={colors.accentText} />
                 </Pressable>
               }>
-              <ErrorText error={error} />
-              <Segmented
-                options={[
-                  { value: 'of', label: 'Photos of me' },
-                  { value: 'by', label: 'Taken by me' },
-                ]}
-                value={section}
-                onChange={setSection}
-              />
+              {(stats) => (
+                <>
+                  <ErrorText error={error} />
+                  <Segmented
+                    options={[
+                      { value: 'of', label: 'Photos of me', icon: 'person-outline', count: stats?.photos_of },
+                      { value: 'by', label: 'Taken by me', icon: 'camera-outline', count: stats?.photos_taken },
+                    ]}
+                    value={section}
+                    onChange={setSection}
+                  />
+                </>
+              )}
             </ProfileHeader>
           ) : undefined
         }
