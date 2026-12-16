@@ -304,7 +304,7 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 30, paddingTop: 24, paddingBottom: 24 },
   wordmark: { fontFamily: SERIF_ITALIC, fontSize: 92, lineHeight: 96, letterSpacing: -2, color: INK },
   dot: { fontFamily: SERIF, color: DOT },
-  hero: { fontFamily: SERIF, fontSize: 40, lineHeight: 42, color: INK, marginTop: 14 },
+  hero: { fontSize: 34, lineHeight: 37, fontWeight: '700', letterSpacing: -0.8, color: INK, marginTop: 14 },
   script: { fontFamily: SCRIPT, fontSize: 32, lineHeight: 32, color: LILAC, marginTop: 6, transform: [{ rotate: '-3deg' }] },
   underline: { height: 1.5, width: 150, marginLeft: 40, borderRadius: 1, backgroundColor: LILAC, transform: [{ rotate: '-2deg' }] },
   collage: { flex: 1, marginHorizontal: -30 },
