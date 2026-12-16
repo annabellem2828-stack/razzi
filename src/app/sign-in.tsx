@@ -132,14 +132,13 @@ export default function SignIn() {
           <Text style={s.wordmark}>
             razzi<Text style={s.dot}>.</Text>
           </Text>
-          <Text style={s.hero}>{'A profile\nyou can’t\nbuild yourself.'}</Text>
           <Text style={s.script}>{'your life\nthrough their lens.'}</Text>
           <View style={s.underline} />
           {/* Stand-ins for a few real razzis: swap in photos when you have them. */}
           <View style={s.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={[s.photo, { right: -6, top: -150, width: 132, height: 176, transform: [{ rotate: '4deg' }] }]} />
-            <View style={[s.photo, { left: -40, top: 60, width: 160, height: 204, transform: [{ rotate: '-4deg' }], backgroundColor: '#4A3F36' }]} />
-            <View style={[s.photo, { left: 140, top: 70, width: 196, height: 152, transform: [{ rotate: '3deg' }], backgroundColor: '#2E2A27' }]} />
+            <View style={[s.photo, { right: -6, top: 16, width: 140, height: 184, transform: [{ rotate: '4deg' }] }]} />
+            <View style={[s.photo, { left: -40, top: 130, width: 170, height: 214, transform: [{ rotate: '-4deg' }], backgroundColor: '#4A3F36' }]} />
+            <View style={[s.photo, { left: 150, top: 230, width: 196, height: 152, transform: [{ rotate: '3deg' }], backgroundColor: '#2E2A27' }]} />
           </View>
           <Big label="Get started" onPress={() => go(0)} />
           <Inline text="Already have an account?" link="Log in" onPress={() => go('login')} />
@@ -304,9 +303,8 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 30, paddingTop: 24, paddingBottom: 24 },
   wordmark: { fontFamily: SERIF_ITALIC, fontSize: 92, lineHeight: 96, letterSpacing: -2, color: INK },
   dot: { fontFamily: SERIF, color: DOT },
-  hero: { fontSize: 34, lineHeight: 37, fontWeight: '700', letterSpacing: -0.8, color: INK, marginTop: 14 },
-  script: { fontFamily: SCRIPT, fontSize: 32, lineHeight: 32, color: LILAC, marginTop: 6, transform: [{ rotate: '-3deg' }] },
-  underline: { height: 1.5, width: 150, marginLeft: 40, borderRadius: 1, backgroundColor: LILAC, transform: [{ rotate: '-2deg' }] },
+  script: { fontFamily: SCRIPT, fontSize: 40, lineHeight: 38, color: LILAC, marginTop: 2, marginLeft: 8, transform: [{ rotate: '-3deg' }] },
+  underline: { height: 1.5, width: 150, marginLeft: 70, marginTop: 4, borderRadius: 1, backgroundColor: LILAC, transform: [{ rotate: '-2deg' }] },
   collage: { flex: 1, marginHorizontal: -30 },
   photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
   big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
