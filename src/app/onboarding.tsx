@@ -1,16 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { Body, Button, ErrorText, Field, Screen } from '../components/ui';
+import { Body, Button, ErrorText, Field, Loading, Screen } from '../components/ui';
 import { createProfile } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
 
 export default function Onboarding() {
   const myId = useMyId();
-  const { refreshProfile } = useAuth();
-  const [username, setUsername] = useState('');
-  const [name, setName] = useState('');
+  const { refreshProfile, session } = useAuth();
+  // The welcome sign-up sends these along; use them so nobody types them twice.
+  const meta = (session?.user.user_metadata ?? {}) as { username?: string; first_name?: string };
+  const [username, setUsername] = useState(meta.username ?? '');
+  const [name, setName] = useState(meta.first_name ?? '');
   const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState(!!meta.username);
   const [error, setError] = useState<string | null>(null);
+  const tried = useRef(false);
+
+  useEffect(() => {
+    if (!meta.username || tried.current) return;
+    tried.current = true;
+    createProfile(myId, meta.username, meta.first_name ?? '')
+      .then(refreshProfile)
+      .catch((e: Error) => {
+        // Usually the username was taken in the meantime: let them pick another.
+        setError(e.message);
+        setAuto(false);
+      });
+  }, [meta.username, meta.first_name, myId, refreshProfile]);
 
   async function save() {
     setBusy(true);
@@ -25,11 +41,13 @@ export default function Onboarding() {
     }
   }
 
+  if (auto) return <Loading />;
+
   return (
     <Screen>
-      <Body>People find you by your username. There’s no profile photo to pick: other people will take those.</Body>
+      <Body>People find you by your username. Your profile fills up with photos your friends take of you.</Body>
       <Field placeholder="username" value={username} onChangeText={(t) => setUsername(t.toLowerCase())} maxLength={20} />
-      <Field placeholder="Name (optional)" autoCapitalize="words" value={name} onChangeText={setName} maxLength={40} />
+      <Field placeholder="First name" autoCapitalize="words" value={name} onChangeText={setName} maxLength={40} />
       <Button label="Continue" onPress={save} busy={busy} disabled={username.trim().length < 3} />
       <ErrorText error={error} />
     </Screen>

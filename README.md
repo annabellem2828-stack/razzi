@@ -10,7 +10,7 @@ iPhone first; the same code runs on Android.
 
 | Screen | What it does |
 | --- | --- |
-| Sign in | Email one-time code (no passwords) |
+| Sign in | Welcome + 3 onboarding screens, then sign up with first name, username, email and password. Forgotten password: email code |
 | Pick a username | No profile photo to choose: other people take those |
 | Snap (home) | The Razzi camera. The Approve tab icon shows how many follow requests and photos are waiting, inside the circle. Take a photo, then tag who's in it |
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
@@ -52,7 +52,7 @@ You need a computer with [Node.js](https://nodejs.org) 20 or newer.
 
 1. **Create a Supabase project** (free) at [supabase.com](https://supabase.com).
 2. **Set up the database.** In Supabase, open SQL Editor and run each file in `supabase/migrations/` in name order: paste the whole file, click Run, then the next.
-3. **Turn on email codes.** In Authentication > Email Templates > Magic Link, make sure the email includes `{{ .Token }}` so it contains the 6-digit code.
+3. **Turn on email codes.** In Authentication > Email Templates, make sure both **Confirm signup** and **Magic Link** include `{{ .Token }}` so they contain the 6-digit code the app asks for. (For quick testing you can instead turn off Authentication > Sign In / Providers > Email > Confirm email, and new accounts go straight in.)
 4. **Add your keys.** Copy `.env.example` to `.env` and fill in the Project URL and anon key from Project Settings > API.
 5. **Install and start:**
 
