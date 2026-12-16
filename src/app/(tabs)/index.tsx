@@ -42,9 +42,6 @@ export default function CameraScreen() {
       <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} />
       <SafeAreaView style={s.overlay} edges={['top']}>
         <View style={s.topRow}>
-          <Pressable onPress={() => router.push('/people')} style={s.chip}>
-            <Text style={s.chipText}>People</Text>
-          </Pressable>
           <Pressable onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))} style={s.chip}>
             <Text style={s.chipText}>Flip</Text>
           </Pressable>
@@ -66,7 +63,7 @@ export default function CameraScreen() {
 
 const s = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'space-between', padding: 16 },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  topRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   chip: { backgroundColor: '#0008', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, minWidth: 90, alignItems: 'center' },
   chipText: { color: '#FFFFFF', fontWeight: '700' },
