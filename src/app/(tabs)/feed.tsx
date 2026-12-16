@@ -42,7 +42,6 @@ function timeAgo(iso: string): string {
 /**
  * Three pages you swipe between in a circle: Following, Friends (people who follow you back)
  * and Razzin (explore: creators and brands, two across). The one you're on sits in the middle.
- * Following in the middle, and Friends (people who follow you back) on the right.
  */
 export default function Feed() {
   const myId = useMyId();
