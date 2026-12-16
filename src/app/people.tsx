@@ -18,6 +18,13 @@ export default function People() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase().replace(/^@/, '');
+  const matches = (p: Profile) =>
+    !q || p.username.toLowerCase().includes(q) || (p.display_name ?? '').toLowerCase().includes(q);
+  const following = state?.following.filter(matches) ?? [];
+  const followers = state?.followers.filter(matches) ?? [];
+  const noMatch = !!q && (showFollowers ? followers : following).length === 0;
 
   const load = useCallback(async () => {
     try {
@@ -53,6 +60,15 @@ export default function People() {
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
       <Stack.Screen options={{ title: showFollowers ? 'Followers' : 'Following' }} />
+      <Field
+        placeholder="Search"
+        value={query}
+        onChangeText={setQuery}
+        autoCapitalize="none"
+        autoCorrect={false}
+        accessibilityLabel={showFollowers ? 'Search followers' : 'Search following'}
+      />
+      {noMatch ? <Body muted>No one matches that.</Body> : null}
       <ErrorText error={error} />
       {showFollowers ? null : (
         <>
@@ -77,7 +93,7 @@ export default function People() {
 
           <SectionLabel>You can snap them</SectionLabel>
           {state?.following.length === 0 ? <Body muted>You don’t follow anyone yet.</Body> : null}
-          {state?.following.map((p) => (
+          {following.map((p) => (
             <PersonRow key={p.id} person={p} onPress={() => open(p)}>
               <SmallButton
                 label="Unfollow"
@@ -110,7 +126,7 @@ export default function People() {
         <>
           <SectionLabel>They can snap you</SectionLabel>
           {state?.followers.length === 0 ? <Body muted>No followers yet.</Body> : null}
-          {state?.followers.map((p) => (
+          {followers.map((p) => (
             <PersonRow key={p.id} person={p} onPress={() => open(p)}>
               <SmallButton
                 label="Remove"
