@@ -155,7 +155,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -6px; width: 100%; overflow: hidden; flex-shrink: 0">
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 166.6667%; flex-shrink: 0; align-self: flex-start; transform: translateX({{tabsShift}}); transition: {{dragTransition}}">
 <sc-for list="{{feedTabs}}" as="t" hint-placeholder-count="5">
-<button onClick="{{t.pick}}" style="background: none; border: 0; color: {{t.fg}}; padding: 8px 0; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; font-size: {{t.size}}; font-weight: {{t.weight}}; min-height: 40px; font-family: inherit; white-space: nowrap; transition: color 200ms ease-out, font-size 200ms ease-out">{{t.label}}</button>
+<button onClick="{{t.pick}}" style="background: none; border: 0; color: {{t.fg}}; padding: 8px 0; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; font-size: {{t.size}}; font-weight: {{t.weight}}; min-height: 40px; font-family: inherit; white-space: nowrap; transition: {{labelTransition}}">{{t.label}}</button>
 </sc-for>
 </div>
 </div>
@@ -576,6 +576,7 @@ class Component extends DCLogic {
         this.goPage(dx < 0 ? 1 : -1);
       },
       pageShift: (s.dragX || 0) + 'px', tabsShift: s.labelSlot ? `${-20 - 20 * s.labelSlot}%` : (s.userDrag ? `calc(-20% + ${Math.round((s.dragX || 0) / 3)}px)` : '-20%'), pageOpacity: '1',
+      labelTransition: s.dragAnim ? 'color 200ms ease-out, font-size 200ms ease-out' : 'none',
       dragTransition: s.dragAnim ? 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none',
       razzinPeople: ['lunastyles', 'northwind', 'theorides', 'kinfolk'].map((id) => ({ ...profiles[id], radius: profiles[id].badge === 'Brand' ? '14px' : '28px', open: () => openUser(id) })),
       razzin: [
