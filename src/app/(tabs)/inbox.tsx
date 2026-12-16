@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActionSheetIOS, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -89,7 +89,7 @@ export default function Inbox() {
         title="Follow requests"
         items={requests}
         render={(p) => (
-          <PersonRow key={p.id} person={p} plain>
+          <PersonRow key={p.id} person={p} plain onPress={() => router.push(`/user/${p.username}`)}>
             <SmallButton
               label="Decline"
               kind="quiet"
@@ -105,7 +105,7 @@ export default function Inbox() {
         title="New followers"
         items={followBack}
         render={(p) => (
-          <PersonRow key={p.id} person={p} note="follows you" plain>
+          <PersonRow key={p.id} person={p} note="follows you" plain onPress={() => router.push(`/user/${p.username}`)}>
             <SmallButton label="Follow back" disabled={!!busy} onPress={() => run(p.id, () => follow(myId, p.id))} />
           </PersonRow>
         )}

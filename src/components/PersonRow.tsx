@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { getAvatarUrl } from '../lib/api';
 
 import type { Profile } from '../lib/types';
 import { colors } from './ui';
@@ -22,10 +24,27 @@ export function PersonRow({
   noteStrong?: boolean;
   children?: ReactNode;
 }) {
+  const [avatar, setAvatar] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    getAvatarUrl(person).then((u) => live && setAvatar(u), () => {});
+    return () => {
+      live = false;
+    };
+  }, [person]);
   return (
-    <Pressable style={[s.row, plain && s.plain]} onPress={onPress} disabled={!onPress}>
+    <Pressable
+      style={[s.row, plain && s.plain]}
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}>
+      {/* Rounded square, like profile pictures everywhere else; initial until a picture is set. */}
       <View style={s.dot}>
-        <Text style={s.initial}>{(person.display_name || person.username).slice(0, 1).toUpperCase()}</Text>
+        {avatar ? (
+          <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+        ) : (
+          <Text style={s.initial}>{(person.display_name || person.username).slice(0, 1).toUpperCase()}</Text>
+        )}
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.name}>{person.display_name || person.username}</Text>
@@ -79,7 +98,8 @@ const s = StyleSheet.create({
   dot: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 10,
+    overflow: 'hidden',
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
