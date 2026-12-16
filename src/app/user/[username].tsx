@@ -177,7 +177,7 @@ export default function UserProfile() {
 }
 
 
-/** A small white square with a light purple outline and icon. */
+/** A small white rectangle with a light purple outline and a black icon. */
 function IconButton({
   icon,
   label,
@@ -197,9 +197,9 @@ function IconButton({
       accessibilityLabel={label}
       hitSlop={6}
       style={({ pressed }) => ({
-        width: 36,
-        height: 36,
-        borderRadius: 10,
+        width: 40,
+        height: 26,
+        borderRadius: 8,
         borderWidth: 1,
         borderColor: colors.primary,
         backgroundColor: pressed ? colors.accentSoft : colors.bg,
@@ -207,7 +207,7 @@ function IconButton({
         justifyContent: 'center',
         opacity: disabled ? 0.5 : 1,
       })}>
-      <Ionicons name={icon} size={18} color={colors.accent} />
+      <Ionicons name={icon} size={15} color={colors.text} />
     </Pressable>
   );
 }

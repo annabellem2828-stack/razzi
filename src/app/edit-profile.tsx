@@ -102,7 +102,7 @@ export default function EditProfile() {
 
 const s = StyleSheet.create({
   pictureRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 8 },
-  avatar: { width: 96, height: 96, borderRadius: 48, overflow: 'hidden', backgroundColor: colors.primary },
+  avatar: { width: 96, height: 96, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.primary },
   remove: { color: colors.danger, fontWeight: '700', fontSize: 14, paddingVertical: 6 },
   label: { color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 4 },
   counter: { color: colors.muted, fontSize: 12, textAlign: 'right' },

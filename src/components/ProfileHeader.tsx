@@ -78,8 +78,9 @@ export function ProfileHeader({
 
 const s = StyleSheet.create({
   wrap: { gap: 14, marginBottom: 14 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  avatar: { width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: colors.primary },
+  top: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
+  // A rounded square as tall as the name, counts and buttons beside it.
+  avatar: { aspectRatio: 1, minHeight: 76, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.primary },
   name: { color: colors.text, fontSize: 22, fontWeight: '800' },
   muted: { color: colors.muted, fontSize: 14 },
   counts: { flexDirection: 'row', gap: 14, marginTop: 4 },
