@@ -11,12 +11,19 @@ function check<T>(res: { data: T | null; error: { message: string } | null }): T
 /** Adds short-lived signed URLs so private images can be displayed. */
 export async function withImageUrls<T extends PhotoCard>(cards: T[]): Promise<T[]> {
   if (cards.length === 0) return cards;
-  const { data, error } = await supabase.storage
-    .from(PHOTO_BUCKET)
-    .createSignedUrls(cards.map((c) => c.storagePath), 60 * 60);
+  const paths = cards.flatMap((c) => (c.posterPath ? [c.storagePath, c.posterPath] : [c.storagePath]));
+  const { data, error } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 60 * 60);
   if (error) throw new Error(error.message);
   const byPath = new Map(data.map((d) => [d.path, d.signedUrl]));
-  return cards.map((c) => ({ ...c, imageUrl: byPath.get(c.storagePath) ?? undefined }));
+  return cards.map((c) =>
+    c.mediaType === 'video'
+      ? {
+          ...c,
+          imageUrl: (c.posterPath && byPath.get(c.posterPath)) || undefined,
+          videoUrl: byPath.get(c.storagePath) ?? undefined,
+        }
+      : { ...c, imageUrl: byPath.get(c.storagePath) ?? undefined },
+  );
 }
 
 // ---------------------------------------------------------------- profiles
@@ -149,13 +156,16 @@ export async function unblockUser(myId: string, otherId: string) {
 
 const PHOTO_SELECT = `photo_id, status, hide_caption,
   subject:profiles!photo_subjects_subject_id_fkey(${PROFILE_COLS}),
-  photo:photos!inner(id, photographer_id, storage_path, taken_at, source, caption, created_at,
+  photo:photos!inner(id, photographer_id, storage_path, media_type, poster_path, duration_ms, taken_at, source, caption, created_at,
     photographer:profiles!photos_photographer_id_fkey(${PROFILE_COLS}))`;
 
 function toProfilePhoto(r: any): ProfilePhoto {
   return {
     photoId: r.photo.id,
     storagePath: r.photo.storage_path,
+    mediaType: r.photo.media_type === 'video' ? 'video' : 'image',
+    durationMs: r.photo.duration_ms ?? null,
+    posterPath: r.photo.poster_path ?? null,
     takenAt: r.photo.taken_at,
     source: r.photo.source,
     // The person in it may have added it to their profile without the caption.
@@ -237,7 +247,9 @@ export async function decidePhoto(photoId: string, decision: 'approved' | 'decli
   const { data, error } = await supabase.rpc('decide_photo', { p_photo_id: photoId, p_decision: decision });
   if (error) throw new Error(error.message);
   if (typeof data === 'string' && data) {
-    await supabase.storage.from(PHOTO_BUCKET).remove([data]);
+    // A video's still frame is stored beside it, named after it.
+    const files = /\.(mp4|mov)$/i.test(data) ? [data, `${data}.jpg`] : [data];
+    await supabase.storage.from(PHOTO_BUCKET).remove(files);
   }
 }
 

@@ -8,12 +8,22 @@ import { listBrands, listSnappable } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { formatCountdown, msLeft } from '../lib/freshness';
 import type { PhotoSource, Profile } from '../lib/types';
+import { VideoClip } from '../components/Video';
 import { sendPhoto } from '../lib/upload';
 
 /** Pick who is in the photo, then send it for their approval. */
 export default function Send() {
-  const params = useLocalSearchParams<{ uri: string; takenAt: string; source: PhotoSource }>();
+  const params = useLocalSearchParams<{
+    uri: string;
+    takenAt: string;
+    source: PhotoSource;
+    mediaType?: 'image' | 'video';
+    durationMs?: string;
+  }>();
   const takenAt = Number(params.takenAt);
+  const isVideo = params.mediaType === 'video';
+  const durationMs = Number(params.durationMs) || undefined;
+  const noun = isVideo ? 'video' : 'photo';
   const myId = useMyId();
   const [people, setPeople] = useState<Profile[] | null>(null);
   const [brands, setBrands] = useState<Profile[]>([]);
@@ -50,7 +60,12 @@ export default function Send() {
     setBusy(true);
     setError(null);
     try {
-      await sendPhoto({ uri: params.uri, takenAt, source: params.source }, myId, [...picked], caption);
+      await sendPhoto(
+        { uri: params.uri, takenAt, source: params.source, mediaType: isVideo ? 'video' : 'image', durationMs },
+        myId,
+        [...picked],
+        caption,
+      );
       router.dismissTo('/');
     } catch (e) {
       setError((e as Error).message);
@@ -62,13 +77,19 @@ export default function Send() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <Image source={{ uri: params.uri }} style={s.preview} />
+        {isVideo ? (
+          <VideoClip uri={params.uri} durationMs={durationMs} style={s.preview} />
+        ) : (
+          <Image source={{ uri: params.uri }} style={s.preview} />
+        )}
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[s.timer, expired && { color: colors.danger }]}>
             {expired ? 'Too late' : formatCountdown(left)}
           </Text>
           <Body muted>
-            {expired ? 'Photos must be sent within 5 minutes of being taken.' : 'left to send this photo'}
+            {expired
+              ? `${isVideo ? 'Videos' : 'Photos'} must be sent within 5 minutes of being taken.`
+              : `left to send this ${noun}`}
           </Body>
         </View>
       </View>

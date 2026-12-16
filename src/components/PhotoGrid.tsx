@@ -2,6 +2,7 @@ import { FlatList, Image, Pressable, StyleSheet, Text, useWindowDimensions, View
 
 import type { ProfileLayout, ProfilePhoto } from '../lib/types';
 import { colors } from './ui';
+import { PlayMark } from './Video';
 
 const PAD = 16;
 
@@ -52,6 +53,7 @@ export function PhotoGrid({
           onLongPress={onLongPress ? () => onLongPress(item) : undefined}>
           <View style={[s.tile, { width: size, height: size * ratio, borderRadius: radius }]}>
             {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} /> : null}
+            {item.mediaType === 'video' ? <PlayMark /> : null}
             <Text style={[s.credit, columns === 3 && { fontSize: 10, left: 6, right: 6, bottom: 5 }]} numberOfLines={1}>
               {caption(item)}
             </Text>

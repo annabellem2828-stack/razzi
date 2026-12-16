@@ -29,6 +29,7 @@ import {
 } from '../../../lib/api';
 import { useMyId } from '../../../lib/auth';
 import type { ProfilePhoto } from '../../../lib/types';
+import { PlayMark, VideoClip } from '../../../components/Video';
 
 type Page = 'razzin' | 'following' | 'friends';
 const PAGES: { value: Page; label: string }[] = [
@@ -254,7 +255,10 @@ export default function Feed() {
             return (
               <View style={s.tile}>
                 <Pressable onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
-                  {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.tileImage} /> : <View style={s.tileImage} />}
+                  <View>
+                    {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.tileImage} /> : <View style={s.tileImage} />}
+                    {item.mediaType === 'video' ? <PlayMark /> : null}
+                  </View>
                 </Pressable>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Text style={s.tileWho} numberOfLines={1} onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
@@ -287,7 +291,11 @@ export default function Feed() {
                 </Text>
                 <Text style={s.meta}>· {timeAgo(item.takenAt)}</Text>
               </View>
-              {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
+              {item.mediaType === 'video' && item.videoUrl ? (
+                <VideoClip uri={item.videoUrl} durationMs={item.durationMs} style={s.image} />
+              ) : item.imageUrl ? (
+                <Image source={{ uri: item.imageUrl }} style={s.image} />
+              ) : null}
               <View style={s.actions}>
                 {/* Like counts are hidden: press and hold the heart to see who liked it. */}
                 <Pressable

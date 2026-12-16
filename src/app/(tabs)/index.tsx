@@ -1,18 +1,31 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
+import { CameraView, useCameraPermissions, useMicrophonePermissions, type CameraType } from 'expo-camera';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, colors, Screen, Title } from '../../components/ui';
+import { formatDuration } from '../../components/Video';
+import { MAX_VIDEO_SECONDS } from '../../lib/upload';
 
 /** The home screen: the Razzi camera. */
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<CameraType>('back');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'photo' | 'video'>('photo');
+  const [mic, requestMic] = useMicrophonePermissions();
+  /** When the current recording started, or null when not recording. */
+  const [recStart, setRecStart] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
   const camera = useRef<CameraView>(null);
+
+  useEffect(() => {
+    if (recStart == null) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [recStart]);
 
   if (!permission) return <Screen>{null}</Screen>;
 
@@ -38,11 +51,60 @@ export default function CameraScreen() {
     }
   }
 
+  async function startRecording() {
+    if (!camera.current || busy || recStart != null) return;
+    if (!mic?.granted) {
+      const answer = await requestMic();
+      if (!answer.granted) return; // records without sound is confusing; ask again next time
+    }
+    const takenAt = Date.now();
+    setRecStart(takenAt);
+    setNow(takenAt);
+    try {
+      const clip = await camera.current.recordAsync({ maxDuration: MAX_VIDEO_SECONDS });
+      const durationMs = Math.min(Date.now() - takenAt, MAX_VIDEO_SECONDS * 1000);
+      if (clip?.uri && durationMs >= 500) {
+        router.push({
+          pathname: '/send',
+          params: {
+            uri: clip.uri,
+            takenAt: String(takenAt),
+            source: 'razzi_camera',
+            mediaType: 'video',
+            durationMs: String(durationMs),
+          },
+        });
+      }
+    } finally {
+      setRecStart(null);
+    }
+  }
+
+  function stopRecording() {
+    if (recStart != null) camera.current?.stopRecording();
+  }
+
+  const recording = recStart != null;
+  const elapsed = recording ? Math.min(now - recStart, MAX_VIDEO_SECONDS * 1000) : 0;
+
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} />
+      <CameraView
+        ref={camera}
+        style={StyleSheet.absoluteFill}
+        facing={facing}
+        mode={mode === 'video' ? 'video' : 'picture'}
+      />
       <SafeAreaView style={s.overlay} edges={['top']}>
         <View style={s.topRow}>
+          {recording ? (
+            <View style={s.recPill}>
+              <View style={s.recDot} />
+              <Text style={s.recText}>
+                REC · {formatDuration(elapsed)} / {formatDuration(MAX_VIDEO_SECONDS * 1000)}
+              </Text>
+            </View>
+          ) : null}
           <Pressable
             onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))}
             style={s.iconChip}
@@ -53,13 +115,33 @@ export default function CameraScreen() {
           </Pressable>
         </View>
         <View style={{ gap: 14 }}>
-        <View style={s.bottomRow}>
-          <Pressable onPress={() => router.push('/recent')} style={s.chip}>
-            <Text style={s.chipText}>Last 5 min</Text>
-          </Pressable>
-          <Pressable accessibilityLabel="Take photo" onPress={snap} style={[s.shutter, busy && { opacity: 0.5 }]} />
-          <View style={{ width: 90 }} />
-        </View>
+          {mode === 'video' && !recording ? (
+            <Text style={s.hint}>Hold to record, up to {MAX_VIDEO_SECONDS} seconds</Text>
+          ) : null}
+          <View style={s.bottomRow}>
+            <Pressable onPress={() => router.push('/recent')} style={[s.chip, recording && { opacity: 0 }]} disabled={recording}>
+              <Text style={s.chipText}>Last 5 min</Text>
+            </Pressable>
+            {mode === 'photo' ? (
+              <Pressable accessibilityLabel="Take photo" onPress={snap} style={[s.shutter, busy && { opacity: 0.5 }]} />
+            ) : (
+              <Pressable
+                accessibilityLabel="Hold to record a video"
+                onPressIn={startRecording}
+                onPressOut={stopRecording}
+                style={[s.shutter, s.shutterVideo]}>
+                <View style={recording ? s.recSquare : s.recCircle} />
+              </Pressable>
+            )}
+            <View style={{ width: 90 }} />
+          </View>
+          <View style={[s.modeRow, recording && { opacity: 0 }]}>
+            {(['photo', 'video'] as const).map((m) => (
+              <Pressable key={m} onPress={() => setMode(m)} disabled={recording} hitSlop={8}>
+                <Text style={[s.modeText, mode === m && s.modeOn]}>{m.toUpperCase()}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </SafeAreaView>
     </View>
@@ -68,8 +150,27 @@ export default function CameraScreen() {
 
 const s = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'space-between', padding: 16 },
-  topRow: { flexDirection: 'row', justifyContent: 'flex-end' },
-  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  topRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
+  recPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginRight: 'auto',
+  },
+  recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF3B30' },
+  recText: { color: '#fff', fontWeight: '700', fontVariant: ['tabular-nums'] },
+  hint: { color: '#fff', textAlign: 'center', fontWeight: '600', textShadowColor: '#0008', textShadowRadius: 4 },
+  modeRow: { flexDirection: 'row', justifyContent: 'center', gap: 22, marginBottom: 4 },
+  modeText: { color: 'rgba(255,255,255,0.7)', fontWeight: '700', letterSpacing: 1, fontSize: 13 },
+  modeOn: { color: '#FFFFFF' },
+  shutterVideo: { backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  recCircle: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FF3B30' },
+  recSquare: { width: 30, height: 30, borderRadius: 7, backgroundColor: '#FF3B30' },
+  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconChip: {
     width: 44,
     height: 44,

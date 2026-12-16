@@ -22,6 +22,7 @@ import {
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
+import { VideoClip } from '../../components/Video';
 
 /** Follow requests, people to follow back, photos of me waiting for approval, and decline updates. */
 export default function Inbox() {
@@ -119,7 +120,11 @@ export default function Inbox() {
       <View style={{ gap: 16 }}>
         {(photos ?? []).map((item) => (
           <View key={item.photoId} style={s.card}>
-            {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.image} /> : null}
+            {item.mediaType === 'video' && item.videoUrl ? (
+              <VideoClip uri={item.videoUrl} durationMs={item.durationMs} style={s.image} />
+            ) : item.imageUrl ? (
+              <Image source={{ uri: item.imageUrl }} style={s.image} />
+            ) : null}
             <Text style={s.by}>Taken by @{item.photographer.username}</Text>
             {item.caption ? <Caption people={[item.subject]} caption={item.caption} /> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>

@@ -33,7 +33,13 @@ export type CapturedPhoto = {
   /** Milliseconds since epoch. */
   takenAt: number;
   source: PhotoSource;
+  /** A video clip instead of a photo. */
+  mediaType?: MediaType;
+  /** Length of a video, in milliseconds. */
+  durationMs?: number;
 };
+
+export type MediaType = 'image' | 'video';
 
 export type PhotoCard = {
   photoId: string;
@@ -43,8 +49,15 @@ export type PhotoCard = {
   photographer: Profile;
   /** The photographer's words, shown after the names of the people in it. */
   caption: string | null;
-  /** Signed URL, filled in by withImageUrls(). */
+  mediaType: MediaType;
+  /** Length of a video, in milliseconds. */
+  durationMs: number | null;
+  /** A video's still frame, in storage. */
+  posterPath: string | null;
+  /** Signed URL, filled in by withImageUrls(). For a video this is its still frame. */
   imageUrl?: string;
+  /** Signed URL of the video itself, filled in by withImageUrls(). */
+  videoUrl?: string;
 };
 
 export type ProfilePhoto = PhotoCard & { subject: Profile };

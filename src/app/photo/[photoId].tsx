@@ -23,6 +23,7 @@ import { decidePhoto, getEngagement, getPhoto, getSavedIds, setLiked, setSaved, 
 import { useMyId } from '../../lib/auth';
 import { getPhotoList } from '../../lib/photoNav';
 import type { ProfilePhoto } from '../../lib/types';
+import { VideoClip } from '../../components/Video';
 
 /**
  * One photo from a profile, on its own: who's in it, who took it, likes, comments
@@ -185,7 +186,11 @@ export default function PhotoScreen() {
         </Text>
       </Text>
       <View style={s.photo}>
-        {photo.imageUrl ? <Image source={{ uri: photo.imageUrl }} style={StyleSheet.absoluteFill} /> : null}
+        {photo.mediaType === 'video' && photo.videoUrl ? (
+          <VideoClip key={photo.photoId} uri={photo.videoUrl} durationMs={photo.durationMs} style={StyleSheet.absoluteFill} />
+        ) : photo.imageUrl ? (
+          <Image source={{ uri: photo.imageUrl }} style={StyleSheet.absoluteFill} />
+        ) : null}
       </View>
       <View style={s.actions}>
         <Pressable

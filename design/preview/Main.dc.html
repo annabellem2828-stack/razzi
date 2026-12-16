@@ -73,11 +73,14 @@ button{font-family:inherit;cursor:pointer}
 <button aria-label="Flip camera" style="background: rgba(0,0,0,.55); color: #fff; border: 0; border-radius: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></button>
 </div>
 <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<sc-if value="{{recording}}" hint-placeholder-val="{{ false }}"><span style="background: #E0453A; color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 12px">● REC · 0:04 / 0:15</span></sc-if>
+<sc-if value="{{videoHint}}" hint-placeholder-val="{{ false }}"><span style="background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 13px; padding: 5px 12px; border-radius: 12px">Hold to record, up to 15 seconds</span></sc-if>
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%">
 <button onClick="{{goRecent}}" style="background: rgba(0,0,0,.55); color: #fff; border: 0; border-radius: 22px; padding: 12px 14px; font-size: 14px; font-weight: 700; width: 100px; min-height: 44px">Last 5 min</button>
-<button onClick="{{snap}}" aria-label="Take photo" style="width: 80px; height: 80px; border-radius: 40px; border: 5px solid #fff; background: #E4DAF7"></button>
+<button onClick="{{shutterTap}}" onPointerDown="{{recStart}}" onPointerUp="{{recStop}}" onPointerLeave="{{recStop}}" aria-label="{{shutterLabel}}" style="width: 80px; height: 80px; border-radius: 40px; border: 5px solid #fff; background: {{shutterFill}}; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none"><span style="width: {{recDot}}px; height: {{recDot}}px; border-radius: {{recRadius}}px; background: #E0453A"></span></button>
 <div style="width: 100px"></div>
 </div>
+<div style="display: flex; gap: 22px; font-size: 13px; font-weight: 800; letter-spacing: 1px"><button onClick="{{modePhoto}}" aria-pressed="{{isPhotoMode}}" style="background: none; border: 0; padding: 6px 4px; min-height: 36px; color: {{photoModeColor}}">PHOTO</button><button onClick="{{modeVideo}}" aria-pressed="{{isVideoMode}}" style="background: none; border: 0; padding: 6px 4px; min-height: 36px; color: {{videoModeColor}}">VIDEO</button></div>
 </div>
 </div>
 </sc-if>
@@ -98,8 +101,8 @@ button{font-family:inherit;cursor:pointer}
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 20px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 8px"><button onClick="{{goCamera}}" style="background: none; border: 0; color: #6B55A8; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px">Cancel</button><h1 style="margin: 0; font-size: 22px; font-weight: 800">Who’s in it?</h1></div>
 <div style="display: flex; gap: 14px; align-items: center">
-<div style="width: 84px; height: 112px; border-radius: 10px; background: #CDBFE3"></div>
-<div><p style="margin: 0; font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums">{{countdown}}</p><p style="margin: 0; color: #6B6E66; font-size: 14px">left to send this photo</p></div>
+<div style="position: relative; width: 84px; height: 112px; border-radius: 10px; background: #CDBFE3"><sc-if value="{{sendVideo}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span style="position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 8px">0:04</span></sc-if></div>
+<div><p style="margin: 0; font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums">{{countdown}}</p><p style="margin: 0; color: #6B6E66; font-size: 14px">left to send this {{sendNoun}}</p></div>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 16px; font-weight: 700">Caption</span>
 <span style="display: flex; align-items: center; gap: 6px; background: #FFFFFF; border-radius: 12px; padding: 0 12px"><span style="font-weight: 800; color: #4B3B7A; font-size: 15px; white-space: nowrap">{{captionPrefix}}</span><input value="{{captionDraft}}" onInput="{{setCaption}}" placeholder="say something…" style="flex: 1; min-width: 0; background: none; border: 0; padding: 12px 0; font-size: 15px; font-family: inherit; color: #1D1F1A"></span></label>
@@ -226,7 +229,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{feed}}" as="x" hint-placeholder-count="2">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap"><button onClick="{{x.openWho}}" style="background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; font-weight: 800; font-size: 16px; color: #1D1F1A">@{{x.who}}</button><span style="color: #6B6E66; font-size: 14px">by</span><button onClick="{{x.openBy}}" style="background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; font-size: 14px; color: #4B3B7A; font-weight: 700">@{{x.by}}</button><span style="color: #6B6E66; font-size: 14px">· {{x.when}}</span></p>
-<div style="height: 360px; border-radius: 14px; background: {{x.bg}}; background-image: {{x.img}}; background-size: cover; background-position: center"></div>
+<div style="position: relative; height: 360px; border-radius: 14px; background: {{x.bg}}; background-image: {{x.img}}; background-size: cover; background-position: center"><sc-if value="{{x.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none"><span style="width: 56px; height: 56px; border-radius: 28px; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding-left: 3px"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span style="position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px">{{x.dur}}</span></sc-if></div>
 <div style="display: flex; align-items: center; gap: 4px">
 <button onPointerDown="{{x.pressStart}}" onPointerUp="{{x.pressEnd}}" onPointerLeave="{{x.pressCancel}}" onContextMenu="{{x.showLikes}}" aria-label="{{x.likeLabel}}. Hold to see who liked it" aria-pressed="{{x.likedAria}}" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px 6px 0; min-height: 44px; min-width: 44px; touch-action: manipulation; user-select: none; -webkit-user-select: none">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="{{x.heartFill}}" stroke="{{x.heartStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.5 3 5 6.4 5c2 0 3.4 1.1 4.1 2.4h3C14.2 6.1 15.6 5 17.6 5 21 5 22.7 8.5 21.2 11.4 19 15.6 12 20 12 20z"></path></svg>
@@ -267,7 +270,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="6">
-<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer">{{g.caption}}</button>
+<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer; position: relative">{{g.caption}}<sc-if value="{{g.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; display: flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></sc-if></button>
 </sc-for>
 </div>
 </div>
@@ -335,7 +338,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{ph.menuOpen}}" hint-placeholder-val="{{ false }}"><button onClick="{{ph.closeMenu}}" aria-label="Close menu" style="position: fixed; inset: 0; background: transparent; border: 0; padding: 0; z-index: 4; cursor: default"></button><div style="position: absolute; top: 40px; right: 0; width: 200px; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{ph.remove}}" style="width: 100%; background: none; border: 0; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #B3261E; min-height: 46px; white-space: nowrap">Remove from my profile</button></div></sc-if></span></div>
 <div onPointerDown="{{ph.down}}" onPointerMove="{{ph.move}}" onPointerUp="{{ph.up}}" onPointerCancel="{{ph.up}}" onPointerLeave="{{ph.up}}" style="display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform: translateX({{ph.shift}}); transition: {{ph.anim}}">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 14px"><button onClick="{{ph.openWho}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: #1D1F1A; cursor: pointer">@{{ph.who}}</button><span style="color: #6B6E66">by</span><button onClick="{{ph.openBy}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #4B3B7A; cursor: pointer">@{{ph.by}}</button></p>
-<div style="aspect-ratio: 3 / 4; border-radius: 14px; background: {{ph.bg}}; background-image: {{ph.img}}; background-size: cover; background-position: center; flex-shrink: 0"></div>
+<div style="position: relative; aspect-ratio: 3 / 4; border-radius: 14px; background: {{ph.bg}}; background-image: {{ph.img}}; background-size: cover; background-position: center; flex-shrink: 0"><sc-if value="{{ph.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none"><span style="width: 56px; height: 56px; border-radius: 28px; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding-left: 3px"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span style="position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px">{{ph.dur}}</span></sc-if></div>
 <div style="display: flex; align-items: center; gap: 4px">
 <button onClick="{{ph.like}}" aria-label="{{ph.likeLabel}}" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px 6px 0; min-height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{ph.heartFill}}" stroke="{{ph.heartStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.5 3 5 6.5 5c2 0 3.5 1.2 5.5 3.3C14 6.2 15.5 5 17.5 5 21 5 22.7 8.5 21.2 11.4 19 15.6 12 20 12 20z"></path></svg></button>
 <button aria-label="Comments" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px; min-height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1F1A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></button>
@@ -520,7 +523,7 @@ class Component extends DCLogic {
       removed: [], openPost: null, likesPost: null, draft: '', captionDraft: '',
       feed: [
         { id: 'f1', who: 'maya', by: 'leo', when: '5m', bg: '#B9C6DD', caption: 'caught mid-laugh at the farmers market', likes: 24, liked: false, comments: [{ by: 'sam', text: 'this is so you' }, { by: 'priya', text: 'the light!!' }] },
-        { id: 'f2', who: 'sam', by: 'anne', when: '1h', bg: '#BDCBE0', caption: 'refused to smile, smiled anyway', likes: 51, liked: true, comments: [{ by: 'leo', text: 'iconic' }] },
+        { id: 'f2', who: 'sam', by: 'anne', when: '1h', bg: '#BDCBE0', video: true, dur: '0:12', caption: 'refused to smile, smiled anyway', likes: 51, liked: true, comments: [{ by: 'leo', text: 'iconic' }] },
         { id: 'f3', who: 'leo', by: 'priya', when: '3h', bg: '#E3C6D6', caption: 'first one up the hill', likes: 9, liked: false, comments: [] }
       ], section: 'of', followers: 128, following: 96,
       reqs: [{ id: 'jordy', name: 'Jordan', bg: '#E3C6D6' }, { id: 'kai', name: 'Kai', bg: '#BDCBE0' }],
@@ -528,7 +531,7 @@ class Component extends DCLogic {
       notices: [{ who: 'maya', kind: 'added', when: '2h' }, { who: 'sam', kind: 'they', when: '1d' }, { who: 'leo', kind: 'added', when: '2d' }, { who: 'priya', kind: 'they', when: '3d' }], saved: ['f3'], pendingMenu: null, notesOpen: false,
       pending: [{ id: 1, by: 'maya', when: '2m ago', caption: 'caught mid-bite at brunch', bg: '#C9BEDF' }, { id: 2, by: 'leo', when: '1h ago', bg: '#E6D3C8' }],
       profile: [
-        { id: 10, by: 'sam', bg: '#CFC6E4' }, { id: 11, by: 'maya', bg: '#B9C6DD' }, { id: 12, by: 'leo', bg: '#E3C6D6' },
+        { id: 10, by: 'sam', bg: '#CFC6E4' }, { id: 11, by: 'maya', bg: '#B9C6DD', video: true, dur: '0:09' }, { id: 12, by: 'leo', bg: '#E3C6D6' },
         { id: 13, by: 'priya', bg: '#D6CFE0' }, { id: 14, by: 'sam', bg: '#BDCBE0' }
       ]
     };
@@ -645,7 +648,7 @@ class Component extends DCLogic {
       showPhoto: s.screen === 'photo',
       ph: (() => { const pv = s.photoView && s.photoView.list ? s.photoView : { list: [{ bg: '#C9BEDF', who: 'maya', by: 'leo' }], i: 0 }; const v = pv.list[pv.i] || pv.list[0]; const nm = (id) => id === 'anne' ? 'Anne' : (profiles[id] ? profiles[id].name : id);
         const caps = { maya: 'caught mid-laugh at the farmers market', sam: 'golden hour on the pier', leo: 'pretending not to see the camera', anne: 'film camera, always', priya: 'best seat in the cafe' };
-        return { bg: v.bg, who: v.who, by: v.by, whoName: nm(v.who), caption: caps[v.who] || 'out and about',
+        return { bg: v.bg, video: !!v.video, dur: v.dur || '', who: v.who, by: v.by, whoName: nm(v.who), caption: caps[v.who] || 'out and about',
           openWho: () => openUser(v.who), openBy: () => openUser(v.by),
           heartFill: s.photoLiked ? '#E0457B' : 'none', heartStroke: s.photoLiked ? '#E0457B' : '#1D1F1A', likeLabel: s.photoLiked ? 'Unlike' : 'Like', like: () => this.setState({ photoLiked: !s.photoLiked }),
           saveFill: s.photoSaved ? '#1D1F1A' : 'none', saveLabel: s.photoSaved ? 'Unsave' : 'Save', save: () => this.setState({ photoSaved: !s.photoSaved }),
@@ -695,7 +698,17 @@ class Component extends DCLogic {
       sendChat: () => { const t = s.chatDraft.trim(); if (!t) return; const list = [...(s.chats[s.chatWith] || []), { from: 'me', text: t, when: 'now' }]; this.setState({ chatDraft: '', chats: { ...s.chats, [s.chatWith]: list } }); },
       goCamera: () => this.go('camera'), goFriends: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'following', peopleQ: '' }), goFollowers: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'followers', peopleQ: '' }), goFollowing: () => this.setState({ screen: 'friends', back2: s.screen, peopleMode: 'following', peopleQ: '' }),
       peopleFollowers: s.peopleMode === 'followers', peopleFollowing: s.peopleMode !== 'followers', peopleTitle: s.peopleMode === 'followers' ? 'Followers' : 'Following', goRecent: () => this.go('recent'),
-      snap: () => this.setState({ screen: 'send', picked: [], left: 300, captionDraft: '' }),
+      snap: () => this.setState({ screen: 'send', picked: [], left: 300, captionDraft: '', sendVideo: false }),
+      camMode: s.camMode || 'photo', isPhotoMode: (s.camMode || 'photo') === 'photo' ? 'true' : 'false', isVideoMode: s.camMode === 'video' ? 'true' : 'false',
+      photoModeColor: (s.camMode || 'photo') === 'photo' ? '#FFFFFF' : 'rgba(255,255,255,.55)', videoModeColor: s.camMode === 'video' ? '#FFFFFF' : 'rgba(255,255,255,.55)',
+      modePhoto: () => this.setState({ camMode: 'photo', recording: false }), modeVideo: () => this.setState({ camMode: 'video' }),
+      recording: !!s.recording, videoHint: s.camMode === 'video' && !s.recording,
+      shutterFill: s.camMode === 'video' ? 'transparent' : '#E4DAF7', recDot: s.camMode === 'video' ? (s.recording ? 26 : 56) : 0, recRadius: s.recording ? 6 : 28,
+      shutterLabel: s.camMode === 'video' ? 'Hold to record video' : 'Take photo',
+      sendVideo: !!s.sendVideo, sendNoun: s.sendVideo ? 'video' : 'photo',
+      shutterTap: () => { if ((s.camMode || 'photo') === 'photo') this.setState({ screen: 'send', picked: [], left: 300, captionDraft: '', sendVideo: false }); },
+      recStart: () => { if (s.camMode === 'video') this.setState({ recording: true }); },
+      recStop: () => { if (s.camMode === 'video' && s.recording) this.setState({ recording: false, screen: 'send', picked: [], left: 300, captionDraft: '', sendVideo: true }); },
       recent: [['#D3C3E2', 252], ['#C2D0DC', 131], ['#E2D2C4', 40]].map(([bg, l]) => ({ bg, left: Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'), pick: () => this.setState({ screen: 'send', picked: [], left: l }) })),
       countdown: s.left > 0 ? mm + ':' + ss : 'Too late',
       peopleQ: s.peopleQ || '', setPeopleQ: (e) => this.setState({ peopleQ: e.target.value }),
@@ -744,7 +757,7 @@ class Component extends DCLogic {
       ].map((x, i) => ({ ...x, h: ['220px', '170px', '190px', '230px', '180px', '200px'][i] })).map((x) => { const p = profiles[x.who]; const on = follows(p); return { ...x, badge: p.badge, whoName: p.name, hasWith: !!x.with, withName: x.with ? profiles[x.with].name : '', openWho: () => openUser(x.who), openBy: () => openUser(x.by), followLabel: on ? 'Following' : 'Follow', followBg: on ? '#F3EEFC' : '#E4DAF7', follow: () => this.setState({ flip: { ...(s.flip || {}), [x.who]: !(s.flip || {})[x.who] } }) }; }),
       brandTags: ['northwind', 'kinfolk'].map((u) => { const on = s.picked.includes(u); return { username: u, name: profiles[u].name, bg: profiles[u].bg, border: on ? '#6B55A8' : '#FFFFFF', mark: on ? 'Tagged' : '', toggle: () => this.setState({ picked: on ? s.picked.filter((x) => x !== u) : [...s.picked, u] }) }; }),
       creatorAria: s.isCreator ? 'true' : 'false', creatorTrack: s.isCreator ? '#6B55A8' : '#E2DDD5', creatorAlign: s.isCreator ? 'flex-end' : 'flex-start', toggleCreator: () => this.setState({ isCreator: !s.isCreator, isPrivate: s.isCreator ? s.isPrivate : false }),
-      feed: s.feed.filter((x) => s.feedFilter !== 'friends' || ['maya', 'sam'].includes(x.who)).map((x) => ({ ...x, whoName: realName[x.who] || x.who, openWho: () => openUser(x.who), toggleSave: () => this.setState({ saved: s.saved.includes(x.id) ? s.saved.filter((y) => y !== x.id) : [...s.saved, x.id] }), saveLabel: s.saved.includes(x.id) ? 'Saved. Tap to remove' : 'Save post', savedAria: s.saved.includes(x.id) ? 'true' : 'false', saveFill: s.saved.includes(x.id) ? '#6B55A8' : 'none', saveStroke: s.saved.includes(x.id) ? '#6B55A8' : '#1D1F1A', openBy: () => openUser(x.by),
+      feed: s.feed.filter((x) => s.feedFilter !== 'friends' || ['maya', 'sam'].includes(x.who)).map((x) => ({ ...x, video: !!x.video, dur: x.dur || '', whoName: realName[x.who] || x.who, openWho: () => openUser(x.who), toggleSave: () => this.setState({ saved: s.saved.includes(x.id) ? s.saved.filter((y) => y !== x.id) : [...s.saved, x.id] }), saveLabel: s.saved.includes(x.id) ? 'Saved. Tap to remove' : 'Save post', savedAria: s.saved.includes(x.id) ? 'true' : 'false', saveFill: s.saved.includes(x.id) ? '#6B55A8' : 'none', saveStroke: s.saved.includes(x.id) ? '#6B55A8' : '#1D1F1A', openBy: () => openUser(x.by),
         heartFill: x.liked ? '#6B55A8' : 'none', heartStroke: x.liked ? '#6B55A8' : '#1D1F1A', likedAria: x.liked ? 'true' : 'false',
         likeLabel: x.liked ? 'Unlike' : 'Like',
         like: () => this.setState({ feed: s.feed.map((y) => y.id === x.id ? { ...y, liked: !y.liked, likes: y.likes + (y.liked ? -1 : 1) } : y) }),
@@ -771,7 +784,7 @@ class Component extends DCLogic {
       goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
       sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, count: count || '', is_of: k === 'of', is_by: k === 'by', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
-      grid: ((l) => l.map((x, i) => ({ bg: x.bg, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
+      grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',
       tileRatio: s.layout === 1 ? '4 / 5' : '3 / 4', tileRadius: s.layout === 3 ? '12px' : '16px', creditSize: s.layout === 3 ? '10px' : '12px',
       layouts: [[3, 'Grid', '3 photos across'], [2, 'Big', '2 photos across'], [1, 'Stack', 'One big photo at a time']].map(([n, label, desc]) => ({ label, desc, dot: s.layout === n ? '#6B55A8' : 'transparent', pick: () => this.setState({ layout: n }) })),

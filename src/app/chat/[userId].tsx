@@ -19,6 +19,7 @@ import {
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { Message, Profile, ProfilePhoto, Relationship } from '../../lib/types';
+import { VideoClip } from '../../components/Video';
 
 /** A one-to-one chat. Razzis they took of you show up here to approve. Long-press your own message to unsend it. */
 export default function Chat() {
@@ -182,7 +183,11 @@ export default function Chat() {
             {razzis.map((r) => (
               <View key={r.photoId} style={s.razzi}>
                 <Text style={s.razziTitle}>{name} razzied you</Text>
-                {r.imageUrl ? <Image source={{ uri: r.imageUrl }} style={s.razziImage} /> : null}
+                {r.mediaType === 'video' && r.videoUrl ? (
+                  <VideoClip uri={r.videoUrl} durationMs={r.durationMs} style={s.razziImage} />
+                ) : r.imageUrl ? (
+                  <Image source={{ uri: r.imageUrl }} style={s.razziImage} />
+                ) : null}
                 {r.caption ? <Text style={s.infoLine}>{r.caption}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <View style={{ flex: 1 }}>

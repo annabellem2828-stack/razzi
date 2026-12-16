@@ -184,7 +184,7 @@ ok('B adds it without the caption', await as(B, `select approve_photo($1, true)`
 ok('caption hidden for B', await as(A, `select hide_caption, status from photo_subjects where photo_id=$1`, [p6]), [{ hide_caption: true, status: 'approved' }]);
 fails('approve_photo only works once', await as(B, `select approve_photo($1, false) as x`, [p6]));
 await upload(`${A}/p7.jpg`);
-const p7 = (await as(A, submit, [`${A}/p7.jpg`, h('7'), 'razzi_camera', now(), [B]]))[0].id;
+const p7 = (await as(A, submit, [`${A}/p7.jpg`, 'ab'.repeat(32), 'razzi_camera', now(), [B]]))[0].id;
 await as(B, `select decide_photo($1,'declined')`, [p7]);
 ok('A sees B declined A\'s razzi', await as(A, `select photographer_id, subject_id from razzi_declines() where photo_id=$1`, [p7]), [{ photographer_id: A, subject_id: B }]);
 ok('B sees it too, in the chat with A', await as(B, `select count(*)::int n from razzi_declines($1) where photo_id=$2`, [A, p7]), [{ n: 1 }]);
@@ -223,5 +223,23 @@ ok('blocked chat hidden from B\'s chat list', await as(B, `select count(*)::int 
 ok('no "You & them" counts across a block', await as(B, `select count(*)::int n from relationship_stats($1)`, [A]), [{ n: 0 }]);
 fails('blocked people left out of search', await as(B, `select username from search_profiles('anne')`));
 
+// Videos: same rules, plus a poster still and a 15-second limit.
+const submitVideo = `select submit_photo($1,$2,$3,$4::timestamptz,$5::uuid[],null,'video',$6) as id`;
+await upload(`${A}/v1.mp4`);
+fails('video without its still rejected', await as(A, submitVideo, [`${A}/v1.mp4`, 'cd'.repeat(32), 'razzi_camera', now(), [B], 9000]));
+await upload(`${A}/v1.mp4.jpg`);
+fails('6-minute-old video rejected', await as(A, submitVideo, [`${A}/v1.mp4`, 'cd'.repeat(32), 'camera_roll', new Date(Date.now()-6*60e3).toISOString(), [C], 9000]));
+fails('unknown media type rejected', await as(A, `select submit_photo($1,$2,$3,$4::timestamptz,$5::uuid[],null,'gif',null) as id`, [`${A}/v1.mp4`, 'cd'.repeat(32), 'razzi_camera', now(), [C]]));
+ok('A follows creator C', await as(A, `select status from follows where follower_id=$1 and followee_id=$2`, [A, C]), [{ status: 'accepted' }]);
+fails('20-second video rejected', await as(A, submitVideo, [`${A}/v1.mp4`, 'cd'.repeat(32), 'razzi_camera', now(), [C], 20000]));
+const v1r = await as(A, submitVideo, [`${A}/v1.mp4`, 'cd'.repeat(32), 'razzi_camera', now(), [C], 9000]);
+ok('A sends C a 9-second video', v1r);
+const v1 = v1r[0]?.id;
+ok('it is stored as a video with its still', await as(A, `select media_type, poster_path, duration_ms from photos where id=$1`, [v1]), [{ media_type: 'video', poster_path: `${A}/v1.mp4.jpg`, duration_ms: 9000 }]);
+ok('nobody else can load the still before C approves', await as(E, `select count(*)::int n from storage.objects where name=$1`, [`${A}/v1.mp4.jpg`]), [{ n: 0 }]);
+ok('C approves the video', await as(C, `select decide_photo($1,'approved') as r`, [v1]), [{ r: null }]);
+await follow(E, C);
+ok('after approval, E (following C) can load the video and its still', await as(E, `select count(*)::int n from storage.objects where name in ($1,$2)`, [`${A}/v1.mp4`, `${A}/v1.mp4.jpg`]), [{ n: 2 }]);
+fails('direct insert of a video row blocked', await as(A, `insert into photos(photographer_id,storage_path,sha256,source,taken_at,media_type,poster_path,duration_ms) values ($1,'${A}/x.mp4','${h('8')}','razzi_camera',now(),'video','${A}/x.mp4.jpg',1000)`, [A]));
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

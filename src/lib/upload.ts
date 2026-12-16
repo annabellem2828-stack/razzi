@@ -1,6 +1,7 @@
 import { CryptoDigestAlgorithm, digest, randomUUID } from 'expo-crypto';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { createVideoPlayer } from 'expo-video';
 
 import { PHOTO_BUCKET, supabase } from './supabase';
 import type { CapturedPhoto } from './types';
@@ -16,6 +17,7 @@ function toHex(buf: ArrayBuffer): string {
  * and that you follow everyone tagged; its error message is shown to the user.
  */
 export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: string[], caption = '') {
+  if (photo.mediaType === 'video') return sendVideo(photo, myId, subjectIds, caption);
   // Fingerprint the original so the same photo can't be posted twice.
   const original = await new File(photo.uri).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, original));
@@ -40,9 +42,61 @@ export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: 
     p_taken_at: new Date(photo.takenAt).toISOString(),
     p_subject_ids: subjectIds,
     p_caption: caption.trim() || null,
+    p_media_type: 'image',
   });
   if (error) {
     await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    throw new Error(error.message);
+  }
+}
+
+/** The longest clip Razzi records or accepts, in seconds. */
+export const MAX_VIDEO_SECONDS = 15;
+
+/** A still from the start of the clip, shown in grids and before it plays. */
+async function videoPoster(uri: string): Promise<ArrayBuffer> {
+  const player = createVideoPlayer(uri);
+  try {
+    const [thumb] = await player.generateThumbnailsAsync([0], { maxWidth: MAX_WIDTH });
+    const rendered = await ImageManipulator.manipulate(thumb).renderAsync();
+    const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+    return await new File(saved.uri).arrayBuffer();
+  } finally {
+    player.release();
+  }
+}
+
+/** Sends a short video. Same rules as a photo: 5 minutes, people you follow, their approval. */
+async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[], caption: string) {
+  const bytes = await new File(video.uri).arrayBuffer();
+  const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, bytes));
+  const poster = await videoPoster(video.uri);
+
+  const isMov = /\.mov$/i.test(video.uri);
+  const path = `${myId}/${randomUUID()}.${isMov ? 'mov' : 'mp4'}`;
+  const posterPath = `${path}.jpg`;
+  const bucket = supabase.storage.from(PHOTO_BUCKET);
+
+  const up = await bucket.upload(path, bytes, { contentType: isMov ? 'video/quicktime' : 'video/mp4' });
+  if (up.error) throw new Error(up.error.message);
+  const upPoster = await bucket.upload(posterPath, poster, { contentType: 'image/jpeg' });
+  if (upPoster.error) {
+    await bucket.remove([path]);
+    throw new Error(upPoster.error.message);
+  }
+
+  const { error } = await supabase.rpc('submit_photo', {
+    p_storage_path: path,
+    p_sha256: sha256,
+    p_source: video.source,
+    p_taken_at: new Date(video.takenAt).toISOString(),
+    p_subject_ids: subjectIds,
+    p_caption: caption.trim() || null,
+    p_media_type: 'video',
+    p_duration_ms: Math.max(1, Math.round(video.durationMs ?? 0)),
+  });
+  if (error) {
+    await bucket.remove([path, posterPath]);
     throw new Error(error.message);
   }
 }
