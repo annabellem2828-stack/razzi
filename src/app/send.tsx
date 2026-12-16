@@ -4,7 +4,7 @@ import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'r
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
 import { joinNames, nameOf } from '../components/Caption';
-import { listSnappable } from '../lib/api';
+import { listBrands, listSnappable } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { formatCountdown, msLeft } from '../lib/freshness';
 import type { PhotoSource, Profile } from '../lib/types';
@@ -16,6 +16,7 @@ export default function Send() {
   const takenAt = Number(params.takenAt);
   const myId = useMyId();
   const [people, setPeople] = useState<Profile[] | null>(null);
+  const [brands, setBrands] = useState<Profile[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [caption, setCaption] = useState('');
   const [left, setLeft] = useState(msLeft(takenAt));
@@ -24,6 +25,7 @@ export default function Send() {
 
   useEffect(() => {
     listSnappable(myId).then(setPeople, (e) => setError(e.message));
+    listBrands().then(setBrands, () => {});
   }, [myId]);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function Send() {
 
   const expired = left <= 0;
   // The caption always starts with the names of the people in the photo.
-  const captionPrefix = (joinNames((people ?? []).filter((p) => picked.has(p.id)).map(nameOf)) || 'Name') + ' ';
+  const captionPrefix = (joinNames([...(people ?? []), ...brands].filter((p) => picked.has(p.id)).map(nameOf)) || 'Name') + ' ';
 
   function toggle(id: string) {
     setPicked((p) => {
@@ -88,6 +90,25 @@ export default function Send() {
         data={people ?? []}
         keyExtractor={(f) => f.id}
         style={{ flex: 1 }}
+        ListFooterComponent={
+          brands.length ? (
+            <View style={{ gap: 8, marginTop: 8 }}>
+              <Text style={s.brandsLabel}>BRANDS · ANYONE CAN TAG THEM</Text>
+              {brands
+                .filter((b) => !(people ?? []).some((p) => p.id === b.id))
+                .map((item) => {
+                  const on = picked.has(item.id);
+                  return (
+                    <Pressable key={item.id} onPress={() => toggle(item.id)} style={[s.row, on && { borderColor: colors.accent }]}>
+                      <Text style={s.name}>{item.display_name || item.username}</Text>
+                      <Text style={{ color: colors.muted }}>@{item.username} · Brand</Text>
+                      <Text style={{ marginLeft: 'auto', fontSize: 18 }}>{on ? '✅' : '⬜️'}</Text>
+                    </Pressable>
+                  );
+                })}
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <Body muted>{people ? 'Follow people first: you can only tag people you follow.' : 'Loading…'}</Body>
         }
@@ -115,6 +136,7 @@ export default function Send() {
 }
 
 const s = StyleSheet.create({
+  brandsLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
   preview: { width: 90, height: 120, borderRadius: 10, backgroundColor: colors.card },
   timer: { color: colors.text, fontSize: 34, fontWeight: '800', fontVariant: ['tabular-nums'] },
   row: {

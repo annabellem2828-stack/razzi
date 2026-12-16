@@ -1,3 +1,5 @@
+export type AccountType = 'person' | 'creator' | 'brand';
+
 export type Profile = {
   id: string;
   username: string;
@@ -9,6 +11,8 @@ export type Profile = {
   profile_layout?: ProfileLayout;
   /** Private accounts approve each follower. */
   is_private?: boolean;
+  /** creator: shows on Razzin. brand: verified by Razzi, and anyone can tag it. */
+  account_type?: AccountType;
 };
 
 export type ProfileLayout = 1 | 2 | 3;

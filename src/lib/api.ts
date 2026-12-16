@@ -1,7 +1,7 @@
 import { AVATAR_BUCKET, PHOTO_BUCKET, supabase } from './supabase';
 import type { ChatSummary, Comment, Message, PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats, Relationship } from './types';
 
-const PROFILE_COLS = 'id, username, display_name, bio, avatar_path, profile_layout, is_private';
+const PROFILE_COLS = 'id, username, display_name, bio, avatar_path, profile_layout, is_private, account_type';
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -286,6 +286,7 @@ export async function updateProfile(
     avatar_path?: string | null;
     profile_layout?: ProfileLayout;
     is_private?: boolean;
+    account_type?: 'person' | 'creator';
   },
 ) {
   const { error } = await supabase.from('profiles').update(changes).eq('id', myId);
@@ -507,4 +508,48 @@ export async function getDeclines(otherId?: string): Promise<Decline[]> {
 export function declineText(d: Decline, myId: string): string {
   const name = (p: Profile) => p.display_name || p.username;
   return d.photographer.id === myId ? `${name(d.subject)} declined your razzi` : `You declined ${name(d.photographer)}’s razzi`;
+}
+
+// ---------------------------------------------------------------- Razzin, creators and brands
+
+/** Razzin: razzis on creators' and brands' profiles you don't follow yet, most liked this week first. */
+export async function getRazzin(): Promise<ProfilePhoto[]> {
+  const picks = (check(await supabase.rpc('razzin_feed')) ?? []) as { photo_id: string; subject_id: string }[];
+  if (!picks.length) return [];
+  const rows = check(
+    await supabase
+      .from('photo_subjects')
+      .select(PHOTO_SELECT)
+      .in('photo_id', [...new Set(picks.map((p) => p.photo_id))])
+      .eq('status', 'approved'),
+  ) as any[];
+  const byKey = new Map(rows.map(toProfilePhoto).map((p) => [`${p.photoId}:${p.subject.id}`, p]));
+  return withImageUrls(picks.map((p) => byKey.get(`${p.photo_id}:${p.subject_id}`)).filter((x): x is ProfilePhoto => !!x));
+}
+
+/** Creators and brands to show at the top of Razzin (ones you don't follow yet). */
+export async function listDiscoverable(myId: string, limit = 12): Promise<Profile[]> {
+  const following = new Set(
+    (check(await supabase.from('follows').select('followee_id').eq('follower_id', myId)) as { followee_id: string }[]).map(
+      (f) => f.followee_id,
+    ),
+  );
+  const rows = check(
+    await supabase
+      .from('profiles')
+      .select(PROFILE_COLS)
+      .in('account_type', ['creator', 'brand'])
+      .eq('is_private', false)
+      .neq('id', myId)
+      .limit(50),
+  ) as Profile[];
+  return rows.filter((p) => !following.has(p.id)).slice(0, limit);
+}
+
+/** Brands you can tag in a razzi, optionally matching a search. Anyone can tag a brand. */
+export async function listBrands(query = ''): Promise<Profile[]> {
+  let q = supabase.from('profiles').select(PROFILE_COLS).eq('account_type', 'brand').order('username').limit(20);
+  const t = query.trim().replace(/^@/, '').replace(/[%_,()]/g, '');
+  if (t) q = q.or(`username.ilike.${t}%,display_name.ilike.%${t}%`);
+  return check(await q) as Profile[];
 }

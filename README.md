@@ -16,9 +16,9 @@ iPhone first; the same code runs on Android.
 | Last 5 min | Camera-roll photos from the last 5 minutes only, each with a countdown |
 | Send | Tag people you follow and add a caption, which starts with their names ("Maya caught mid-laugh…"); a timer shows how long you have left |
 | Approve | Follow requests and new followers: the newest of each, with Show more for the rest. Then photos of you waiting for approval, with the photographer's caption; ▾ next to Add to profile has "Add without caption". Then Updates: razzis you declined and yours that someone declined |
-| Feed | New photos on the profiles of people you follow, with captions, and a Following / Friends switch (friends = people who follow you back). Tap either name to open that profile. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
+| Feed | Three pages you swipe between (or tap at the top): **Razzin** on the left (explore: razzis on creators' and brands' profiles you don't follow yet, most liked this week first, plus a row of creators and brands), **Following** in the middle, and **Friends** on the right (people who follow you back). Captions and tappable names on every post. Tap either name to open that profile. Counts are hidden: tap the heart to like, hold it to see who liked; tap the speech bubble for comments |
 | Me | Your picture, name, followers and following on one line (tap them to see the lists), bio, then two sections: Photos of me and Taken by me |
-| Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, edit profile, followers and following, saved posts, blocked accounts, sign out |
+| Settings | Profile layout (Grid 3 across, Big 2 across, Stack 1 across), Private account, Creator account, edit profile, followers and following, saved posts, blocked accounts, sign out |
 | Saved posts | Posts you saved with the bookmark in the Feed. Only you can see them; long-press to remove |
 | Edit profile | Name, bio, and a profile picture you choose from your photos |
 | People | Follow by username; see who you follow, who follows you, and pending requests |
@@ -39,6 +39,8 @@ The rules live in the database (`supabase/migrations`), so a modified app can't 
 - **Likes and comments.** Only on photos someone approved, and only by people who can see them. You can delete your own comments, and the people in a photo (and its photographer) can delete any comment on it.
 - **Chat.** Only the two people in a chat can read it. You can message someone when either of you follows the other and neither has blocked the other; you can unsend your own messages. Blocking hides the chat and the razzi counts.
 - **Saves and declines.** Saved posts are private to you. When a razzi is declined, only the photographer and the person who declined it are told, in Approve and in their chat.
+- **Creators and brands.** A creator account is public and shows on Razzin to people who don't follow it; it can't be private. A brand account can only be set by Razzi (in the database, after checking it's really that brand). Anyone can tag a brand in a razzi, and the brand approves it like anyone else. Razzis approved onto a creator's or brand's profile can be seen by anyone signed in.
+  To make an account a brand, run in the Supabase SQL editor: `update profiles set account_type = 'brand' where username = 'theirname';`
 - **Profile picture.** Your own choice, stored in a separate `avatars` bucket in your own folder; only signed-in users can see it.
 - **Privacy.** Images are re-encoded before upload, which drops GPS and other metadata. The storage bucket is private and images are shown through short-lived signed links.
 

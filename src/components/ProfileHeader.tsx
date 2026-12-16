@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getAvatarUrl, getProfileStats } from '../lib/api';
 import type { Profile, ProfileStats } from '../lib/types';
+import { AccountBadge } from './AccountBadge';
 import { colors } from './ui';
 
 /** Picture, name, follower counts and bio at the top of a profile. */
@@ -43,7 +44,10 @@ export function ProfileHeader({
           ) : null}
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={s.name}>{profile.display_name || profile.username}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={s.name}>{profile.display_name || profile.username}</Text>
+            <AccountBadge profile={profile} />
+          </View>
           <Text style={s.muted}>@{profile.username}</Text>
           <Pressable
             style={s.counts}

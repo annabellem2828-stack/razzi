@@ -65,10 +65,34 @@ export default function Settings() {
           </View>
           <Switch
             value={!!profile?.is_private}
-            onValueChange={(v) => save({ is_private: v })}
+            onValueChange={(v) => save(v ? { is_private: true, account_type: 'person' } : { is_private: false })}
+            disabled={profile?.account_type === 'brand'}
             trackColor={{ true: colors.accent, false: colors.line }}
           />
         </View>
+        {profile?.account_type === 'brand' ? (
+          <View style={[s.row, s.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.title}>Brand account</Text>
+              <Text style={s.note}>Verified by Razzi. Anyone can tag you in a razzi, and you approve each one.</Text>
+            </View>
+          </View>
+        ) : (
+          <View style={[s.row, s.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.title}>Creator account</Text>
+              <Text style={s.note}>
+                Your profile and the razzis on it can show on Razzin, for people who don’t follow you yet. Can’t be used
+                with a private account. Brand accounts are set up and verified by Razzi.
+              </Text>
+            </View>
+            <Switch
+              value={profile?.account_type === 'creator'}
+              onValueChange={(v) => save(v ? { account_type: 'creator', is_private: false } : { account_type: 'person' })}
+              trackColor={{ true: colors.accent, false: colors.line }}
+            />
+          </View>
+        )}
       </View>
 
       <SectionLabel>Account</SectionLabel>
