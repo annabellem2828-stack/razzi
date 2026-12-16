@@ -14,7 +14,6 @@ import {
   type TextInputProps,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Caveat_500Medium } from '@expo-google-fonts/caveat';
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,11 +23,10 @@ import { supabase } from '../lib/supabase';
 
 const INK = '#1C1C1C';
 const CREAM = '#EFEBE6';
-const LILAC = '#9B8CC4';
+const LILAC = '#8C80B4';
 const DOT = '#A99BCB';
 const SERIF = 'InstrumentSerif_400Regular';
 const SERIF_ITALIC = 'InstrumentSerif_400Regular_Italic';
-const SCRIPT = 'Caveat_500Medium';
 
 const SLIDES = [
   {
@@ -65,7 +63,7 @@ type Step = 'welcome' | 0 | 1 | 2 | 'signup' | 'login' | 'verify';
  * screen turns them into the profile as soon as there's a session.
  */
 export default function SignIn() {
-  useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic, Caveat_500Medium });
+  useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
   const [step, setStep] = useState<Step>('welcome');
   const [firstName, setFirstName] = useState('');
   const [username, setUsername] = useState('');
@@ -134,13 +132,12 @@ export default function SignIn() {
           <Text style={s.wordmark}>
             razzi<Text style={s.dot}>.</Text>
           </Text>
-          <Text style={s.script}>{'your life\nthrough their lens.'}</Text>
-          <View style={s.underline} />
+          <Text style={s.script}>your life through their lens.</Text>
           <View style={s.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Polaroid source={require('../../assets/welcome/party.jpg')} ratio={597 / 900} width={136} left={236} top={14} rot="5deg" />
-            <Polaroid source={require('../../assets/welcome/snow.jpg')} ratio={900 / 597} width={196} left={18} top={44} rot="-5deg" />
-            <Polaroid source={require('../../assets/welcome/beanie.jpg')} ratio={900 / 597} width={178} left={4} top={210} rot="-2deg" />
-            <Polaroid source={require('../../assets/welcome/garden.jpg')} ratio={900 / 597} width={206} left={168} top={244} rot="4deg" />
+            <Polaroid source={require('../../assets/welcome/party.jpg')} ratio={597 / 900} width={138} left={232} top={40} rot="3deg" />
+            <Polaroid source={require('../../assets/welcome/snow.jpg')} ratio={900 / 597} width={200} left={22} top={64} rot="-3deg" />
+            <Polaroid source={require('../../assets/welcome/beanie.jpg')} ratio={900 / 597} width={180} left={8} top={216} rot="-2deg" />
+            <Polaroid source={require('../../assets/welcome/garden.jpg')} ratio={900 / 597} width={206} left={166} top={266} rot="2deg" />
           </View>
           <Big label="Get started" onPress={() => go(0)} />
           <Inline text="Already have an account?" link="Log in" onPress={() => go('login')} />
@@ -242,7 +239,7 @@ export default function SignIn() {
   );
 }
 
-/** A photo in a white instant-film frame, tilted. */
+/** A photo with rounded corners and a soft shadow, slightly tilted. */
 function Polaroid({
   source,
   ratio,
@@ -260,7 +257,7 @@ function Polaroid({
 }) {
   return (
     <View style={[s.polaroid, { left, top, width, transform: [{ rotate: rot }] }]}>
-      <Image source={source} style={{ width: '100%', aspectRatio: ratio }} resizeMode="cover" />
+      <Image source={source} style={{ width: '100%', aspectRatio: ratio, borderRadius: 14 }} resizeMode="cover" />
     </View>
   );
 }
@@ -328,20 +325,16 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 30, paddingTop: 24, paddingBottom: 24 },
   wordmark: { fontFamily: SERIF_ITALIC, fontSize: 92, lineHeight: 96, letterSpacing: -2, color: INK },
   dot: { fontFamily: SERIF, color: DOT },
-  script: { fontFamily: SCRIPT, fontSize: 40, lineHeight: 38, color: LILAC, marginTop: 2, marginLeft: 8, transform: [{ rotate: '-3deg' }] },
-  underline: { height: 1.5, width: 150, marginLeft: 70, marginTop: 4, borderRadius: 1, backgroundColor: LILAC, transform: [{ rotate: '-2deg' }] },
+  script: { fontFamily: SERIF_ITALIC, fontSize: 30, lineHeight: 33, color: LILAC, marginTop: 6, marginLeft: 4 },
   collage: { flex: 1, marginHorizontal: -30 },
   polaroid: {
     position: 'absolute',
-    backgroundColor: '#FBFAF7',
-    paddingTop: 7,
-    paddingHorizontal: 7,
-    paddingBottom: 26,
-    borderRadius: 3,
+    borderRadius: 14,
+    backgroundColor: '#2A2724',
     shadowColor: '#28201A',
-    shadowOpacity: 0.2,
-    shadowRadius: 11,
-    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 13,
+    shadowOffset: { width: 0, height: 10 },
   },
   photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
   big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
@@ -353,11 +346,11 @@ const s = StyleSheet.create({
   progressOn: { width: 22, backgroundColor: INK },
   obPhotoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
   obPhoto: { position: 'relative', width: 230, height: 290 },
-  obNum: { fontFamily: SCRIPT, fontSize: 30, color: LILAC },
+  obNum: { fontFamily: SERIF_ITALIC, fontSize: 26, color: LILAC },
   obTitle: { fontSize: 30, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6, color: INK, marginTop: 2 },
   obBody: { fontSize: 16, lineHeight: 24, color: '#5E5A55', marginTop: 12, marginBottom: 26 },
   formTitle: { fontFamily: SERIF, fontSize: 46, lineHeight: 48, color: INK },
-  formLede: { fontFamily: SCRIPT, fontSize: 30, color: LILAC, marginBottom: 12, transform: [{ rotate: '-2deg' }] },
+  formLede: { fontFamily: SERIF_ITALIC, fontSize: 26, color: LILAC, marginTop: 2, marginBottom: 12 },
   label: { fontSize: 13, fontWeight: '600', color: INK },
   inputBox: {
     flexDirection: 'row',
