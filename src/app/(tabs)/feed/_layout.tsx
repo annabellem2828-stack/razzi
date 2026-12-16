@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
 import { Pressable } from 'react-native';
 
+import { backArrow } from '../../../components/BackArrow';
 import { colors } from '../../../components/ui';
 
 /**
@@ -15,6 +16,7 @@ export default function FeedStack() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.text,
+        headerLeft: backArrow,
         contentStyle: { backgroundColor: colors.bg },
       }}>
       <Stack.Screen

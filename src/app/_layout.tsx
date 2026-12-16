@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { backArrow } from '../components/BackArrow';
 import { colors, Loading } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
 
@@ -16,6 +17,7 @@ function RootStack() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.text,
+        headerLeft: backArrow,
         contentStyle: { backgroundColor: colors.bg },
       }}>
       <Stack.Protected guard={!signedIn}>
