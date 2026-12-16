@@ -527,25 +527,6 @@ export async function getRazzin(): Promise<ProfilePhoto[]> {
   return withImageUrls(picks.map((p) => byKey.get(`${p.photo_id}:${p.subject_id}`)).filter((x): x is ProfilePhoto => !!x));
 }
 
-/** Creators and brands to show at the top of Razzin (ones you don't follow yet). */
-export async function listDiscoverable(myId: string, limit = 12): Promise<Profile[]> {
-  const following = new Set(
-    (check(await supabase.from('follows').select('followee_id').eq('follower_id', myId)) as { followee_id: string }[]).map(
-      (f) => f.followee_id,
-    ),
-  );
-  const rows = check(
-    await supabase
-      .from('profiles')
-      .select(PROFILE_COLS)
-      .in('account_type', ['creator', 'brand'])
-      .eq('is_private', false)
-      .neq('id', myId)
-      .limit(50),
-  ) as Profile[];
-  return rows.filter((p) => !following.has(p.id)).slice(0, limit);
-}
-
 /** Brands you can tag in a razzi, optionally matching a search. Anyone can tag a brand. */
 export async function listBrands(query = ''): Promise<Profile[]> {
   let q = supabase.from('profiles').select(PROFILE_COLS).eq('account_type', 'brand').order('username').limit(20);
