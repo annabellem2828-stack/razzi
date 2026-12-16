@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ActionSheetIOS,
+  Alert,
   Animated,
   Easing,
   Image,
@@ -11,12 +13,13 @@ import {
   StyleSheet,
   Text,
   useWindowDimensions,
+  Platform,
   View,
 } from 'react-native';
 
 import { Caption } from '../../components/Caption';
 import { Body, colors, ErrorText } from '../../components/ui';
-import { getEngagement, getPhoto, getSavedIds, setLiked, setSaved, type Engagement } from '../../lib/api';
+import { decidePhoto, getEngagement, getPhoto, getSavedIds, setLiked, setSaved, type Engagement } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import { getPhotoList } from '../../lib/photoNav';
 import type { ProfilePhoto } from '../../lib/types';
@@ -90,6 +93,35 @@ export default function PhotoScreen() {
     }),
   ).current;
 
+  /** On your own profile: take this photo off it (asks first). */
+  function openMenu() {
+    if (!photo) return;
+    const confirmRemove = () =>
+      Alert.alert('Remove from your profile?', `This photo by @${photo.photographer.username} will be hidden for good.`, [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await decidePhoto(photo.photoId, 'removed');
+              router.back();
+            } catch (e) {
+              setError((e as Error).message);
+            }
+          },
+        },
+      ]);
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options: ['Remove from my profile', 'Cancel'], destructiveButtonIndex: 0, cancelButtonIndex: 1 },
+        (i) => i === 0 && confirmRemove(),
+      );
+    } else {
+      confirmRemove();
+    }
+  }
+
   async function toggleLike() {
     const was = likes;
     const next = { likes: was.likes + (was.likedByMe ? -1 : 1), likedByMe: !was.likedByMe };
@@ -124,6 +156,18 @@ export default function PhotoScreen() {
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ padding: 16, gap: 10 }}>
+      <Stack.Screen
+        options={{
+          headerRight:
+            photo.subject.id === myId
+              ? () => (
+                  <Pressable onPress={openMenu} accessibilityRole="button" accessibilityLabel="More options" hitSlop={10}>
+                    <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
+                  </Pressable>
+                )
+              : undefined,
+        }}
+      />
       <ErrorText error={error} />
       {list.length > 1 && index >= 0 ? (
         <Text style={s.pos}>

@@ -281,7 +281,8 @@ button{font-family:inherit;cursor:pointer}
 
 <sc-if value="{{showPhoto}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden">
-<div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{ph.back}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; align-self: flex-start; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="font-size: 12px; color: #A9ABB2; font-weight: 600">{{ph.pos}}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{ph.back}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; align-self: flex-start; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="display: flex; align-items: center; gap: 10px; position: relative"><span style="font-size: 12px; color: #A9ABB2; font-weight: 600">{{ph.pos}}</span><sc-if value="{{ph.canRemove}}" hint-placeholder-val="{{ false }}"><button onClick="{{ph.toggleMenu}}" aria-label="More options" style="width: 36px; height: 36px; border: 0; background: none; font-size: 20px; font-weight: 800; color: #1D1F1A; cursor: pointer">⋯</button></sc-if>
+<sc-if value="{{ph.menuOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 40px; right: 0; width: 200px; background: #FFFFFF; border: 1px solid #ECEAF2; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{ph.remove}}" style="width: 100%; background: none; border: 0; padding: 13px 14px; text-align: left; font-size: 15px; font-weight: 700; color: #B3261E; min-height: 46px; white-space: nowrap">Remove from my profile</button></div></sc-if></span></div>
 <div onPointerDown="{{ph.down}}" onPointerMove="{{ph.move}}" onPointerUp="{{ph.up}}" onPointerCancel="{{ph.up}}" onPointerLeave="{{ph.up}}" style="display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform: translateX({{ph.shift}}); transition: {{ph.anim}}">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 14px"><button onClick="{{ph.openWho}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: #1D1F1A; cursor: pointer">@{{ph.who}}</button><span style="color: #6B6E66">by</span><button onClick="{{ph.openBy}}" style="background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #4B3B7A; cursor: pointer">@{{ph.by}}</button></p>
 <div style="aspect-ratio: 3 / 4; border-radius: 14px; background: {{ph.bg}}; background-image: {{ph.img}}; background-size: cover; background-position: center; flex-shrink: 0"></div>
@@ -537,7 +538,7 @@ class Component extends DCLogic {
     };
     const openUser = (id) => id === 'anne' ? this.go('profile') : this.setState({ screen: 'user', viewUser: id, back2: s.screen, userSection: 'of', followMenu: false });
     // Tap a photo on any profile to open it on its own.
-    const openPhoto = (list, i) => this.setState({ screen: 'photo', photoView: { list, i }, photoBack: s.screen, photoLiked: false, photoSaved: false, photoDX: 0 });
+    const openPhoto = (list, i) => this.setState({ screen: 'photo', photoView: { list, i }, photoBack: s.screen, photoLiked: false, photoSaved: false, photoDX: 0, photoMenu: false });
     const vu0 = profiles[s.viewUser] || profiles.maya;
     // Sample photos on someone's profile; people with none show just the icon, no number.
     const ofN = vu0.ofMe ? 3 + (vu0.ofMe % 3) : (vu0.badge ? 4 : 0), byN = vu0.byMe ? 1 + (vu0.byMe % 3) : 0;
@@ -573,6 +574,10 @@ class Component extends DCLogic {
           heartFill: s.photoLiked ? '#E0457B' : 'none', heartStroke: s.photoLiked ? '#E0457B' : '#1D1F1A', likeLabel: s.photoLiked ? 'Unlike' : 'Like', like: () => this.setState({ photoLiked: !s.photoLiked }),
           saveFill: s.photoSaved ? '#1D1F1A' : 'none', saveLabel: s.photoSaved ? 'Unsave' : 'Save', save: () => this.setState({ photoSaved: !s.photoSaved }),
           back: () => this.setState({ screen: s.photoBack || 'profile' }),
+          // Your own profile: a ⋯ menu to take the photo off it.
+          canRemove: v.who === 'anne' && v.id != null, menuOpen: !!s.photoMenu,
+          toggleMenu: () => this.setState({ photoMenu: !s.photoMenu }),
+          remove: () => this.setState({ profile: s.profile.filter((g) => g.id !== v.id), screen: s.photoBack || 'profile', photoMenu: false }),
           shift: (s.photoDX || 0) + 'px', anim: s.photoAnim ? 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none',
           pos: pv.list.length > 1 ? (pv.i + 1) + ' of ' + pv.list.length : '',
           down: (e) => { this.phX = e.clientX; this.phY = e.clientY; this.phDrag = false; },
@@ -684,7 +689,7 @@ class Component extends DCLogic {
       goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
       sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, count: count || '', is_of: k === 'of', is_by: k === 'by', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
-      grid: ((l) => l.map((x, i) => ({ bg: x.bg, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ bg: g.bg, who: 'anne', by: g.by })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
+      grid: ((l) => l.map((x, i) => ({ bg: x.bg, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',
       tileRatio: s.layout === 1 ? '4 / 5' : '3 / 4', tileRadius: s.layout === 3 ? '12px' : '16px', creditSize: s.layout === 3 ? '10px' : '12px',
       layouts: [[3, 'Grid', '3 photos across'], [2, 'Big', '2 photos across'], [1, 'Stack', 'One big photo at a time']].map(([n, label, desc]) => ({ label, desc, dot: s.layout === n ? '#6B55A8' : 'transparent', pick: () => this.setState({ layout: n }) })),
