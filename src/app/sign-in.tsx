@@ -319,7 +319,7 @@ const s = StyleSheet.create({
   obPhotoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
   obPhoto: { position: 'relative', width: 230, height: 290 },
   obNum: { fontFamily: SCRIPT, fontSize: 30, color: LILAC },
-  obTitle: { fontFamily: SERIF, fontSize: 38, lineHeight: 40, color: INK, marginTop: 2 },
+  obTitle: { fontSize: 30, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6, color: INK, marginTop: 2 },
   obBody: { fontSize: 16, lineHeight: 24, color: '#5E5A55', marginTop: 12, marginBottom: 26 },
   formTitle: { fontFamily: SERIF, fontSize: 46, lineHeight: 48, color: INK },
   formLede: { fontFamily: SCRIPT, fontSize: 30, color: LILAC, marginBottom: 12, transform: [{ rotate: '-2deg' }] },
