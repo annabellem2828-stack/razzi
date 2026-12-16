@@ -1,18 +1,40 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Image,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { Caption } from '../../components/Caption';
 import { Body, colors, ErrorText } from '../../components/ui';
 import { getEngagement, getPhoto, getSavedIds, setLiked, setSaved, type Engagement } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
+import { getPhotoList } from '../../lib/photoNav';
 import type { ProfilePhoto } from '../../lib/types';
 
-/** One photo from a profile, on its own: who's in it, who took it, likes, comments and save. */
+/**
+ * One photo from a profile, on its own: who's in it, who took it, likes, comments
+ * and save. Drag left for the more recent photo in that grid, right for the older one.
+ */
 export default function PhotoScreen() {
-  const { photoId, subject } = useLocalSearchParams<{ photoId: string; subject: string }>();
+  const params = useLocalSearchParams<{ photoId: string; subject: string }>();
   const myId = useMyId();
+  // The grid it was opened from (newest first), and where we are in it.
+  const list = useRef(getPhotoList()).current;
+  const [index, setIndex] = useState(() =>
+    list.findIndex((p) => p.photoId === params.photoId && p.subject.id === params.subject),
+  );
+  const photoId = index >= 0 ? list[index].photoId : params.photoId;
+  const subject = index >= 0 ? list[index].subject.id : params.subject;
   const [photo, setPhoto] = useState<ProfilePhoto | null | undefined>(undefined);
   const [likes, setLikes] = useState<Engagement>({ likes: 0, likedByMe: false });
   const [saved, setSavedState] = useState(false);
@@ -21,7 +43,7 @@ export default function PhotoScreen() {
   const load = useCallback(async () => {
     try {
       const [p, eng, savedIds] = await Promise.all([
-        getPhoto(photoId, subject),
+        index >= 0 ? list[index] : getPhoto(photoId, subject),
         getEngagement([photoId], myId),
         getSavedIds(myId),
       ]);
@@ -31,10 +53,42 @@ export default function PhotoScreen() {
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [photoId, subject, myId]);
+  }, [photoId, subject, myId, index, list]);
   useEffect(() => {
     load();
   }, [load]);
+
+  const { width } = useWindowDimensions();
+  const dragX = useRef(new Animated.Value(0)).current;
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  const widthRef = useRef(width);
+  widthRef.current = width;
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onPanResponderMove: (_, g) => dragX.setValue(g.dx),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_, g) => {
+        const w = widthRef.current;
+        // Finger left: the more recent photo (earlier in the grid). Finger right: the older one.
+        const next = indexRef.current + (g.dx < 0 ? -1 : 1);
+        const far = Math.abs(g.dx) > w / 4 || Math.abs(g.vx) > 0.5;
+        if (indexRef.current < 0 || !far || next < 0 || next >= list.length) {
+          Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+          return;
+        }
+        const dir = g.dx < 0 ? -1 : 1;
+        const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
+        Animated.timing(dragX, { toValue: dir * w, duration: 200, easing: ease, useNativeDriver: true }).start(() => {
+          setIndex(next);
+          dragX.setValue(-dir * w);
+          Animated.timing(dragX, { toValue: 0, duration: 200, easing: ease, useNativeDriver: true }).start();
+        });
+      },
+      onPanResponderTerminate: () => Animated.spring(dragX, { toValue: 0, useNativeDriver: true }).start(),
+    }),
+  ).current;
 
   async function toggleLike() {
     const was = likes;
@@ -71,6 +125,12 @@ export default function PhotoScreen() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ padding: 16, gap: 10 }}>
       <ErrorText error={error} />
+      {list.length > 1 && index >= 0 ? (
+        <Text style={s.pos}>
+          {index + 1} of {list.length}
+        </Text>
+      ) : null}
+      <Animated.View {...pan.panHandlers} style={{ gap: 10, transform: [{ translateX: dragX }] }}>
       <Text style={s.names}>
         <Text style={s.who} onPress={() => router.push(`/user/${photo.subject.username}`)}>
           @{photo.subject.username}
@@ -112,12 +172,14 @@ export default function PhotoScreen() {
         </Pressable>
       </View>
       <Caption people={[photo.subject]} caption={photo.caption} />
+      </Animated.View>
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  pos: { alignSelf: 'flex-end', color: '#A9ABB2', fontSize: 12, fontWeight: '600' },
   names: { fontSize: 14 },
   who: { fontWeight: '800', color: colors.text },
   by: { color: colors.muted },

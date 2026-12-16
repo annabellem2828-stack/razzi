@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { PhotoGrid } from '../components/PhotoGrid';
 import { ErrorText, Screen } from '../components/ui';
+import { setPhotoList } from '../lib/photoNav';
 import { getSavedPosts, setSaved } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import type { ProfilePhoto } from '../lib/types';
@@ -35,7 +36,10 @@ export default function Saved() {
     <Screen>
       <PhotoGrid
         photos={photos ?? []}
-        onPress={(p) => router.push(`/photo/${p.photoId}?subject=${p.subject.id}`)}
+        onPress={(p) => {
+          setPhotoList(photos ?? []);
+          router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
+        }}
         columns={3}
         caption={(p) => `@${p.subject.username} by @${p.photographer.username}`}
         refreshing={photos === null}

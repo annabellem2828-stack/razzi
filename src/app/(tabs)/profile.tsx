@@ -7,6 +7,7 @@ import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { Segmented } from '../../components/Segmented';
 import { colors, ErrorText, Screen } from '../../components/ui';
+import { setPhotoList } from '../../lib/photoNav';
 import { decidePhoto, getProfilePhotos, getTakenBy } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
@@ -59,7 +60,10 @@ export default function MyProfile() {
     <Screen>
       <PhotoGrid
         photos={photos ?? []}
-        onPress={(p) => router.push(`/photo/${p.photoId}?subject=${p.subject.id}`)}
+        onPress={(p) => {
+          setPhotoList(photos ?? []);
+          router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
+        }}
         columns={profile?.profile_layout ?? 3}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={photos === null}
