@@ -49,7 +49,7 @@ export default function CameraScreen() {
             accessibilityRole="button"
             accessibilityLabel="Flip camera"
             hitSlop={6}>
-            <Ionicons name="camera-reverse-outline" size={24} color="#fff" />
+            <Ionicons name="sync-outline" size={24} color="#fff" />
           </Pressable>
         </View>
         <View style={{ gap: 14 }}>
