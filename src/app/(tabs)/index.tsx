@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -42,8 +43,13 @@ export default function CameraScreen() {
       <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} />
       <SafeAreaView style={s.overlay} edges={['top']}>
         <View style={s.topRow}>
-          <Pressable onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))} style={s.chip}>
-            <Text style={s.chipText}>Flip</Text>
+          <Pressable
+            onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))}
+            style={s.iconChip}
+            accessibilityRole="button"
+            accessibilityLabel="Flip camera"
+            hitSlop={6}>
+            <Ionicons name="camera-reverse-outline" size={24} color="#fff" />
           </Pressable>
         </View>
         <View style={{ gap: 14 }}>
@@ -65,6 +71,14 @@ const s = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'space-between', padding: 16 },
   topRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  iconChip: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chip: { backgroundColor: '#0008', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, minWidth: 90, alignItems: 'center' },
   chipText: { color: '#FFFFFF', fontWeight: '700' },
   tip: { color: '#FFFFFF', fontWeight: '600', fontSize: 15, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
