@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500&display=swap">
 <style>
 .scrollcol > * { flex-shrink: 0; }
 body{margin:0;background:#FFFFFF}
@@ -19,48 +19,47 @@ button{font-family:inherit;cursor:pointer}
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #1D1F1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
 
 <sc-if value="{{showWelcome}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 96px 28px 40px; background: linear-gradient(180deg, #F3EEFC 0%, #FFFFFF 70%)">
-<div style="display: flex; flex-direction: column; gap: 18px">
-<p style="margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -2px; color: #3F3170">razzi</p>
-<p style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.5px">A profile you can&#39;t build yourself.</p>
-<p style="margin: 0; font-size: 18px; color: #6B6E66">Your life through their lens.</p>
+<div style="flex: 1; position: relative; overflow: hidden; background: #EFEBE6; display: flex; flex-direction: column; padding: 64px 30px 34px">
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 92px; line-height: 0.9; letter-spacing: -2px; color: #1C1C1C">razzi<span style="color: #A99BCB; font-style: normal">.</span></p>
+<p style="margin: 22px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 40px; line-height: 1.02; color: #1C1C1C; position: relative; z-index: 1">A profile<br>you can&#39;t<br>build yourself.</p>
+<p style="margin: 6px 0 0; font-family: Caveat, cursive; font-size: 32px; line-height: 1; color: #9B8CC4; transform: rotate(-3deg); transform-origin: left; position: relative; z-index: 1">your life<br>through their lens.</p>
+<svg width="150" height="10" viewBox="0 0 150 10" fill="none" aria-hidden="true" style="display: block; margin: -2px 0 0 40px"><path d="M2 7c40-4 100-5 146-3" stroke="#9B8CC4" stroke-width="1.6" stroke-linecap="round"/></svg>
+<div style="flex: 1; position: relative; margin: 0 -30px" aria-hidden="true">
+<div style="position: absolute; left: 262px; top: -150px; width: 140px; height: 186px; border-radius: 10px; background: #2A2724 url(/_blob/a4a35fbfed248b290deb5f055930fea2) center / cover no-repeat; transform: rotate(4deg); box-shadow: 0 10px 24px rgba(40,30,20,.22)"></div>
+<div style="position: absolute; left: -14px; top: 62px; width: 170px; height: 214px; border-radius: 10px; background: #2A2724 url(/_blob/73319651975169475eee8da3d6a474d1) center / cover no-repeat; transform: rotate(-4deg); box-shadow: 0 10px 24px rgba(40,30,20,.22)"></div>
+<div style="position: absolute; left: 170px; top: 70px; width: 206px; height: 160px; border-radius: 10px; background: #2A2724 url(/_blob/f3e1c34eb026dce61824f201dc00c536) center / cover no-repeat; transform: rotate(3deg); box-shadow: 0 10px 24px rgba(40,30,20,.22)"></div>
 </div>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; transform: rotate(-4deg); margin: 12px -8px" aria-hidden="true">
-<sc-for list="{{welcomeTiles}}" as="t" hint-placeholder-count="3"><div style="aspect-ratio: 3 / 4; border-radius: 14px; background: {{t.bg}} center / cover no-repeat; background-image: {{t.img}}; background-size: cover; background-position: center"></div></sc-for>
-</div>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<button onClick="{{startOnboarding}}" style="background: #3F3170; color: #FFFFFF; border: 0; border-radius: 16px; min-height: 54px; font-size: 17px; font-weight: 700">Get started</button>
-<button onClick="{{skipToApp}}" style="background: transparent; color: #4B3B7A; border: 0; min-height: 44px; font-size: 15px; font-weight: 600">I already have an account</button>
-</div>
+<button onClick="{{startOnboarding}}" style="position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%">Get started<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+<p style="margin: 18px 0 0; text-align: center; font-size: 15px; color: #1C1C1C">Already have an account? <button onClick="{{skipToApp}}" style="background: transparent; border: 0; padding: 0; font-size: 15px; font-weight: 600; color: #1C1C1C; text-decoration: underline">Log in</button></p>
 </div>
 </sc-if>
 
 <sc-if value="{{showOnboard}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 64px 28px 40px">
-<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="flex: 1; display: flex; flex-direction: column; background: #EFEBE6; padding: 64px 30px 34px">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+<button onClick="{{obBack}}" aria-label="Back" style="background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <div style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{obDots}}" as="d" hint-placeholder-count="3"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for></div>
-<button onClick="{{obSkip}}" style="background: transparent; border: 0; color: #6B6E66; font-size: 15px; font-weight: 600; min-height: 44px">Skip</button>
+<span style="width: 22px"></span>
 </div>
-<div style="aspect-ratio: 4 / 5; border-radius: 28px; background: {{ob.bg}}; background-image: {{ob.img}}; background-size: cover; background-position: center; margin: 24px 0; position: relative; overflow: hidden" aria-hidden="true"><span style="position: absolute; left: 18px; top: 14px; font-size: 64px; font-weight: 800; color: #FFFFFF; text-shadow: 0 2px 12px rgba(0,0,0,.35); letter-spacing: -2px">{{ob.num}}</span></div>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<p style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.5px">{{ob.title}}</p>
-<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #6B6E66">{{ob.body}}</p>
-</div>
-<button onClick="{{obNext}}" style="background: #3F3170; color: #FFFFFF; border: 0; border-radius: 16px; min-height: 54px; font-size: 17px; font-weight: 700; margin-top: 24px">{{ob.cta}}</button>
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px 0" aria-hidden="true"><div style="width: 230px; height: 290px; border-radius: 12px; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; transform: rotate({{ob.rot}}deg); box-shadow: 0 14px 30px rgba(40,30,20,.22)"></div></div>
+<p style="margin: 0; font-family: Caveat, cursive; font-size: 30px; color: #9B8CC4">{{ob.num}}</p>
+<p style="margin: 2px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 38px; line-height: 1.04; color: #1C1C1C">{{ob.title}}</p>
+<p style="margin: 12px 0 26px; font-size: 16px; line-height: 1.5; color: #5E5A55">{{ob.body}}</p>
+<button onClick="{{obNext}}" style="position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%">{{ob.cta}}<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
 </div>
 </sc-if>
 
 <sc-if value="{{showSignup}}" hint-placeholder-val="{{ false }}">
-<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 28px 40px; background: linear-gradient(180deg, #F3EEFC 0%, #FFFFFF 55%)">
-<button onClick="{{signupBack}}" aria-label="Back" style="align-self: flex-start; background: transparent; border: 0; padding: 0; color: #1D1F1A; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-<p style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -1px">Welcome to Razzi.</p>
-<p style="margin: 0 0 10px; font-size: 18px; color: #4B3B7A; font-weight: 600">Let&#39;s get you seen.</p>
-<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #4B3B7A">First name</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E4DAF7; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="text" placeholder="What do your friends call you?" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1D1F1A; padding: 14px 0"></span></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #4B3B7A">Username</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E4DAF7; border-radius: 14px; padding: 0 14px; min-height: 50px"><span style="color: #6B6E66; font-size: 16px">@</span><input type="text" placeholder="yourname" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1D1F1A; padding: 14px 0"></span></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #4B3B7A">Email</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E4DAF7; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="email" placeholder="you@example.com" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1D1F1A; padding: 14px 0"></span></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #4B3B7A">Password</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E4DAF7; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="password" placeholder="At least 8 characters" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1D1F1A; padding: 14px 0"></span></label>
-<button onClick="{{skipToApp}}" style="background: #3F3170; color: #FFFFFF; border: 0; border-radius: 16px; min-height: 54px; font-size: 17px; font-weight: 700; margin-top: 10px">Create my account</button>
-<p style="margin: 0; text-align: center; font-size: 14px; color: #6B6E66">Already on Razzi? <button onClick="{{skipToApp}}" style="background: transparent; border: 0; padding: 0; color: #6B55A8; font-size: 14px; font-weight: 700">Log in</button></p>
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 30px 34px; background: #EFEBE6">
+<button onClick="{{signupBack}}" aria-label="Back" style="align-self: flex-start; background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 46px; line-height: 1; color: #1C1C1C">Welcome to <span style="font-style: italic">razzi</span><span style="color: #A99BCB">.</span></p>
+<p style="margin: -4px 0 12px; font-family: Caveat, cursive; font-size: 30px; color: #9B8CC4; transform: rotate(-2deg); transform-origin: left">let&#39;s get you seen.</p>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">First name</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="text" placeholder="What do your friends call you?" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Username</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><span style="color: #8A857F; font-size: 16px">@</span><input type="text" placeholder="yourname" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Email</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="email" placeholder="you@example.com" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Password</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="password" placeholder="At least 8 characters" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
+<button onClick="{{skipToApp}}" style="position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Create my account<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+<p style="margin: 4px 0 0; text-align: center; font-size: 15px; color: #1C1C1C">Already on Razzi? <button onClick="{{skipToApp}}" style="background: transparent; border: 0; padding: 0; font-size: 15px; font-weight: 600; color: #1C1C1C; text-decoration: underline">Log in</button></p>
 </div>
 </sc-if>
 
@@ -627,16 +626,15 @@ class Component extends DCLogic {
     };
     return {
       showWelcome: s.screen === 'welcome', showOnboard: s.screen === 'onboard', showSignup: s.screen === 'signup',
-      welcomeTiles: [['#C9B8E8', 'tw1'], ['#B8D4C9', 'tw2'], ['#E8C9B8', 'tw3']].map(([bg, id]) => ({ bg, id })),
       ob: [
         { num: '01', title: 'Your friends capture you.', body: 'No posting to your own profile. Your friends add the moments they capture of you.' },
         { num: '02', title: 'You decide what stays.', body: 'Every photo comes to you for approval before it appears on your profile.' },
         { num: '03', title: 'Keep it real.', body: 'Every photo is captured in the moment. No old camera rolls, no curated memories.' },
-      ].map((o, i) => ({ ...o, bg: ['#C9B8E8', '#B8D4C9', '#E8C9B8'][i], cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
-      obDots: [0, 1, 2].map((i) => ({ w: i === (s.obStep || 0) ? 22 : 6, bg: i === (s.obStep || 0) ? '#3F3170' : '#E4DAF7' })),
+      ].map((o, i) => ({ ...o, img: ['url(/_blob/343ed608ebd2d687c8c164b20f4442ad)', 'url(/_blob/9f376a8bcf4d1781a784582cd74da6d4)', 'url(/_blob/a8ff7c019e10a5fd2f61da80deecdb00)'][i], rot: [-3, 2, -2][i], cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
+      obDots: [0, 1, 2].map((i) => ({ w: i === (s.obStep || 0) ? 22 : 6, bg: i === (s.obStep || 0) ? '#1C1C1C' : '#D6D0C8' })),
       startOnboarding: () => this.setState({ screen: 'onboard', obStep: 0 }),
       obNext: () => (s.obStep || 0) >= 2 ? this.setState({ screen: 'signup' }) : this.setState({ obStep: (s.obStep || 0) + 1 }),
-      obSkip: () => this.setState({ screen: 'signup' }),
+      obBack: () => (s.obStep || 0) === 0 ? this.setState({ screen: 'welcome' }) : this.setState({ obStep: (s.obStep || 0) - 1 }),
       signupBack: () => this.setState({ screen: 'onboard', obStep: 2 }),
       skipToApp: () => this.setState({ screen: 'camera', tab: 'camera' }),
       showCamera: s.screen === 'camera', showRecent: s.screen === 'recent', showSend: s.screen === 'send',

@@ -12,31 +12,43 @@ import {
   type TextInputProps,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Caveat_500Medium } from '@expo-google-fonts/caveat';
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
+import { useFonts } from 'expo-font';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '../components/ui';
 import { supabase } from '../lib/supabase';
 
-const DEEP = '#3F3170';
+const INK = '#1C1C1C';
+const CREAM = '#EFEBE6';
+const LILAC = '#9B8CC4';
+const DOT = '#A99BCB';
+const SERIF = 'InstrumentSerif_400Regular';
+const SERIF_ITALIC = 'InstrumentSerif_400Regular_Italic';
+const SCRIPT = 'Caveat_500Medium';
 
 const SLIDES = [
   {
     num: '01',
     title: 'Your friends capture you.',
     body: 'No posting to your own profile. Your friends add the moments they capture of you.',
-    tint: '#C9B8E8',
+    tone: '#3A332D',
+    rot: '-3deg',
   },
   {
     num: '02',
     title: 'You decide what stays.',
     body: 'Every photo comes to you for approval before it appears on your profile.',
-    tint: '#B8D4C9',
+    tone: '#3A332D',
+    rot: '2deg',
   },
   {
     num: '03',
     title: 'Keep it real.',
     body: 'Every photo is captured in the moment. No old camera rolls, no curated memories.',
-    tint: '#E8C9B8',
+    tone: '#3A332D',
+    rot: '-2deg',
   },
 ];
 
@@ -51,6 +63,7 @@ type Step = 'welcome' | 0 | 1 | 2 | 'signup' | 'login' | 'verify';
  * screen turns them into the profile as soon as there's a session.
  */
 export default function SignIn() {
+  useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic, Caveat_500Medium });
   const [step, setStep] = useState<Step>('welcome');
   const [firstName, setFirstName] = useState('');
   const [username, setUsername] = useState('');
@@ -114,22 +127,22 @@ export default function SignIn() {
 
   if (step === 'welcome') {
     return (
-      <View style={[s.fill, { backgroundColor: '#F3EEFC' }]}>
-        <SafeAreaView style={[s.fill, s.pad, { justifyContent: 'space-between' }]}>
-          <View style={{ gap: 18, marginTop: 48 }}>
-            <Text style={s.wordmark}>razzi</Text>
-            <Text style={s.hero}>A profile you can’t build yourself.</Text>
-            <Text style={s.lede}>Your life through their lens.</Text>
+      <View style={[s.fill, { backgroundColor: CREAM }]}>
+        <SafeAreaView style={[s.fill, s.pad]}>
+          <Text style={s.wordmark}>
+            razzi<Text style={s.dot}>.</Text>
+          </Text>
+          <Text style={s.hero}>{'A profile\nyou can’t\nbuild yourself.'}</Text>
+          <Text style={s.script}>{'your life\nthrough their lens.'}</Text>
+          <View style={s.underline} />
+          {/* Stand-ins for a few real razzis: swap in photos when you have them. */}
+          <View style={s.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={[s.photo, { right: -6, top: -150, width: 132, height: 176, transform: [{ rotate: '4deg' }] }]} />
+            <View style={[s.photo, { left: -40, top: 60, width: 160, height: 204, transform: [{ rotate: '-4deg' }], backgroundColor: '#4A3F36' }]} />
+            <View style={[s.photo, { left: 140, top: 70, width: 196, height: 152, transform: [{ rotate: '3deg' }], backgroundColor: '#2E2A27' }]} />
           </View>
-          <View style={s.tiles} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {SLIDES.map((sl) => (
-              <View key={sl.num} style={[s.tile, { backgroundColor: sl.tint }]} />
-            ))}
-          </View>
-          <View style={{ gap: 6 }}>
-            <Big label="Get started" onPress={() => go(0)} />
-            <Quiet label="I already have an account" onPress={() => go('login')} />
-          </View>
+          <Big label="Get started" onPress={() => go(0)} />
+          <Inline text="Already have an account?" link="Log in" onPress={() => go('login')} />
         </SafeAreaView>
       </View>
     );
@@ -138,31 +151,37 @@ export default function SignIn() {
   if (typeof step === 'number') {
     const sl = SLIDES[step];
     return (
-      <SafeAreaView style={[s.fill, s.pad, { backgroundColor: colors.bg, justifyContent: 'space-between' }]}>
-        <View style={s.obTop}>
-          <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Step ${step + 1} of 3`}>
-            {SLIDES.map((_, i) => (
-              <View key={i} style={[s.dot, i === step && s.dotOn]} />
-            ))}
+      <View style={[s.fill, { backgroundColor: CREAM }]}>
+        <SafeAreaView style={[s.fill, s.pad]}>
+          <View style={s.obTop}>
+            <Pressable
+              onPress={() => go(step === 0 ? 'welcome' : ((step - 1) as Step))}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Back">
+              <Ionicons name="arrow-back" size={24} color={INK} />
+            </Pressable>
+            <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Step ${step + 1} of 3`}>
+              {SLIDES.map((_, i) => (
+                <View key={i} style={[s.progress, i === step && s.progressOn]} />
+              ))}
+            </View>
+            <View style={{ width: 24 }} />
           </View>
-          <Pressable onPress={() => go('signup')} hitSlop={10} accessibilityRole="button">
-            <Text style={s.skip}>Skip</Text>
-          </Pressable>
-        </View>
-        <View style={[s.card, { backgroundColor: sl.tint }]}>
-          <Text style={s.num}>{sl.num}</Text>
-        </View>
-        <View style={{ gap: 10 }}>
+          <View style={s.obPhotoWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={[s.photo, s.obPhoto, { backgroundColor: sl.tone, transform: [{ rotate: sl.rot }] }]} />
+          </View>
+          <Text style={s.obNum}>{sl.num}</Text>
           <Text style={s.obTitle}>{sl.title}</Text>
           <Text style={s.obBody}>{sl.body}</Text>
-        </View>
-        <Big label={step === 2 ? 'Create your account' : 'Next'} onPress={() => go(step === 2 ? 'signup' : ((step + 1) as Step))} />
-      </SafeAreaView>
+          <Big label={step === 2 ? 'Create your account' : 'Next'} onPress={() => go(step === 2 ? 'signup' : ((step + 1) as Step))} />
+        </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={[s.fill, { backgroundColor: '#F3EEFC' }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[s.fill, { backgroundColor: CREAM }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SafeAreaView style={s.fill}>
         <ScrollView contentContainerStyle={[s.pad, { gap: 14, paddingBottom: 40 }]} keyboardShouldPersistTaps="handled">
           <Pressable
@@ -171,13 +190,16 @@ export default function SignIn() {
             accessibilityRole="button"
             accessibilityLabel="Back"
             style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
-            <Ionicons name="arrow-back" size={24} color={colors.text} />
+            <Ionicons name="arrow-back" size={24} color={INK} />
           </Pressable>
 
           {step === 'signup' ? (
             <>
-              <Text style={s.formTitle}>Welcome to Razzi.</Text>
-              <Text style={s.formLede}>Let’s get you seen.</Text>
+              <Text style={s.formTitle}>
+                Welcome to <Text style={{ fontFamily: SERIF_ITALIC }}>razzi</Text>
+                <Text style={s.dot}>.</Text>
+              </Text>
+              <Text style={s.formLede}>let’s get you seen.</Text>
               <Input label="First name" placeholder="What do your friends call you?" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={40} textContentType="givenName" />
               <Input
                 label="Username"
@@ -197,7 +219,7 @@ export default function SignIn() {
           ) : step === 'login' ? (
             <>
               <Text style={s.formTitle}>Welcome back.</Text>
-              <Text style={s.formLede}>Let’s see who caught you.</Text>
+              <Text style={s.formLede}>let’s see who caught you.</Text>
               <Input label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" />
               <Input label="Password" placeholder="Your password" value={password} onChangeText={setPassword} secureTextEntry textContentType="password" />
               <Big label="Log in" onPress={logIn} busy={busy} disabled={!email.includes('@') || password.length === 0} />
@@ -226,7 +248,14 @@ function Big({ label, onPress, busy, disabled }: { label: string; onPress: () =>
       onPress={onPress}
       disabled={disabled || busy}
       style={({ pressed }) => [s.big, { opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }]}>
-      {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.bigText}>{label}</Text>}
+      {busy ? (
+        <ActivityIndicator color="#FFFFFF" />
+      ) : (
+        <>
+          <Text style={s.bigText}>{label}</Text>
+          <Ionicons name="arrow-forward" size={22} color="#FFFFFF" style={s.bigArrow} />
+        </>
+      )}
     </Pressable>
   );
 }
@@ -272,40 +301,43 @@ function Input({ label, prefix, hint, ...props }: TextInputProps & { label: stri
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  pad: { paddingHorizontal: 28, paddingTop: 16, paddingBottom: 24 },
-  wordmark: { fontSize: 52, fontWeight: '800', letterSpacing: -2, color: DEEP },
-  hero: { fontSize: 30, lineHeight: 35, fontWeight: '800', letterSpacing: -0.5, color: colors.text },
-  lede: { fontSize: 18, color: colors.muted },
-  tiles: { flexDirection: 'row', gap: 6, transform: [{ rotate: '-4deg' }], marginHorizontal: -8 },
-  tile: { flex: 1, aspectRatio: 3 / 4, borderRadius: 14 },
-  big: { backgroundColor: DEEP, borderRadius: 16, minHeight: 54, alignItems: 'center', justifyContent: 'center' },
-  bigText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
-  quiet: { color: colors.accentText, fontSize: 15, fontWeight: '600' },
+  pad: { paddingHorizontal: 30, paddingTop: 24, paddingBottom: 24 },
+  wordmark: { fontFamily: SERIF_ITALIC, fontSize: 92, lineHeight: 96, letterSpacing: -2, color: INK },
+  dot: { fontFamily: SERIF, color: DOT },
+  hero: { fontFamily: SERIF, fontSize: 40, lineHeight: 42, color: INK, marginTop: 14 },
+  script: { fontFamily: SCRIPT, fontSize: 32, lineHeight: 32, color: LILAC, marginTop: 6, transform: [{ rotate: '-3deg' }] },
+  underline: { height: 1.5, width: 150, marginLeft: 40, borderRadius: 1, backgroundColor: LILAC, transform: [{ rotate: '-2deg' }] },
+  collage: { flex: 1, marginHorizontal: -30 },
+  photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
+  big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
+  bigText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  bigArrow: { position: 'absolute', right: 22 },
+  quiet: { color: INK, fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   obTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
-  dotOn: { width: 22, backgroundColor: DEEP },
-  skip: { color: colors.muted, fontSize: 15, fontWeight: '600' },
-  card: { flex: 1, maxHeight: 420, borderRadius: 28, marginVertical: 24, padding: 18 },
-  num: { fontSize: 64, fontWeight: '800', color: '#FFFFFF', letterSpacing: -2 },
-  obTitle: { fontSize: 28, lineHeight: 33, fontWeight: '800', letterSpacing: -0.5, color: colors.text },
-  obBody: { fontSize: 16, lineHeight: 23, color: colors.muted, marginBottom: 24 },
-  formTitle: { fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -1, color: colors.text },
-  formLede: { fontSize: 18, fontWeight: '600', color: colors.accentText, marginBottom: 10 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.accentText },
+  progress: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D6D0C8' },
+  progressOn: { width: 22, backgroundColor: INK },
+  obPhotoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
+  obPhoto: { position: 'relative', width: 230, height: 290 },
+  obNum: { fontFamily: SCRIPT, fontSize: 30, color: LILAC },
+  obTitle: { fontFamily: SERIF, fontSize: 38, lineHeight: 40, color: INK, marginTop: 2 },
+  obBody: { fontSize: 16, lineHeight: 24, color: '#5E5A55', marginTop: 12, marginBottom: 26 },
+  formTitle: { fontFamily: SERIF, fontSize: 46, lineHeight: 48, color: INK },
+  formLede: { fontFamily: SCRIPT, fontSize: 30, color: LILAC, marginBottom: 12, transform: [{ rotate: '-2deg' }] },
+  label: { fontSize: 13, fontWeight: '600', color: INK },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: '#E2DDD5',
     borderRadius: 14,
     paddingHorizontal: 14,
     minHeight: 50,
   },
-  prefix: { color: colors.muted, fontSize: 16 },
-  input: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: 14 },
+  prefix: { color: '#8A857F', fontSize: 16 },
+  input: { flex: 1, fontSize: 16, color: INK, paddingVertical: 14 },
   hint: { color: colors.muted, fontSize: 13 },
-  inline: { textAlign: 'center', fontSize: 14, color: colors.muted },
-  inlineLink: { color: colors.accent, fontWeight: '700' },
+  inline: { textAlign: 'center', fontSize: 15, color: INK, marginTop: 18 },
+  inlineLink: { color: INK, fontWeight: '600', textDecorationLine: 'underline' },
   error: { color: colors.danger, fontSize: 14 },
 });
