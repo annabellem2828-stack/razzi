@@ -22,7 +22,7 @@ import { colors } from '../components/ui';
 import { supabase } from '../lib/supabase';
 
 const INK = '#1C1C1C';
-const CREAM = '#EFEBE6';
+const CREAM = '#F5F2EE';
 const LILAC = '#8C80B4';
 const DOT = '#A99BCB';
 const SERIF = 'InstrumentSerif_400Regular';

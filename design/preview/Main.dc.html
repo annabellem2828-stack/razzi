@@ -11,15 +11,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
 .scrollcol > * { flex-shrink: 0; }
-body{margin:0;background:#EFEBE6}
+body{margin:0;background:#F5F2EE}
 a{color:#6B55A8}a:hover{color:#4B3B7A}
 button{font-family:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EFEBE6; color: #1D1F1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F2EE; color: #1D1F1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
 
 <sc-if value="{{showWelcome}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; position: relative; overflow: hidden; background: #EFEBE6; display: flex; flex-direction: column; padding: 64px 30px 34px">
+<div style="flex: 1; position: relative; overflow: hidden; background: #F5F2EE; display: flex; flex-direction: column; padding: 64px 30px 34px">
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 92px; line-height: 0.9; letter-spacing: -2px; color: #1C1C1C">razzi<span style="color: #A99BCB; font-style: normal">.</span></p>
 <p style="margin: 6px 0 0 4px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1.1; color: #8C80B4; position: relative; z-index: 1">your life through their lens.</p>
 <div style="flex: 1; min-height: 0; position: relative; overflow: hidden; margin: 20px -30px 20px" aria-hidden="true">
@@ -28,7 +28,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; margin-top: 0px"><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/88cac4a29296177b691511dd1486a81e) 58% center / cover no-repeat"></div><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/c680ca1a44359abf7007c77e46c68205) 45% center / cover no-repeat"></div><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/f38e86165890479c8d861e1069971fda) 72% center / cover no-repeat"></div></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; margin-top: 44px"><div style="aspect-ratio: 4 / 7; border-radius: 12px; background: #2A2724 url(/_blob/0e5b4666d76ffb85dde5f0e0639c1f19) center / cover no-repeat"></div><div style="aspect-ratio: 4 / 7; border-radius: 12px; background: #2A2724 url(/_blob/8882546bcac21b8fa3f0d39caf08a8be) center / cover no-repeat"></div></div>
 </div>
-<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(rgba(239,235,230,0), #EFEBE6)"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(rgba(245,242,238,0), #F5F2EE)"></div>
 </div>
 <button onClick="{{startOnboarding}}" style="position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%">Get started<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
 <p style="margin: 18px 0 0; text-align: center; font-size: 15px; color: #1C1C1C">Already have an account? <button onClick="{{skipToApp}}" style="background: transparent; border: 0; padding: 0; font-size: 15px; font-weight: 600; color: #1C1C1C; text-decoration: underline">Log in</button></p>
@@ -36,7 +36,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showOnboard}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; display: flex; flex-direction: column; background: #EFEBE6; padding: 64px 30px 34px">
+<div style="flex: 1; display: flex; flex-direction: column; background: #F5F2EE; padding: 64px 30px 34px">
 <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
 <button onClick="{{obBack}}" aria-label="Back" style="background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <div style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{obDots}}" as="d" hint-placeholder-count="3"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for></div>
@@ -51,7 +51,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showSignup}}" hint-placeholder-val="{{ false }}">
-<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 30px 34px; background: #EFEBE6">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 30px 34px; background: #F5F2EE">
 <button onClick="{{signupBack}}" aria-label="Back" style="align-self: flex-start; background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 46px; line-height: 1; color: #1C1C1C">Welcome to <span style="font-style: italic">razzi</span><span style="color: #A99BCB">.</span></p>
 <p style="margin: 2px 0 12px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; color: #8C80B4">let&#39;s get you seen.</p>
@@ -313,7 +313,7 @@ button{font-family:inherit;cursor:pointer}
 
 <sc-if value="{{commentsOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(29,31,26,.35); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
-<div style="background: #EFEBE6; border-radius: 22px 22px 0 0; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; max-height: 70%">
+<div style="background: #F5F2EE; border-radius: 22px 22px 0 0; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; max-height: 70%">
 <div style="display: flex; align-items: center"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 800">Comments</h2><button onClick="{{closeComments}}" style="background: #FFFFFF; color: #4B3B7A; border: 0; border-radius: 16px; padding: 8px 14px; font-weight: 700; min-height: 40px">Done</button></div>
 <div class="scrollcol" style="min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
 <sc-if value="{{noComments}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #6B6E66">No comments yet. Say something nice.</p></sc-if>
@@ -482,7 +482,7 @@ button{font-family:inherit;cursor:pointer}
 
 <sc-if value="{{likesOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(29,31,26,.35); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
-<div style="background: #EFEBE6; border-radius: 22px 22px 0 0; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 10px; max-height: 70%">
+<div style="background: #F5F2EE; border-radius: 22px 22px 0 0; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 10px; max-height: 70%">
 <div style="display: flex; align-items: center"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 800">{{likesTitle}}</h2><button onClick="{{closeLikes}}" style="background: #FFFFFF; color: #4B3B7A; border: 0; border-radius: 16px; padding: 8px 14px; font-weight: 700; min-height: 40px">Done</button></div>
 <div class="scrollcol" style="min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto">
 <sc-for list="{{likers}}" as="lk" hint-placeholder-count="3">
@@ -495,7 +495,7 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
-<nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #E2DDD5; padding: 6px 0 24px; background: #EFEBE6">
+<nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #E2DDD5; padding: 6px 0 24px; background: #F5F2EE">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
 <button onClick="{{t.go}}" aria-label="{{t.label}}" style="background: none; border: 0; color: {{t.color}}; display: flex; align-items: center; justify-content: center; padding: 10px 0; min-height: 48px">
 <span style="position: relative; width: 24px; height: 24px; display: block"><sc-if value="{{t.is_camera}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></sc-if><sc-if value="{{t.is_feed}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></sc-if><sc-if value="{{t.inboxCheck}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></sc-if><sc-if value="{{t.inboxCount}}" hint-placeholder-val="{{ false }}"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid {{t.color}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: {{t.color}}">{{t.badge}}</span></sc-if><sc-if value="{{t.is_chats}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h12v9H9l-4 3v-3H4z"/><path d="M16 9h4v8h-1v3l-3-3h-5v-3"/></svg></sc-if><sc-if value="{{t.is_profile}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg></sc-if></span>
