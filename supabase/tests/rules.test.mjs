@@ -265,5 +265,14 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   ok('after delete: their photos and solo photos of them are gone', (await db.query(`select count(*)::int n from photos where id in ('10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000003')`)).rows, [{ n: 0 }]);
   ok('after delete: their profile is gone', (await db.query(`select count(*)::int n from profiles where id=$1`, [F])).rows, [{ n: 0 }]);
 }
+
+// ---- function access
+{
+  await db.exec(`reset role; set role anon;`);
+  let r; try { r = (await db.query(`select search_profiles('a')`)).rows; } catch (e) { r = 'ERR: ' + e.message; }
+  await db.exec('reset role');
+  fails('signed-out visitors cannot call functions', r);
+}
+ok('signed-in users can still call functions', await as(A, `select count(*)::int n from search_profiles('b')`));
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);
