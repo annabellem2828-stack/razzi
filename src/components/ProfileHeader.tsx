@@ -51,8 +51,11 @@ export function ProfileHeader({
           ) : null}
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={s.name}>{profile.display_name || profile.username}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -6 }}>
+            <Text style={s.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+              {profile.display_name || profile.username}
+              <Text style={s.dot}>.</Text>
+            </Text>
             <AccountBadge profile={profile} />
           </View>
           <Text style={s.muted}>@{profile.username}</Text>
@@ -91,7 +94,8 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
   // A rounded square as tall as the name, counts and buttons beside it.
   avatar: { aspectRatio: 1, minHeight: 76, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.primary },
-  name: { color: colors.text, fontSize: 30, fontFamily: 'InstrumentSerif_400Regular', lineHeight: 34 },
+  name: { flexShrink: 1, color: colors.text, fontSize: 42, fontFamily: 'InstrumentSerif_400Regular_Italic', lineHeight: 46, letterSpacing: -0.5 },
+  dot: { fontFamily: 'InstrumentSerif_400Regular', color: '#A99BCB' },
   muted: { color: colors.muted, fontSize: 14 },
   counts: { flexDirection: 'row', gap: 14, marginTop: 4 },
   count: { color: colors.text, fontWeight: '800' },

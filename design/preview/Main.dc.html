@@ -282,7 +282,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; align-items: center; gap: 16px">
 <div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: #C9BEDF; flex-shrink: 0"></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<h1 style="margin: 0; font-size: 22px; font-weight: 800">Anne</h1>
+<h1 style="margin: -6px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 42px; line-height: 46px; letter-spacing: -0.5px">Anne<span style="font-style: normal; color: #A99BCB">.</span></h1>
 <p style="margin: 0; color: #6B6E66; font-size: 14px">@anne</p>
 <p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><button onClick="{{goFollowers}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</button><button onClick="{{goFollowing}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</button></p>
 </div>
@@ -392,7 +392,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; align-items: center; gap: 16px">
 <div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: {{u.bg}}; flex-shrink: 0"></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<h1 style="margin: 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 6px">{{u.name}}<sc-if value="{{u.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; color: #4B3B7A; background: #F3EEFC; border-radius: 6px; padding: 2px 6px">{{u.badge}}</span></sc-if></h1>
+<h1 style="margin: -6px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 42px; line-height: 46px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px"><span>{{u.name}}<span style="font-style: normal; color: #A99BCB">.</span></span><sc-if value="{{u.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; color: #4B3B7A; background: #F3EEFC; border-radius: 6px; padding: 2px 6px">{{u.badge}}</span></sc-if></h1>
 <p style="margin: 0; color: #6B6E66; font-size: 14px">@{{u.id}}</p>
 <p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><span><span style="font-weight: 800; color: #1D1F1A">{{u.followers}}</span> followers</span><span><span style="font-weight: 800; color: #1D1F1A">{{u.following}}</span> following</span></p>
 <div style="position: relative; display: flex; gap: 8px; margin-top: 8px">
