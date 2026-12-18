@@ -3,7 +3,8 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Button, colors, ErrorText, Field } from '../components/ui';
 import { getAvatarUrl, removeAvatarFile, updateProfile, uploadAvatar } from '../lib/api';

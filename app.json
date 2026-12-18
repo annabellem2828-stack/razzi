@@ -57,7 +57,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#F5F2EE"
         }
-      ]
+      ],
+      "expo-image"
     ],
     "scheme": "razzi",
     "extra": {

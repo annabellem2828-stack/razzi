@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { getAvatarUrl } from '../lib/api';
 
@@ -41,7 +42,7 @@ export function PersonRow({
       {/* Rounded square, like profile pictures everywhere else; initial until a picture is set. */}
       <View style={s.dot}>
         {avatar ? (
-          <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+          <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} />
         ) : (
           <Text style={s.initial}>{(person.display_name || person.username).slice(0, 1).toUpperCase()}</Text>
         )}

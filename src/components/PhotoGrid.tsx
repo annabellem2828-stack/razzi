@@ -1,4 +1,5 @@
-import { FlatList, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import type { ProfileLayout, ProfilePhoto } from '../lib/types';
 import { colors } from './ui';

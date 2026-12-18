@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { VideoClip } from '../components/Video';
@@ -33,7 +34,7 @@ export default function Review() {
       {isVideo ? (
         <VideoClip uri={params.uri} durationMs={Number(params.durationMs) || undefined} style={StyleSheet.absoluteFill} />
       ) : (
-        <Image source={{ uri: params.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={{ uri: params.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
       )}
       <SafeAreaView style={s.overlay} pointerEvents="box-none">
         <View style={s.top} pointerEvents="box-none">

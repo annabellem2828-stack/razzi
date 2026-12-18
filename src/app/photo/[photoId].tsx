@@ -6,7 +6,6 @@ import {
   Alert,
   Animated,
   Easing,
-  Image,
   PanResponder,
   Pressable,
   ScrollView,
@@ -16,6 +15,7 @@ import {
   Platform,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Caption } from '../../components/Caption';
 import { Body, colors, ErrorText } from '../../components/ui';

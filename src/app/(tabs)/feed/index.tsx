@@ -5,7 +5,6 @@ import {
   Animated,
   Easing,
   FlatList,
-  Image,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 
 import { AccountBadge } from '../../../components/AccountBadge';
 import { Caption } from '../../../components/Caption';

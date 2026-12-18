@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { getAvatarUrl, getProfileStats } from '../lib/api';
 import type { Profile, ProfileStats } from '../lib/types';
@@ -46,7 +47,7 @@ export function ProfileHeader({
       <View style={s.top}>
         <View style={s.avatar}>
           {avatar ? (
-            <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+            <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} />
           ) : null}
         </View>
         <View style={{ flex: 1, gap: 2 }}>

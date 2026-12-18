@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
-  type ImageSourcePropType,
+  useWindowDimensions,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,6 +12,8 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
@@ -57,7 +58,7 @@ const SLIDES = [
 ];
 
 /** The welcome screen's photo wall: three straight, staggered columns. */
-const WALL: { photos: ImageSourcePropType[]; ratio: number; offset: number }[] = [
+const WALL: { photos: number[]; ratio: number; offset: number }[] = [
   {
     photos: [
       require('../../assets/welcome/snow.jpg'),
@@ -92,6 +93,9 @@ type Step = 'welcome' | 0 | 1 | 2 | 'signup' | 'login' | 'verify';
 export default function SignIn() {
   useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
   const [step, setStep] = useState<Step>('welcome');
+  const { width: screenW } = useWindowDimensions();
+  // Three columns across the full screen width, 12 padding each side, 8 between.
+  const colW = Math.floor((screenW - 24 - 16) / 3);
   const [firstName, setFirstName] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [username, setUsername] = useState('');
@@ -164,9 +168,9 @@ export default function SignIn() {
           <View style={s.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={s.columns}>
               {WALL.map((col, i) => (
-                <View key={i} style={[s.column, { marginTop: col.offset }]}>
+                <View key={i} style={[s.column, { width: colW, marginTop: col.offset }]}>
                   {col.photos.map((src, j) => (
-                    <Image key={j} source={src} style={[s.wallPhoto, { aspectRatio: col.ratio }]} resizeMode="cover" />
+                    <Image key={j} source={src} style={[s.wallPhoto, { width: colW, height: Math.round(colW / col.ratio) }]} contentFit="cover" />
                   ))}
                 </View>
               ))}
@@ -202,7 +206,7 @@ export default function SignIn() {
           </View>
           <View style={s.obPhotoWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={s.obPhoto}>
-              <Image source={sl.photo} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              <Image source={sl.photo} style={StyleSheet.absoluteFill} contentFit="cover" />
               <Text style={s.obTag}>
                 @{sl.who} <Text style={{ fontWeight: '400' }}>by</Text> @{sl.by}
               </Text>
@@ -296,11 +300,11 @@ export default function SignIn() {
 /** Fades the bottom of the photo wall into the background. */
 function LinearFade() {
   return (
-    <View pointerEvents="none" style={s.fade}>
-      {[0.15, 0.35, 0.6, 0.85, 1].map((o, i) => (
-        <View key={i} style={{ flex: 1, backgroundColor: CREAM, opacity: o }} />
-      ))}
-    </View>
+    <LinearGradient
+      pointerEvents="none"
+      colors={['rgba(245,242,238,0)', CREAM]}
+      style={s.fade}
+    />
   );
 }
 
@@ -370,9 +374,9 @@ const s = StyleSheet.create({
   script: { fontFamily: SERIF_ITALIC, fontSize: 30, lineHeight: 33, color: LILAC, marginTop: 6, marginLeft: 4 },
   collage: { flex: 1, marginHorizontal: -30, marginVertical: 20, overflow: 'hidden' },
   columns: { flexDirection: 'row', gap: 8, paddingHorizontal: 12 },
-  column: { flex: 1, gap: 8 },
-  wallPhoto: { width: '100%', borderRadius: 12, backgroundColor: '#2A2724' },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
+  column: { gap: 8 },
+  wallPhoto: { borderRadius: 12, backgroundColor: '#2A2724' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90 },
   photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
   big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
   bigText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },

@@ -1,7 +1,8 @@
 import { Asset, usePermissions } from 'expo-media-library';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
 import { formatCountdown, getRecentPhotos, msLeft, NotFreshError, prepareCameraRollPhoto, type RecentPhoto } from '../lib/freshness';
