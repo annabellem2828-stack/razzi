@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -24,6 +23,8 @@ import { useMyId } from '../../lib/auth';
 import { getPhotoList } from '../../lib/photoNav';
 import type { ProfilePhoto } from '../../lib/types';
 import { VideoClip } from '../../components/Video';
+import { Icon } from '../../components/Icon';
+import { haptics } from '../../lib/haptics';
 
 /**
  * One photo from a profile, on its own: who's in it, who took it, likes, comments
@@ -124,6 +125,7 @@ export default function PhotoScreen() {
   }
 
   async function toggleLike() {
+    haptics.success();
     const was = likes;
     const next = { likes: was.likes + (was.likedByMe ? -1 : 1), likedByMe: !was.likedByMe };
     setLikes(next);
@@ -136,6 +138,7 @@ export default function PhotoScreen() {
   }
 
   async function toggleSave() {
+    haptics.tap();
     const next = !saved;
     setSavedState(next);
     try {
@@ -163,7 +166,7 @@ export default function PhotoScreen() {
             photo.subject.id === myId
               ? () => (
                   <Pressable onPress={openMenu} accessibilityRole="button" accessibilityLabel="More options" hitSlop={10}>
-                    <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
+                    <Icon name="ellipsis-horizontal" size={22} color={colors.text} />
                   </Pressable>
                 )
               : undefined,
@@ -189,7 +192,7 @@ export default function PhotoScreen() {
         {photo.mediaType === 'video' && photo.videoUrl ? (
           <VideoClip key={photo.photoId} uri={photo.videoUrl} durationMs={photo.durationMs} style={StyleSheet.absoluteFill} />
         ) : photo.imageUrl ? (
-          <Image source={{ uri: photo.imageUrl }} style={StyleSheet.absoluteFill} />
+          <Image transition={180} source={{ uri: photo.imageUrl }} style={StyleSheet.absoluteFill} />
         ) : null}
       </View>
       <View style={s.actions}>
@@ -201,7 +204,7 @@ export default function PhotoScreen() {
           accessibilityHint="Hold to see who liked it"
           hitSlop={8}
           style={s.action}>
-          <Ionicons name={likes.likedByMe ? 'heart' : 'heart-outline'} size={26} color={likes.likedByMe ? '#E0457B' : colors.text} />
+          <Icon name={likes.likedByMe ? 'heart' : 'heart-outline'} size={26} color={likes.likedByMe ? '#E0457B' : colors.text} />
         </Pressable>
         <Pressable
           onPress={() => router.push(`/comments/${photoId}`)}
@@ -209,7 +212,7 @@ export default function PhotoScreen() {
           accessibilityLabel="Comments"
           hitSlop={8}
           style={s.action}>
-          <Ionicons name="chatbubble-outline" size={24} color={colors.text} />
+          <Icon name="chatbubble-outline" size={24} color={colors.text} />
         </Pressable>
         <Pressable
           onPress={toggleSave}
@@ -217,7 +220,7 @@ export default function PhotoScreen() {
           accessibilityLabel={saved ? 'Unsave' : 'Save'}
           hitSlop={8}
           style={[s.action, { marginLeft: 'auto' }]}>
-          <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={24} color={colors.text} />
+          <Icon name={saved ? 'bookmark' : 'bookmark-outline'} size={24} color={colors.text} />
         </Pressable>
       </View>
       <Caption people={[photo.subject]} caption={photo.caption} />

@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -30,6 +29,8 @@ import {
 import { useMyId } from '../../../lib/auth';
 import type { ProfilePhoto } from '../../../lib/types';
 import { PlayMark, VideoClip } from '../../../components/Video';
+import { Icon } from '../../../components/Icon';
+import { haptics } from '../../../lib/haptics';
 
 type Page = 'razzin' | 'following' | 'friends';
 const PAGES: { value: Page; label: string }[] = [
@@ -173,6 +174,7 @@ export default function Feed() {
   );
 
   async function toggleSave(photoId: string) {
+    haptics.tap();
     const was = saved.has(photoId);
     const next = new Set(saved);
     if (was) next.delete(photoId);
@@ -187,6 +189,7 @@ export default function Feed() {
   }
 
   async function toggleLike(photoId: string) {
+    haptics.success();
     const was = likes[photoId] ?? { likes: 0, likedByMe: false };
     const next = { likes: was.likes + (was.likedByMe ? -1 : 1), likedByMe: !was.likedByMe };
     setLikes((cur) => ({ ...cur, [photoId]: next })); // show it at once
@@ -256,7 +259,7 @@ export default function Feed() {
               <View style={s.tile}>
                 <Pressable onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
                   <View>
-                    {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={s.tileImage} /> : <View style={s.tileImage} />}
+                    {item.imageUrl ? <Image transition={180} source={{ uri: item.imageUrl }} style={s.tileImage} /> : <View style={s.tileImage} />}
                     {item.mediaType === 'video' ? <PlayMark /> : null}
                   </View>
                 </Pressable>
@@ -294,7 +297,7 @@ export default function Feed() {
               {item.mediaType === 'video' && item.videoUrl ? (
                 <VideoClip uri={item.videoUrl} durationMs={item.durationMs} style={s.image} />
               ) : item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} style={s.image} />
+                <Image transition={180} source={{ uri: item.imageUrl }} style={s.image} />
               ) : null}
               <View style={s.actions}>
                 {/* Like counts are hidden: press and hold the heart to see who liked it. */}
@@ -309,7 +312,7 @@ export default function Feed() {
                   onLongPress={() => router.push(`/likes/${item.photoId}`)}
                   delayLongPress={400}
                   style={s.action}>
-                  <Ionicons
+                  <Icon
                     name={e.likedByMe ? 'heart' : 'heart-outline'}
                     size={26}
                     color={e.likedByMe ? colors.accent : colors.text}
@@ -321,7 +324,7 @@ export default function Feed() {
                   accessibilityLabel="Comments"
                   onPress={() => router.push(`/comments/${item.photoId}`)}
                   style={s.action}>
-                  <Ionicons name="chatbubble-outline" size={24} color={colors.text} />
+                  <Icon name="chatbubble-outline" size={24} color={colors.text} />
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -329,7 +332,7 @@ export default function Feed() {
                   accessibilityState={{ selected: saved.has(item.photoId) }}
                   onPress={() => toggleSave(item.photoId)}
                   style={[s.action, { marginLeft: 'auto' }]}>
-                  <Ionicons
+                  <Icon
                     name={saved.has(item.photoId) ? 'bookmark' : 'bookmark-outline'}
                     size={23}
                     color={saved.has(item.photoId) ? colors.accent : colors.text}
@@ -352,7 +355,7 @@ const s = StyleSheet.create({
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },
   by: { color: colors.accent, fontWeight: '700', fontSize: 14 },
   header: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
-  image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.card },
+  image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 22, backgroundColor: colors.card },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pagerClip: { overflow: 'hidden', marginBottom: 12 },
   pager: { flexDirection: 'row' },
@@ -360,7 +363,7 @@ const s = StyleSheet.create({
   pagerOn: { color: colors.text, fontWeight: '800', fontSize: 18 },
   pagerOff: { color: '#A9ABB2', fontWeight: '600', fontSize: 14 },
   tile: { flex: 1, gap: 4, marginBottom: 6 },
-  tileImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: 12, backgroundColor: colors.card },
+  tileImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: 16, backgroundColor: colors.card },
   tileWho: { color: colors.text, fontWeight: '800', fontSize: 13, flexShrink: 1 },
   tileCaption: { color: colors.text, fontSize: 12, lineHeight: 16 },
   tileBy: { color: colors.accent, fontWeight: '700', fontSize: 12 },

@@ -47,7 +47,7 @@ export function ProfileHeader({
       <View style={s.top}>
         <View style={s.avatar}>
           {avatar ? (
-            <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} />
+            <Image transition={180} source={{ uri: avatar }} style={StyleSheet.absoluteFill} />
           ) : null}
         </View>
         <View style={{ flex: 1, gap: 2 }}>
@@ -91,7 +91,7 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
   // A rounded square as tall as the name, counts and buttons beside it.
   avatar: { aspectRatio: 1, minHeight: 76, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.primary },
-  name: { color: colors.text, fontSize: 22, fontWeight: '800' },
+  name: { color: colors.text, fontSize: 30, fontFamily: 'InstrumentSerif_400Regular', lineHeight: 34 },
   muted: { color: colors.muted, fontSize: 14 },
   counts: { flexDirection: 'row', gap: 14, marginTop: 4 },
   count: { color: colors.text, fontWeight: '800' },

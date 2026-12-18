@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { haptics } from '../lib/haptics';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 // White base with very light purple accents. Text colours pass WCAG AA.
@@ -18,6 +19,12 @@ export const colors = {
   accentText: '#4B3B7A',
   danger: '#B3261E',
 };
+
+/** Razzi's serif (loaded in the root layout). Used for titles, names and headers. */
+export const fonts = { serif: 'InstrumentSerif_400Regular', serifItalic: 'InstrumentSerif_400Regular_Italic' };
+
+/** Header title style shared by every stack and tab header. */
+export const headerTitleStyle = { fontFamily: fonts.serif, fontSize: 26, color: colors.text };
 
 /** A padded page. safeTop keeps it clear of the clock on screens with no header. */
 export function Screen({ children, safeTop }: { children: ReactNode; safeTop?: boolean }) {
@@ -57,9 +64,15 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
       disabled={disabled || busy}
-      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: bg, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+      ]}>
       {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>}
     </Pressable>
   );
@@ -83,17 +96,17 @@ export function Loading() {
 }
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, padding: 16, gap: 12 },
-  title: { color: colors.text, fontSize: 28, fontWeight: '800' },
+  screen: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 },
+  title: { color: colors.text, fontSize: 36, fontFamily: 'InstrumentSerif_400Regular', lineHeight: 40 },
   body: { color: colors.text, fontSize: 16, lineHeight: 22 },
-  button: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: 18, alignItems: 'center' },
-  buttonText: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  button: { borderRadius: 18, paddingVertical: 15, paddingHorizontal: 18, alignItems: 'center' },
+  buttonText: { color: colors.text, fontSize: 16, fontWeight: '600', letterSpacing: 0.2 },
   field: {
     backgroundColor: colors.card,
     color: colors.text,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     fontSize: 16,
   },
   error: { color: colors.danger, fontSize: 14 },

@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { VideoClip } from '../components/Video';
 import { formatCountdown, msLeft } from '../lib/freshness';
+import { Icon } from '../components/Icon';
 
 /** Look at the photo or video you just took or picked, then go on to tag people. */
 export default function Review() {
@@ -34,12 +34,12 @@ export default function Review() {
       {isVideo ? (
         <VideoClip uri={params.uri} durationMs={Number(params.durationMs) || undefined} style={StyleSheet.absoluteFill} />
       ) : (
-        <Image source={{ uri: params.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image transition={180} source={{ uri: params.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
       )}
       <SafeAreaView style={s.overlay} pointerEvents="box-none">
         <View style={s.top} pointerEvents="box-none">
           <Pressable onPress={() => router.back()} style={s.round} accessibilityRole="button" accessibilityLabel={retakeLabel} hitSlop={6}>
-            <Ionicons name="close" size={24} color="#fff" />
+            <Icon name="close" size={24} color="#fff" />
           </Pressable>
           <View style={s.pill}>
             <Text style={s.pillText}>{left > 0 ? `${formatCountdown(left)} left to send` : 'Too late to send'}</Text>
@@ -55,7 +55,7 @@ export default function Review() {
             style={[s.tag, left <= 0 && { opacity: 0.5 }]}
             accessibilityRole="button">
             <Text style={s.tagText}>Tag people</Text>
-            <Ionicons name="arrow-forward" size={22} color="#1C1C1C" style={s.tagArrow} />
+            <Icon name="arrow-forward" size={22} color="#1C1C1C" style={s.tagArrow} />
           </Pressable>
         </View>
       </SafeAreaView>

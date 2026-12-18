@@ -171,7 +171,7 @@ export default function Settings() {
 const s = StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 14, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 52 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.line },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   title: { color: colors.text, fontWeight: '700', fontSize: 15 },
   note: { color: colors.muted, fontSize: 13, marginTop: 2 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.accent },

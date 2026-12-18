@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
@@ -22,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '../components/ui';
 import { supabase } from '../lib/supabase';
+import { Icon } from '../components/Icon';
 
 const INK = '#1C1C1C';
 const CREAM = '#F5F2EE';
@@ -171,7 +171,7 @@ export default function SignIn() {
               {WALL.map((col, i) => (
                 <View key={i} style={[s.column, { width: colW, marginTop: col.offset }]}>
                   {col.photos.map((src, j) => (
-                    <Image key={j} source={src} style={[s.wallPhoto, { width: colW, height: Math.round(colW / col.ratio) }]} contentFit="cover" />
+                    <Image transition={180} key={j} source={src} style={[s.wallPhoto, { width: colW, height: Math.round(colW / col.ratio) }]} contentFit="cover" />
                   ))}
                 </View>
               ))}
@@ -196,7 +196,7 @@ export default function SignIn() {
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Back">
-              <Ionicons name="arrow-back" size={24} color={INK} />
+              <Icon name="arrow-back" size={24} color={INK} />
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Step ${step + 1} of 3`}>
               {SLIDES.map((_, i) => (
@@ -207,7 +207,7 @@ export default function SignIn() {
           </View>
           <View style={s.obPhotoWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={s.obPhoto}>
-              <Image source={sl.photo} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <Image transition={180} source={sl.photo} style={StyleSheet.absoluteFill} contentFit="cover" />
               <Text style={s.obTag}>
                 @{sl.who} <Text style={{ fontWeight: '400' }}>by</Text> @{sl.by}
               </Text>
@@ -232,7 +232,7 @@ export default function SignIn() {
             accessibilityRole="button"
             accessibilityLabel="Back"
             style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
-            <Ionicons name="arrow-back" size={24} color={INK} />
+            <Icon name="arrow-back" size={24} color={INK} />
           </Pressable>
 
           {step === 'signup' ? (
@@ -262,7 +262,7 @@ export default function SignIn() {
                 accessibilityState={{ checked: agreed }}
                 style={s.agreeRow}>
                 <View style={[s.box, agreed && s.boxOn]}>
-                  {agreed ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}
+                  {agreed ? <Icon name="checkmark" size={16} color="#fff" /> : null}
                 </View>
                 <Text style={s.agreeText}>
                   I’m 13 or older and agree to the{' '}
@@ -322,7 +322,7 @@ function Big({ label, onPress, busy, disabled }: { label: string; onPress: () =>
       ) : (
         <>
           <Text style={s.bigText}>{label}</Text>
-          <Ionicons name="arrow-forward" size={22} color="#FFFFFF" style={s.bigArrow} />
+          <Icon name="arrow-forward" size={22} color="#FFFFFF" style={s.bigArrow} />
         </>
       )}
     </Pressable>

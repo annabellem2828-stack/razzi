@@ -1,7 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Icon } from './Icon';
 
 /** "0:09" */
 export function formatDuration(ms: number | null | undefined): string {
@@ -42,7 +42,7 @@ export function VideoClip({
       accessibilityLabel={muted ? 'Turn sound on' : 'Turn sound off'}>
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       <View style={s.corner} pointerEvents="none">
-        <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={13} color="#fff" />
+        <Icon name={muted ? 'volume-mute' : 'volume-high'} size={13} color="#fff" />
         {durationMs ? <Text style={s.cornerText}>{formatDuration(durationMs)}</Text> : null}
       </View>
     </Pressable>
@@ -57,7 +57,7 @@ export function PlayMark({ size = 'small' }: { size?: 'small' | 'large' }) {
       pointerEvents="none"
       style={[s.mark, big ? s.markLarge : s.markSmall]}
       accessibilityLabel="Video">
-      <Ionicons name="play" size={big ? 22 : 11} color="#fff" style={{ marginLeft: big ? 3 : 1 }} />
+      <Icon name="play" size={big ? 22 : 11} color="#fff" style={{ marginLeft: big ? 3 : 1 }} />
     </View>
   );
 }

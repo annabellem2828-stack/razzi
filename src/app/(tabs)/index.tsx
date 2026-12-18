@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, useCameraPermissions, useMicrophonePermissions, type CameraType } from 'expo-camera';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -8,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Body, Button, colors, Screen, Title } from '../../components/ui';
 import { formatDuration } from '../../components/Video';
 import { MAX_VIDEO_SECONDS } from '../../lib/upload';
+import { Icon } from '../../components/Icon';
+import { haptics } from '../../lib/haptics';
 
 /** The home screen: the Razzi camera. */
 export default function CameraScreen() {
@@ -41,6 +42,7 @@ export default function CameraScreen() {
 
   async function snap() {
     if (!camera.current || busy) return;
+    haptics.snap();
     setBusy(true);
     try {
       const takenAt = Date.now();
@@ -111,7 +113,7 @@ export default function CameraScreen() {
             accessibilityRole="button"
             accessibilityLabel="Flip camera"
             hitSlop={6}>
-            <Ionicons name="sync-outline" size={24} color="#fff" />
+            <Icon name="sync-outline" size={24} color="#fff" />
           </Pressable>
         </View>
         <View style={{ gap: 14 }}>

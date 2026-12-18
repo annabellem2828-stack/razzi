@@ -1,8 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from './ui';
+import { Icon, type IconName } from './Icon';
 
 /**
  * Two or three tabs in a rounded pill. Each shows its label, or, when given an
@@ -13,7 +13,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
 }: {
-  options: { value: T; label: string; icon?: ComponentProps<typeof Ionicons>['name']; count?: number | string }[];
+  options: { value: T; label: string; icon?: IconName; count?: number | string }[];
   value: T;
   onChange: (v: T) => void;
 }) {
@@ -31,7 +31,7 @@ export function Segmented<T extends string>({
             style={[s.item, on && s.itemOn]}>
             {o.icon ? (
               <View style={s.iconRow}>
-                <Ionicons name={o.icon} size={17} color={on ? colors.primaryText : colors.muted} />
+                <Icon name={o.icon} size={17} color={on ? colors.primaryText : colors.muted} />
                 {/* No number at all when there are none (or while loading). */}
                 {o.count ? <Text style={[s.count, on && { color: colors.primaryText }]}>{o.count}</Text> : null}
               </View>

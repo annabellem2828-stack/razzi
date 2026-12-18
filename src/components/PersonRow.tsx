@@ -42,7 +42,7 @@ export function PersonRow({
       {/* Rounded square, like profile pictures everywhere else; initial until a picture is set. */}
       <View style={s.dot}>
         {avatar ? (
-          <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} />
+          <Image transition={180} source={{ uri: avatar }} style={StyleSheet.absoluteFill} />
         ) : (
           <Text style={s.initial}>{(person.display_name || person.username).slice(0, 1).toUpperCase()}</Text>
         )}

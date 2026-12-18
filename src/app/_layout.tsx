@@ -1,8 +1,14 @@
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 
 import { backArrow } from '../components/BackArrow';
-import { colors, Loading } from '../components/ui';
+import { colors, headerTitleStyle, Loading } from '../components/ui';
+
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 import { AuthProvider, useAuth } from '../lib/auth';
 
 function RootStack() {
@@ -17,6 +23,8 @@ function RootStack() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.text,
+        headerTitleStyle,
+        headerShadowVisible: false,
         headerLeft: backArrow,
         contentStyle: { backgroundColor: colors.bg },
       }}>
@@ -50,6 +58,12 @@ function RootStack() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
+  const fontsReady = fontsLoaded || !!fontError;
+  useEffect(() => {
+    if (fontsReady) void SplashScreen.hideAsync().catch(() => {});
+  }, [fontsReady]);
+  if (!fontsReady) return null;
   return (
     <AuthProvider>
       <StatusBar style="dark" />

@@ -24,6 +24,7 @@ import {
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 import { VideoClip } from '../../components/Video';
+import { haptics } from '../../lib/haptics';
 
 /** Follow requests, people to follow back, photos of me waiting for approval, and decline updates. */
 export default function Inbox() {
@@ -52,6 +53,7 @@ export default function Inbox() {
   );
 
   async function run(key: string, fn: () => Promise<unknown>) {
+    haptics.tap();
     setBusy(key);
     setError(null);
     try {
@@ -124,7 +126,7 @@ export default function Inbox() {
             {item.mediaType === 'video' && item.videoUrl ? (
               <VideoClip uri={item.videoUrl} durationMs={item.durationMs} style={s.image} />
             ) : item.imageUrl ? (
-              <Image source={{ uri: item.imageUrl }} style={s.image} />
+              <Image transition={180} source={{ uri: item.imageUrl }} style={s.image} />
             ) : null}
             <Text style={s.by}>Taken by @{item.photographer.username}</Text>
             {item.caption ? <Caption people={[item.subject]} caption={item.caption} /> : null}

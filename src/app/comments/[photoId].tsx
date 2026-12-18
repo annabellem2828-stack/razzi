@@ -96,5 +96,5 @@ export default function Comments() {
 const s = StyleSheet.create({
   text: { color: colors.text, fontSize: 15, lineHeight: 21 },
   name: { fontWeight: '800' },
-  bar: { padding: 12, paddingBottom: 28, borderTopWidth: 1, borderTopColor: colors.line, gap: 6 },
+  bar: { padding: 12, paddingBottom: 28, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, gap: 6 },
 });

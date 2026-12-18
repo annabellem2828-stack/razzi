@@ -21,6 +21,7 @@ import {
 import { useMyId } from '../../lib/auth';
 import type { Message, Profile, ProfilePhoto, Relationship } from '../../lib/types';
 import { VideoClip } from '../../components/Video';
+import { haptics } from '../../lib/haptics';
 
 /** A one-to-one chat. Razzis they took of you show up here to approve. Long-press your own message to unsend it. */
 export default function Chat() {
@@ -85,6 +86,7 @@ export default function Chat() {
   }
 
   async function decide(photo: ProfilePhoto, decision: 'approved' | 'declined') {
+    if (decision === 'approved') haptics.success();
     setDeciding(photo.photoId);
     setError(null);
     try {
@@ -187,7 +189,7 @@ export default function Chat() {
                 {r.mediaType === 'video' && r.videoUrl ? (
                   <VideoClip uri={r.videoUrl} durationMs={r.durationMs} style={s.razziImage} />
                 ) : r.imageUrl ? (
-                  <Image source={{ uri: r.imageUrl }} style={s.razziImage} />
+                  <Image transition={180} source={{ uri: r.imageUrl }} style={s.razziImage} />
                 ) : null}
                 {r.caption ? <Text style={s.infoLine}>{r.caption}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -249,7 +251,7 @@ const s = StyleSheet.create({
     gap: 8,
     padding: 12,
     paddingBottom: 28,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
   },
 });

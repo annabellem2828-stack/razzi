@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet } from 'react-native';
@@ -11,6 +10,7 @@ import { setPhotoList } from '../../lib/photoNav';
 import { decidePhoto, getProfilePhotos, getTakenBy } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
+import { Icon } from '../../components/Icon';
 
 type Section = 'of' | 'by';
 
@@ -87,7 +87,7 @@ export default function MyProfile() {
                   accessibilityLabel="Settings"
                   onPress={() => router.push('/settings')}
                   style={s.gear}>
-                  <Ionicons name="settings-outline" size={22} color={colors.accentText} />
+                  <Icon name="settings-outline" size={22} color={colors.accentText} />
                 </Pressable>
               }>
               {(stats) => (

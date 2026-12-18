@@ -107,10 +107,10 @@ function Thumb({ id }: { id: string }) {
     };
   }, [id]);
   if (!uri) return null;
-  return <Image source={{ uri }} style={StyleSheet.absoluteFill} />;
+  return <Image transition={180} source={{ uri }} style={StyleSheet.absoluteFill} />;
 }
 
 const s = StyleSheet.create({
-  tile: { backgroundColor: colors.card, borderRadius: 8, overflow: 'hidden', justifyContent: 'flex-end' },
+  tile: { backgroundColor: colors.card, borderRadius: 14, overflow: 'hidden', justifyContent: 'flex-end' },
   left: { color: '#fff', fontWeight: '800', padding: 6, textShadowColor: '#000', textShadowRadius: 3 },
 });

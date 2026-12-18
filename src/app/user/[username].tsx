@@ -1,6 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
 
@@ -21,6 +20,7 @@ import {
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { Profile, ProfilePhoto } from '../../lib/types';
+import { Icon, type IconName } from '../../components/Icon';
 
 type Section = 'of' | 'by';
 
@@ -193,7 +193,7 @@ function IconButton({
   onPress,
   disabled,
 }: {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -208,15 +208,14 @@ function IconButton({
       style={({ pressed }) => ({
         width: 40,
         height: 26,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#CFCFD4', // neutral grey
-        backgroundColor: pressed ? colors.accentSoft : colors.bg,
+        borderRadius: 13,
+        backgroundColor: colors.accentSoft,
+        transform: [{ scale: pressed ? 0.94 : 1 }],
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.5 : 1,
       })}>
-      <Ionicons name={icon} size={15} color={colors.text} />
+      <Icon name={icon} size={15} color={colors.text} />
     </Pressable>
   );
 }

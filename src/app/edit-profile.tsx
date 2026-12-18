@@ -67,7 +67,7 @@ export default function EditProfile() {
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
       <View style={s.pictureRow}>
         <Pressable accessibilityRole="button" accessibilityLabel="Choose profile picture" onPress={pick} style={s.avatar}>
-          {shown ? <Image source={{ uri: shown }} style={StyleSheet.absoluteFill} /> : null}
+          {shown ? <Image transition={180} source={{ uri: shown }} style={StyleSheet.absoluteFill} /> : null}
         </Pressable>
         <View style={{ gap: 8 }}>
           <Button label={shown ? 'Change picture' : 'Choose picture'} kind="secondary" onPress={pick} />

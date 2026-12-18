@@ -81,7 +81,7 @@ export default function Send() {
         {isVideo ? (
           <VideoClip uri={params.uri} durationMs={durationMs} style={s.preview} />
         ) : (
-          <Image source={{ uri: params.uri }} style={s.preview} />
+          <Image transition={180} source={{ uri: params.uri }} style={s.preview} />
         )}
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[s.timer, expired && { color: colors.danger }]}>

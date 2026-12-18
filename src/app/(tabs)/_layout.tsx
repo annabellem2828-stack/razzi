@@ -1,26 +1,26 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Tabs } from 'expo-router/tabs';
 import { Text, View } from 'react-native';
 
-import { colors } from '../../components/ui';
+import { colors, headerTitleStyle } from '../../components/ui';
+import { haptics } from '../../lib/haptics';
 import { getFollowState, getPendingForMe } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
+import { Icon, type IconName } from '../../components/Icon';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const icon = (name: IconName) =>
   function TabIcon({ focused }: { focused: boolean }) {
     const n = focused ? (name.replace('-outline', '') as IconName) : name;
-    return <Ionicons name={n} size={24} color={focused ? colors.accent : colors.muted} />;
+    return <Icon name={n} size={24} color={focused ? colors.accent : colors.muted} />;
   };
 
 /** Approve tab icon: the number waiting inside a circle, or a check mark when nothing is waiting. */
 function approveIcon(count: number) {
   return function ApproveIcon({ focused }: { focused: boolean }) {
     const c = focused ? colors.accent : colors.muted;
-    if (!count) return <Ionicons name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={24} color={c} />;
+    if (!count) return <Icon name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={24} color={c} />;
     return (
       <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: c, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: c, fontSize: count > 9 ? 9 : 12, fontWeight: '800' }}>{count > 99 ? '99+' : count}</Text>
@@ -51,11 +51,13 @@ export default function TabLayout() {
   const approve = useApproveCount();
   return (
     <Tabs
-      screenListeners={{ focus: approve.refresh }}
+      screenListeners={{ focus: approve.refresh, tabPress: haptics.select }}
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.text,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line },
+        headerTitleStyle,
+        headerShadowVisible: false,
+        tabBarStyle: { backgroundColor: colors.bg, borderTopWidth: 0, elevation: 0, height: 88, paddingTop: 8 },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarShowLabel: false,
