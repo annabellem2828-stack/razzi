@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 // White base with very light purple accents. Text colours pass WCAG AA.
@@ -18,7 +19,15 @@ export const colors = {
   danger: '#B3261E',
 };
 
-export function Screen({ children }: { children: ReactNode }) {
+/** A padded page. safeTop keeps it clear of the clock on screens with no header. */
+export function Screen({ children, safeTop }: { children: ReactNode; safeTop?: boolean }) {
+  if (safeTop) {
+    return (
+      <SafeAreaView edges={['top']} style={styles.screen}>
+        {children}
+      </SafeAreaView>
+    );
+  }
   return <View style={styles.screen}>{children}</View>;
 }
 

@@ -27,11 +27,11 @@ export default function CameraScreen() {
     return () => clearInterval(t);
   }, [recStart]);
 
-  if (!permission) return <Screen>{null}</Screen>;
+  if (!permission) return <Screen safeTop>{null}</Screen>;
 
   if (!permission.granted) {
     return (
-      <Screen>
+      <Screen safeTop>
         <Title>Snap someone</Title>
         <Body muted>Razzi needs your camera to take photos of the people you follow.</Body>
         <Button label="Allow camera" onPress={requestPermission} />
