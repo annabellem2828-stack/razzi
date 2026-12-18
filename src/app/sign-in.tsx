@@ -97,6 +97,7 @@ export default function SignIn() {
   // Three columns across the full screen width, 12 padding each side, 8 between.
   const colW = Math.floor((screenW - 24 - 16) / 3);
   const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -123,14 +124,14 @@ export default function SignIn() {
   }
 
   const usernameOk = /^[a-z0-9_]{3,20}$/.test(username);
-  const canSignUp = firstName.trim().length > 0 && usernameOk && email.includes('@') && password.length >= 8 && agreed;
+  const canSignUp = firstName.trim().length > 0 && lastName.trim().length > 0 && usernameOk && email.includes('@') && password.length >= 8 && agreed;
 
   const signUp = () =>
     run(async () => {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { first_name: firstName.trim(), username, agreed_to_terms_at: new Date().toISOString() } },
+        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), username, agreed_to_terms_at: new Date().toISOString() } },
       });
       if (error) throw error;
       // With email confirmation on, there's no session yet: ask for the code.
@@ -242,6 +243,7 @@ export default function SignIn() {
               </Text>
               <Text style={s.formLede}>let’s get you seen.</Text>
               <Input label="First name" placeholder="What do your friends call you?" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={40} textContentType="givenName" />
+              <Input label="Last name" placeholder="Your last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={40} textContentType="familyName" />
               <Input
                 label="Username"
                 prefix="@"
