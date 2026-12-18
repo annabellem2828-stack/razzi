@@ -75,6 +75,8 @@ button{font-family:inherit;cursor:pointer}
 <button onClick="{{pickSetupPhoto}}" style="align-self: center; background: transparent; border: 0; padding: 0; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 32px">{{setupPhotoCta}}</button>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Name shown on your profile</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 52px"><input value="Jules Rivera" placeholder="Your name" maxlength="40" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; color: #1C1C1C"></span></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Bio</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 52px; padding: 12px 14px"><textarea placeholder="A line about you" maxlength="160" rows="3" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; color: #1C1C1C; resize: none; font-family: inherit"></textarea></span></label>
+<span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Who can see your profile?</span>
+<div style="display: flex; flex-direction: column; gap: 10px"><button onClick="{{setPublic}}" role="radio" style="display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border: 0; border-radius: 16px; background: {{pubBg}}; width: 100%"><span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{pubRing}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{pubDot}}"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #1C1C1C">Public</span><span style="font-size: 13px; line-height: 18px; color: #6B6E66">Anyone can follow you and see the photos you approve.</span></span></button><button onClick="{{setPrivate}}" role="radio" style="display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border: 0; border-radius: 16px; background: {{privBg}}; width: 100%"><span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{privRing}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{privDot}}"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #1C1C1C">Private</span><span style="font-size: 13px; line-height: 18px; color: #6B6E66">You approve who follows you. Only followers see your profile.</span></span></button></div>
 <button onClick="{{skipToApp}}" style="background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Continue</button>
 </div>
 </sc-if>
@@ -683,6 +685,11 @@ class Component extends DCLogic {
       skipToApp: () => s.agreed && this.setState({ screen: 'camera', tab: 'camera' }),
       goSetup: () => s.agreed && this.setState({ screen: 'setup' }),
       setupBack: () => this.setState({ screen: 'signup' }),
+      setPublic: () => this.setState({ setupPrivate: false }),
+      setPrivate: () => this.setState({ setupPrivate: true }),
+      pubBg: s.setupPrivate ? '#FFFFFF' : '#F3EEFC', privBg: s.setupPrivate ? '#F3EEFC' : '#FFFFFF',
+      pubRing: s.setupPrivate ? '#6B6E66' : '#6B55A8', privRing: s.setupPrivate ? '#6B55A8' : '#6B6E66',
+      pubDot: s.setupPrivate ? 'transparent' : '#6B55A8', privDot: s.setupPrivate ? '#6B55A8' : 'transparent',
       pickSetupPhoto: () => this.setState({ setupPhoto: !s.setupPhoto }),
       setupAvatarBg: s.setupPhoto ? 'url(/_blob/efd314dba584793d9f856bef7a808f38)' : '#E4DAF7',
       setupAvatarLabel: s.setupPhoto ? '' : 'Add photo',

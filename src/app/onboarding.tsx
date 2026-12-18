@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, colors, ErrorText, Field } from '../components/ui';
 import { createProfile, updateProfile, uploadAvatar } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
+import { haptics } from '../lib/haptics';
 
 const AVATAR_SIZE = 512;
 
@@ -21,6 +22,7 @@ export default function Onboarding() {
   const [username, setUsername] = useState(meta.username ?? '');
   const [name, setName] = useState(fullName);
   const [bio, setBio] = useState('');
+  const [isPrivate, setIsPrivate] = useState(false);
   const [pickedUri, setPickedUri] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,8 +55,8 @@ export default function Onboarding() {
         const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
         avatarPath = await uploadAvatar(myId, await new File(saved.uri).arrayBuffer());
       }
-      if (avatarPath || bio.trim()) {
-        await updateProfile(myId, { bio: bio.trim() || null, avatar_path: avatarPath });
+      if (avatarPath || bio.trim() || isPrivate) {
+        await updateProfile(myId, { bio: bio.trim() || null, avatar_path: avatarPath, is_private: isPrivate });
       }
       await refreshProfile();
     } catch (e) {
@@ -103,6 +105,34 @@ export default function Onboarding() {
         submitBehavior="blurAndSubmit"
       />
       <Text style={s.counter}>{bio.length}/160</Text>
+      <Text style={s.label}>Who can see your profile?</Text>
+      <View style={{ gap: 10 }}>
+        {(
+          [
+            { value: false, title: 'Public', body: 'Anyone can follow you and see the photos you approve.' },
+            { value: true, title: 'Private', body: 'You approve who follows you. Only followers see your profile.' },
+          ] as const
+        ).map((o) => {
+          const on = isPrivate === o.value;
+          return (
+            <Pressable
+              key={o.title}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                haptics.select();
+                setIsPrivate(o.value);
+              }}
+              style={[s.choice, on && s.choiceOn]}>
+              <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioDot} /> : null}</View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={s.choiceTitle}>{o.title}</Text>
+                <Text style={s.choiceBody}>{o.body}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
       <ErrorText error={error} />
       <Button
         label="Continue"
@@ -129,4 +159,11 @@ const s = StyleSheet.create({
   change: { color: colors.accent, fontWeight: '700', fontSize: 15 },
   label: { color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 4 },
   counter: { color: colors.muted, fontSize: 12, textAlign: 'right' },
+  choice: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: colors.card },
+  choiceOn: { backgroundColor: colors.accentSoft },
+  choiceTitle: { color: colors.text, fontWeight: '700', fontSize: 16 },
+  choiceBody: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: colors.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
 });
