@@ -25,7 +25,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
       <Stack.Protected guard={signedIn && !profile}>
-        <Stack.Screen name="onboarding" options={{ title: 'Pick a username', headerBackVisible: false }} />
+        <Stack.Screen name="onboarding" options={{ title: 'Set up your profile', headerBackVisible: false }} />
       </Stack.Protected>
       <Stack.Protected guard={ready}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

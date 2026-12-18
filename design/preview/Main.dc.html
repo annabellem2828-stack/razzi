@@ -61,8 +61,21 @@ button{font-family:inherit;cursor:pointer}
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Email</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="email" placeholder="you@example.com" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Password</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="password" placeholder="At least 8 characters" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
 <button onClick="{{toggleAgree}}" role="checkbox" aria-checked="{{agreeAria}}" style="display: flex; align-items: flex-start; gap: 12px; background: none; border: 0; padding: 6px 0; text-align: left; color: #1C1C1C; font-size: 14px; line-height: 20px"><span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid #1C1C1C; background: {{agreeBg}}; display: flex; align-items: center; justify-content: center; margin-top: 1px; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>I’m 13 or older and agree to the <u style="font-weight: 600">Terms</u>, <u style="font-weight: 600">Community Rules</u> and <u style="font-weight: 600">Privacy Policy</u>.</span></button>
-<button onClick="{{skipToApp}}" style="opacity: {{createOpacity}}; position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Create my account<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+<button onClick="{{goSetup}}" style="opacity: {{createOpacity}}; position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Create my account<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
 <p style="margin: 4px 0 0; text-align: center; font-size: 15px; color: #1C1C1C">Already on Razzi? <button onClick="{{skipToApp}}" style="background: transparent; border: 0; padding: 0; font-size: 15px; font-weight: 600; color: #1C1C1C; text-decoration: underline">Log in</button></p>
+</div>
+</sc-if>
+
+<sc-if value="{{showSetup}}" hint-placeholder-val="{{ false }}">
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 30px 34px; background: #F5F2EE">
+<button onClick="{{setupBack}}" aria-label="Back" style="align-self: flex-start; background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 42px; line-height: 1; color: #1C1C1C">Set up your <span style="font-style: italic">profile</span><span style="color: #A99BCB">.</span></p>
+<p style="margin: 2px 0 6px; font-size: 15px; line-height: 21px; color: #6B6E66">This is how friends will see you. You can change any of it later.</p>
+<button onClick="{{pickSetupPhoto}}" aria-label="Choose profile photo" style="align-self: center; width: 112px; height: 112px; border-radius: 56px; border: 0; padding: 0; background: {{setupAvatarBg}}; background-size: cover; background-position: center; color: #3F3170; font-size: 14px; font-weight: 700">{{setupAvatarLabel}}</button>
+<button onClick="{{pickSetupPhoto}}" style="align-self: center; background: transparent; border: 0; padding: 0; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 32px">{{setupPhotoCta}}</button>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Name shown on your profile</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 52px"><input value="Jules Rivera" placeholder="Your name" maxlength="40" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; color: #1C1C1C"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Bio</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 52px; padding: 12px 14px"><textarea placeholder="A line about you" maxlength="160" rows="3" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; color: #1C1C1C; resize: none; font-family: inherit"></textarea></span></label>
+<button onClick="{{skipToApp}}" style="background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Continue</button>
 </div>
 </sc-if>
 
@@ -656,7 +669,7 @@ class Component extends DCLogic {
         notices: ok ? s.notices : [{ who: p.by, kind: 'me', when: 'now' }, ...s.notices] });
     };
     return {
-      showWelcome: s.screen === 'welcome', showOnboard: s.screen === 'onboard', showSignup: s.screen === 'signup',
+      showWelcome: s.screen === 'welcome', showOnboard: s.screen === 'onboard', showSignup: s.screen === 'signup', showSetup: s.screen === 'setup',
       ob: [
         { num: '01', title: 'Your friends capture you.', body: 'No posting to your own profile. Your friends add the moments they capture of you.' },
         { num: '02', title: 'You decide what stays.', body: 'Every photo comes to you for approval before it appears on your profile.' },
@@ -668,6 +681,12 @@ class Component extends DCLogic {
       obBack: () => (s.obStep || 0) === 0 ? this.setState({ screen: 'welcome' }) : this.setState({ obStep: (s.obStep || 0) - 1 }),
       signupBack: () => this.setState({ screen: 'onboard', obStep: 2 }),
       skipToApp: () => s.agreed && this.setState({ screen: 'camera', tab: 'camera' }),
+      goSetup: () => s.agreed && this.setState({ screen: 'setup' }),
+      setupBack: () => this.setState({ screen: 'signup' }),
+      pickSetupPhoto: () => this.setState({ setupPhoto: !s.setupPhoto }),
+      setupAvatarBg: s.setupPhoto ? 'url(/_blob/efd314dba584793d9f856bef7a808f38)' : '#E4DAF7',
+      setupAvatarLabel: s.setupPhoto ? '' : 'Add photo',
+      setupPhotoCta: s.setupPhoto ? 'Change photo' : 'Upload a profile photo',
       toggleAgree: () => this.setState({ agreed: !s.agreed }),
       agreeAria: s.agreed ? 'true' : 'false', agreeBg: s.agreed ? '#1C1C1C' : 'transparent', createOpacity: s.agreed ? 1 : 0.4,
       showCamera: s.screen === 'camera', showRecent: s.screen === 'recent', showSend: s.screen === 'send', showReview: s.screen === 'review',
