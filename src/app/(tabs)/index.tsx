@@ -1,12 +1,15 @@
 import { CameraView, useCameraPermissions, useMicrophonePermissions, type CameraType } from 'expo-camera';
-import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { Asset, usePermissions as useMediaPermissions } from 'expo-media-library';
+import { Image } from 'expo-image';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, colors, Screen, Title } from '../../components/ui';
 import { formatDuration } from '../../components/Video';
 import { MAX_VIDEO_SECONDS } from '../../lib/upload';
+import { getRecentPhotos } from '../../lib/freshness';
 import { Icon } from '../../components/Icon';
 import { haptics } from '../../lib/haptics';
 
@@ -21,6 +24,23 @@ export default function CameraScreen() {
   const [recStart, setRecStart] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const camera = useRef<CameraView>(null);
+  const [flash, setFlash] = useState(false);
+  const [media] = useMediaPermissions({ granularPermissions: ['photo'] });
+  /** Newest camera-roll photo from the last 5 minutes, shown in the corner thumbnail. */
+  const [latest, setLatest] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!media?.granted) return;
+      let live = true;
+      getRecentPhotos()
+        .then((list) => (list[0] ? new Asset(list[0].id).getUri() : null))
+        .then((u) => live && setLatest(u), () => {});
+      return () => {
+        live = false;
+      };
+    }, [media?.granted]),
+  );
 
   useEffect(() => {
     if (recStart == null) return;
@@ -114,69 +134,137 @@ export default function CameraScreen() {
   const elapsed = recording ? Math.min(now - recStart, MAX_VIDEO_SECONDS * 1000) : 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <CameraView
-        ref={camera}
-        style={StyleSheet.absoluteFill}
-        facing={facing}
-        mode={mode === 'video' ? 'video' : 'picture'}
-      />
-      <SafeAreaView style={s.overlay} edges={['top']}>
-        <View style={s.topRow}>
-          {recording ? (
-            <View style={s.recPill}>
-              <View style={s.recDot} />
-              <Text style={s.recText}>
-                REC · {formatDuration(elapsed)} / {formatDuration(MAX_VIDEO_SECONDS * 1000)}
-              </Text>
-            </View>
-          ) : null}
-          <Pressable
-            onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))}
-            style={s.iconChip}
-            accessibilityRole="button"
-            accessibilityLabel="Flip camera"
-            hitSlop={6}>
-            <Icon name="sync-outline" size={24} color="#fff" />
+    <SafeAreaView style={s.page} edges={['top']}>
+      <View style={s.header}>
+        <View style={{ width: 44 }} />
+        <Text style={s.wordmark}>
+          razzi<Text style={s.wordDot}>.</Text>
+        </Text>
+        <Pressable
+          onPress={() => {
+            haptics.select();
+            setFlash((f) => !f);
+          }}
+          style={[s.round, flash && s.roundOn]}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: flash }}
+          accessibilityLabel="Flash"
+          hitSlop={6}>
+          <Icon name={flash ? 'flash' : 'flash-outline'} size={20} color={flash ? colors.ink : '#fff'} />
+        </Pressable>
+      </View>
+
+      <View style={s.viewfinder}>
+        <CameraView
+          ref={camera}
+          style={StyleSheet.absoluteFill}
+          facing={facing}
+          mode={mode === 'video' ? 'video' : 'picture'}
+          flash={flash ? 'on' : 'off'}
+          enableTorch={flash && mode === 'video'}
+        />
+        {/* Thirds grid and corner marks, like a real viewfinder. */}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <View style={[s.gridV, { left: '33.33%' }]} />
+          <View style={[s.gridV, { left: '66.66%' }]} />
+          <View style={[s.gridH, { top: '33.33%' }]} />
+          <View style={[s.gridH, { top: '66.66%' }]} />
+          <View style={[s.corner, { top: 18, left: 18, borderTopWidth: 2, borderLeftWidth: 2 }]} />
+          <View style={[s.corner, { top: 18, right: 18, borderTopWidth: 2, borderRightWidth: 2 }]} />
+          <View style={[s.corner, { bottom: 18, left: 18, borderBottomWidth: 2, borderLeftWidth: 2 }]} />
+          <View style={[s.corner, { bottom: 18, right: 18, borderBottomWidth: 2, borderRightWidth: 2 }]} />
+        </View>
+        {recording ? (
+          <View style={s.recPill}>
+            <View style={s.recDot} />
+            <Text style={s.recText}>
+              {formatDuration(elapsed)} / {formatDuration(MAX_VIDEO_SECONDS * 1000)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View style={[s.modeRow, recording && { opacity: 0 }]}>
+        {(['photo', 'video'] as const).map((m) => (
+          <Pressable key={m} onPress={() => chooseMode(m)} disabled={recording} hitSlop={8}>
+            <Text style={[s.modeText, mode === m && s.modeOn]}>{m === 'photo' ? 'photo' : 'video'}</Text>
           </Pressable>
-        </View>
-        <View style={{ gap: 14 }}>
-          {mode === 'video' && !recording ? (
-            <Text style={s.hint}>Tap to record, tap again to stop (up to {MAX_VIDEO_SECONDS} seconds)</Text>
-          ) : null}
-          <View style={s.bottomRow}>
-            <Pressable onPress={() => router.push('/recent')} style={[s.chip, recording && { opacity: 0 }]} disabled={recording}>
-              <Text style={s.chipText}>Last 5 min</Text>
-            </Pressable>
-            {mode === 'photo' ? (
-              <Pressable accessibilityLabel="Take photo" onPress={snap} style={[s.shutter, busy && { opacity: 0.5 }]} />
-            ) : (
-              <Pressable
-                accessibilityLabel={recording ? 'Stop recording' : 'Record a video'}
-                onPress={toggleRecording}
-                style={[s.shutter, s.shutterVideo]}>
-                <View style={recording ? s.recSquare : s.recCircle} />
-              </Pressable>
-            )}
-            <View style={{ width: 90 }} />
-          </View>
-          <View style={[s.modeRow, recording && { opacity: 0 }]}>
-            {(['photo', 'video'] as const).map((m) => (
-              <Pressable key={m} onPress={() => chooseMode(m)} disabled={recording} hitSlop={8}>
-                <Text style={[s.modeText, mode === m && s.modeOn]}>{m.toUpperCase()}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      </SafeAreaView>
-    </View>
+        ))}
+      </View>
+      {mode === 'video' && !recording ? (
+        <Text style={s.hint}>Tap to record, tap again to stop (up to {MAX_VIDEO_SECONDS} seconds)</Text>
+      ) : null}
+
+      <View style={s.bottomRow}>
+        <Pressable
+          onPress={() => router.push('/recent')}
+          style={[s.thumb, recording && { opacity: 0 }]}
+          disabled={recording}
+          accessibilityRole="button"
+          accessibilityLabel="Photos from the last 5 minutes">
+          {latest ? (
+            <Image source={{ uri: latest }} style={StyleSheet.absoluteFill} transition={180} />
+          ) : (
+            <Icon name="images-outline" size={22} color="#fff" />
+          )}
+        </Pressable>
+        {mode === 'photo' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Take photo"
+            onPress={snap}
+            style={({ pressed }) => [s.shutter, { transform: [{ scale: pressed ? 0.94 : 1 }] }, busy && { opacity: 0.5 }]}>
+            <View style={s.shutterInner} />
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={recording ? 'Stop recording' : 'Record a video'}
+            onPress={toggleRecording}
+            style={s.shutter}>
+            <View style={recording ? s.recSquare : s.recCircle} />
+          </Pressable>
+        )}
+        <Pressable
+          onPress={() => {
+            haptics.select();
+            setFacing((f) => (f === 'back' ? 'front' : 'back'));
+          }}
+          style={[s.round, s.flip]}
+          accessibilityRole="button"
+          accessibilityLabel="Flip camera"
+          hitSlop={6}>
+          <Icon name="sync-outline" size={22} color="#fff" />
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'space-between', padding: 16 },
-  topRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
+  page: { flex: 1, backgroundColor: '#141414' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 10 },
+  wordmark: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 32, color: '#FFFFFF' },
+  wordDot: { fontFamily: 'InstrumentSerif_400Regular', color: colors.dot },
+  round: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundOn: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
+  flip: { width: 52, height: 52, borderRadius: 26 },
+  viewfinder: { flex: 1, marginHorizontal: 16, borderRadius: 30, overflow: 'hidden', backgroundColor: '#222' },
+  gridV: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.3)' },
+  gridH: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.3)' },
+  corner: { position: 'absolute', width: 26, height: 26, borderColor: '#FFFFFF', borderRadius: 4 },
   recPill: {
+    position: 'absolute',
+    top: 16,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -184,27 +272,42 @@ const s = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    marginRight: 'auto',
   },
   recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF3B30' },
   recText: { color: '#fff', fontWeight: '700', fontVariant: ['tabular-nums'] },
-  hint: { color: '#fff', textAlign: 'center', fontWeight: '600', textShadowColor: '#0008', textShadowRadius: 4 },
-  modeRow: { flexDirection: 'row', justifyContent: 'center', gap: 22, marginBottom: 4 },
-  modeText: { color: 'rgba(255,255,255,0.7)', fontWeight: '700', letterSpacing: 1, fontSize: 13 },
+  modeRow: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: 16 },
+  modeText: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 22, color: 'rgba(255,255,255,0.45)' },
   modeOn: { color: '#FFFFFF' },
-  shutterVideo: { backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  recCircle: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FF3B30' },
-  recSquare: { width: 30, height: 30, borderRadius: 7, backgroundColor: '#FF3B30' },
-  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconChip: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+  hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 6 },
+  bottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 32,
+    paddingTop: 14,
+    paddingBottom: 18,
+  },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#2A2A2A',
+  },
+  shutter: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chip: { backgroundColor: '#0008', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, minWidth: 90, alignItems: 'center' },
-  chipText: { color: '#FFFFFF', fontWeight: '700' },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 5, borderColor: '#fff', backgroundColor: colors.primary },
+  shutterInner: { width: 70, height: 70, borderRadius: 35, backgroundColor: colors.dot },
+  recCircle: { width: 66, height: 66, borderRadius: 33, backgroundColor: '#FF3B30' },
+  recSquare: { width: 32, height: 32, borderRadius: 8, backgroundColor: '#FF3B30' },
 });

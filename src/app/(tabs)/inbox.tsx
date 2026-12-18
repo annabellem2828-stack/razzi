@@ -7,7 +7,8 @@ import { Caption } from '../../components/Caption';
 
 import { PersonRow, SectionLabel, SmallButton } from '../../components/PersonRow';
 import { ShowMore } from '../../components/ShowMore';
-import { Body, Button, colors, ErrorText } from '../../components/ui';
+import { Body, Button, colors, ErrorText, PageTitle } from '../../components/ui';
+import { timeAgo } from '../../lib/time';
 import {
   acceptFollower,
   approvePhoto,
@@ -86,7 +87,9 @@ export default function Inbox() {
   const followBack = follows?.followBack ?? [];
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <PageTitle title="inbox" />
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}>
       <ErrorText error={error} />
 
       <ShowMore
@@ -128,7 +131,12 @@ export default function Inbox() {
             ) : item.imageUrl ? (
               <Image transition={180} source={{ uri: item.imageUrl }} style={s.image} />
             ) : null}
-            <Text style={s.by}>Taken by @{item.photographer.username}</Text>
+            <View style={s.byRow}>
+              <Text style={s.by} onPress={() => router.push(`/user/${item.photographer.username}`)}>
+                taken by <Text style={s.byName}>@{item.photographer.username}</Text>
+              </Text>
+              <Text style={s.when}>{timeAgo(item.takenAt)}</Text>
+            </View>
             {item.caption ? <Caption people={[item.subject]} caption={item.caption} /> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
@@ -153,7 +161,7 @@ export default function Inbox() {
                     disabled={!!busy}
                     accessibilityLabel="More ways to add"
                     style={s.more}>
-                    <Text style={{ color: colors.primaryText, fontWeight: '800' }}>▾</Text>
+                    <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>▾</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -175,12 +183,16 @@ export default function Inbox() {
         )}
       />
     </ScrollView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 12, gap: 10 },
-  image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 10 },
-  by: { color: colors.text, fontWeight: '700' },
-  more: { width: 44, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: '#FBFAF8', borderRadius: 26, padding: 12, gap: 10, borderWidth: 1, borderColor: '#ECE7E0' },
+  image: { width: '100%', aspectRatio: 4 / 5, borderRadius: 18 },
+  byRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 4 },
+  by: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 24, color: colors.ink },
+  byName: { color: colors.accent },
+  when: { color: colors.muted, fontSize: 13 },
+  more: { width: 48, borderRadius: 999, backgroundColor: colors.lilac, alignItems: 'center', justifyContent: 'center' },
 });

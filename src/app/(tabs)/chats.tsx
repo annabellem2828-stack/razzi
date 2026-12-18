@@ -4,7 +4,7 @@ import { FlatList, View } from 'react-native';
 
 import { PersonRow } from '../../components/PersonRow';
 import { Segmented } from '../../components/Segmented';
-import { Body, colors, ErrorText } from '../../components/ui';
+import { Body, colors, ErrorText, PageTitle } from '../../components/ui';
 import { listChats } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ChatSummary } from '../../lib/types';
@@ -27,9 +27,11 @@ export default function Chats() {
   const shown = sort === 'unread' ? (chats ?? []).filter((c) => c.unread) : chats ?? [];
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <PageTitle title="chats" />
     <FlatList
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={{ padding: 16, gap: 4 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 4 }}
       data={shown}
       keyExtractor={(c) => c.other.id}
       refreshing={false}
@@ -70,5 +72,6 @@ export default function Chats() {
         </PersonRow>
       )}
     />
+    </View>
   );
 }

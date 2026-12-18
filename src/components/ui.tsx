@@ -18,6 +18,11 @@ export const colors = {
   accentSoft: '#F3EEFC',
   accentText: '#4B3B7A',
   danger: '#B3261E',
+  /** Solid lilac for the main action ("Add to profile"); white text on it passes AA. */
+  lilac: '#7A64C0',
+  /** The dot after page titles and names. */
+  dot: '#A99BCB',
+  ink: '#1C1C1C',
 };
 
 /** Razzi's serif (loaded in the root layout). Used for titles, names and headers. */
@@ -38,6 +43,21 @@ export function Screen({ children, safeTop }: { children: ReactNode; safeTop?: b
   return <View style={styles.screen}>{children}</View>;
 }
 
+/** Big lowercase italic page title with the lilac dot ("inbox."), clear of the clock. */
+export function PageTitle({ title, right }: { title: string; right?: ReactNode }) {
+  return (
+    <SafeAreaView edges={['top']} style={{ backgroundColor: colors.bg }}>
+      <View style={styles.pageTitleRow}>
+        <Text style={styles.pageTitle} accessibilityRole="header">
+          {title}
+          <Text style={{ fontFamily: 'InstrumentSerif_400Regular', color: colors.dot }}>.</Text>
+        </Text>
+        {right}
+      </View>
+    </SafeAreaView>
+  );
+}
+
 export function Title({ children }: { children: ReactNode }) {
   return <Text style={styles.title}>{children}</Text>;
 }
@@ -55,12 +75,12 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary' | 'danger';
+  kind?: 'primary' | 'secondary' | 'danger' | 'dark';
   disabled?: boolean;
   busy?: boolean;
 }) {
-  const bg = kind === 'primary' ? colors.primary : kind === 'danger' ? colors.danger : colors.accentSoft;
-  const fg = kind === 'primary' ? colors.primaryText : kind === 'danger' ? '#FFFFFF' : colors.accentText;
+  const bg = kind === 'primary' ? colors.lilac : kind === 'danger' ? colors.danger : kind === 'dark' ? colors.ink : 'transparent';
+  const fg = kind === 'secondary' ? colors.text : '#FFFFFF';
   return (
     <Pressable
       accessibilityRole="button"
@@ -72,6 +92,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: bg, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        kind === 'secondary' && styles.outlined,
       ]}>
       {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>}
     </Pressable>
@@ -99,7 +120,10 @@ export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 },
   title: { color: colors.text, fontSize: 36, fontFamily: 'InstrumentSerif_400Regular', lineHeight: 40 },
   body: { color: colors.text, fontSize: 16, lineHeight: 22 },
-  button: { borderRadius: 18, paddingVertical: 15, paddingHorizontal: 18, alignItems: 'center' },
+  outlined: { borderWidth: 1, borderColor: '#D9D3CA' },
+  pageTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
+  pageTitle: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 50, lineHeight: 56, letterSpacing: -1, color: colors.ink },
+  button: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 18, alignItems: 'center' },
   buttonText: { color: colors.text, fontSize: 16, fontWeight: '600', letterSpacing: 0.2 },
   field: {
     backgroundColor: colors.card,

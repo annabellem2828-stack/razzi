@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Tabs } from 'expo-router/tabs';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, headerTitleStyle } from '../../components/ui';
 import { haptics } from '../../lib/haptics';
@@ -10,24 +10,73 @@ import { getFollowState, getPendingForMe } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import { Icon, type IconName } from '../../components/Icon';
 
-const icon = (name: IconName) =>
+/** A tab icon with a small dot under it when its tab is open. */
+const icon = (name: IconName, filled: IconName) =>
   function TabIcon({ focused }: { focused: boolean }) {
-    const n = focused ? (name.replace('-outline', '') as IconName) : name;
-    return <Icon name={n} size={24} color={focused ? colors.accent : colors.muted} />;
+    return (
+      <View style={{ alignItems: 'center', gap: 4, paddingTop: 6 }}>
+        <Icon name={focused ? filled : name} size={24} color={focused ? colors.ink : colors.muted} />
+        <View style={[tab.dot, !focused && { opacity: 0 }]} />
+      </View>
+    );
   };
 
-/** Approve tab icon: the number waiting inside a circle, or a check mark when nothing is waiting. */
-function approveIcon(count: number) {
-  return function ApproveIcon({ focused }: { focused: boolean }) {
-    const c = focused ? colors.accent : colors.muted;
-    if (!count) return <Icon name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={24} color={c} />;
+/** The camera tab: a black circle that stands out, like a shutter. */
+function CameraTabIcon({ focused }: { focused: boolean }) {
+  return (
+    <View style={[tab.camera, focused && tab.cameraOn]}>
+      <Icon name="camera-outline" size={22} color="#FFFFFF" />
+    </View>
+  );
+}
+
+/** Inbox tab: a tray, with a lilac count of what's waiting for you. */
+function inboxIcon(count: number) {
+  return function InboxIcon({ focused }: { focused: boolean }) {
     return (
-      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: c, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c, fontSize: count > 9 ? 9 : 12, fontWeight: '800' }}>{count > 99 ? '99+' : count}</Text>
+      <View style={{ alignItems: 'center', gap: 4, paddingTop: 6 }}>
+        <View>
+          <Icon name={focused ? 'file-tray' : 'file-tray-outline'} size={24} color={focused ? colors.ink : colors.muted} />
+          {count ? (
+            <View style={tab.badge}>
+              <Text style={tab.badgeText}>{count > 99 ? '99+' : count}</Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={[tab.dot, !focused && { opacity: 0 }]} />
       </View>
     );
   };
 }
+
+const tab = StyleSheet.create({
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.lilac },
+  camera: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+    borderWidth: 3,
+    borderColor: colors.bg,
+  },
+  cameraOn: { borderColor: colors.primary },
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -10,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: colors.lilac,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+});
 
 /** Number shown on the Approve tab: follow requests plus photos waiting for you. */
 function useApproveCount() {
@@ -63,15 +112,15 @@ export default function TabLayout() {
         tabBarShowLabel: false,
         sceneStyle: { backgroundColor: colors.bg },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Snap', headerShown: false, tabBarIcon: icon('camera-outline') }} />
-      <Tabs.Screen name="inbox" options={{ title: 'Approve', tabBarIcon: approveIcon(approve.count) }} />
+      <Tabs.Screen name="index" options={{ title: 'Snap', headerShown: false, tabBarIcon: CameraTabIcon }} />
+      <Tabs.Screen name="inbox" options={{ title: 'Inbox', headerShown: false, tabBarIcon: inboxIcon(approve.count) }} />
       <Tabs.Screen
         name="feed"
         // Feed has its own stack, so a profile opened from it stays here when you switch tabs.
-        options={{ title: 'Feed', headerShown: false, tabBarIcon: icon('home-outline') }}
+        options={{ title: 'Feed', headerShown: false, tabBarIcon: icon('home-outline', 'home') }}
       />
-      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('chatbubbles-outline') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('person-outline') }} />
+      <Tabs.Screen name="chats" options={{ title: 'Chats', headerShown: false, tabBarIcon: icon('chatbubble-outline', 'chatbubble') }} />
+      <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('person-outline', 'person') }} />
     </Tabs>
   );
 }

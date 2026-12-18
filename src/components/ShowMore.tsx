@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SectionLabel } from './PersonRow';
 import { colors } from './ui';
@@ -22,22 +22,24 @@ export function ShowMore<T>({
   const shown = open ? items : items.slice(0, 1);
   return (
     <>
-      <SectionLabel>{`${title} · ${items.length}`}</SectionLabel>
+      <View style={s.head}>
+        <SectionLabel>{`${title} · ${items.length}`}</SectionLabel>
+        {items.length > 1 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen((o) => !o)}
+            hitSlop={10}>
+            <Text style={s.moreText}>{open ? 'Show less' : 'See all'}</Text>
+          </Pressable>
+        ) : null}
+      </View>
       {shown.map(render)}
-      {items.length > 1 ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen((o) => !o)}
-          style={s.more}>
-          <Text style={s.moreText}>{open ? 'Show less' : `Show more (${items.length - 1})`}</Text>
-        </Pressable>
-      ) : null}
     </>
   );
 }
 
 const s = StyleSheet.create({
-  more: { alignSelf: 'flex-start', paddingVertical: 8, minHeight: 40, justifyContent: 'center' },
-  moreText: { color: colors.accent, fontWeight: '700', fontSize: 14 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  moreText: { color: colors.accent, fontWeight: '700', fontSize: 15, marginTop: 8 },
 });

@@ -74,8 +74,12 @@ export function SmallButton({
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      style={[s.btn, { backgroundColor: kind === 'primary' ? colors.primary : colors.line, opacity: disabled ? 0.5 : 1 }]}>
-      <Text style={[s.btnText, { color: kind === 'primary' ? colors.primaryText : colors.text }]}>{label}</Text>
+      style={({ pressed }) => [
+        s.btn,
+        kind === 'primary' ? { backgroundColor: colors.ink } : s.btnQuiet,
+        { opacity: disabled ? 0.5 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
+      ]}>
+      <Text style={[s.btnText, { color: kind === 'primary' ? '#FFFFFF' : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -97,26 +101,27 @@ const s = StyleSheet.create({
   },
   plain: { backgroundColor: 'transparent', paddingHorizontal: 0, paddingVertical: 4 },
   dot: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   initial: { color: colors.primaryText, fontWeight: '800' },
-  name: { color: colors.text, fontWeight: '700', fontSize: 15 },
-  muted: { color: colors.muted, fontSize: 13 },
-  btn: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' },
-  btnText: { fontWeight: '700', fontSize: 13 },
+  name: { color: colors.text, fontWeight: '700', fontSize: 16 },
+  muted: { color: colors.muted, fontSize: 14 },
+  btn: { borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center' },
+  btnQuiet: { borderWidth: 1, borderColor: '#D9D3CA' },
+  btnText: { fontWeight: '600', fontSize: 15 },
   section: {
     color: colors.muted,
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 0.7,
+    letterSpacing: 1.4,
     textTransform: 'uppercase',
-    marginTop: 12,
-    marginBottom: 8,
+    marginTop: 18,
+    marginBottom: 10,
   },
 });

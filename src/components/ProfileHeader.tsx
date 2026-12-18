@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { getAvatarUrl, getProfileStats } from '../lib/api';
 import type { Profile, ProfileStats } from '../lib/types';
 import { AccountBadge } from './AccountBadge';
+import { MostRazziedBy } from './MostRazziedBy';
 import { colors } from './ui';
 
 /** Picture, name, follower counts and bio at the top of a profile. */
@@ -84,6 +85,7 @@ export function ProfileHeader({
         {action}
       </View>
       {profile.bio ? <Text style={s.bio}>{profile.bio}</Text> : null}
+      <MostRazziedBy userId={profile.id} reloadKey={reloadKey} />
       {typeof children === 'function' ? children(stats) : children}
     </View>
   );

@@ -15,7 +15,7 @@ import { Image } from 'expo-image';
 
 import { AccountBadge } from '../../../components/AccountBadge';
 import { Caption } from '../../../components/Caption';
-import { Body, colors, ErrorText, Screen } from '../../../components/ui';
+import { Body, colors, ErrorText, PageTitle, Screen } from '../../../components/ui';
 import {
   getEngagement,
   getFeed,
@@ -31,6 +31,7 @@ import type { ProfilePhoto } from '../../../lib/types';
 import { PlayMark, VideoClip } from '../../../components/Video';
 import { Icon } from '../../../components/Icon';
 import { haptics } from '../../../lib/haptics';
+import { timeAgo } from '../../../lib/time';
 
 type Page = 'razzin' | 'following' | 'friends';
 const PAGES: { value: Page; label: string }[] = [
@@ -45,13 +46,6 @@ function slots(current: Page) {
   const at = PAGES.findIndex((p) => p.value === current);
   const n = PAGES.length;
   return [-2, -1, 0, 1, 2].map((k) => ({ k, ...PAGES[(at + k + 2 * n) % n] }));
-}
-
-function timeAgo(iso: string): string {
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (mins < 60) return `${mins}m`;
-  if (mins < 60 * 24) return `${Math.round(mins / 60)}h`;
-  return `${Math.round(mins / 1440)}d`;
 }
 
 /**
@@ -202,6 +196,19 @@ export default function Feed() {
   }
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <PageTitle
+      title="feed"
+      right={
+        <Pressable
+          onPress={() => router.push('/search')}
+          accessibilityLabel="Search people"
+          hitSlop={10}
+          style={({ pressed }) => [s.search, { transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
+          <Icon name="search" size={20} color={colors.ink} />
+        </Pressable>
+      }
+    />
     <Screen>
       <ErrorText error={error} />
       {/* Drag anywhere here, on the page names or the photos, to switch pages. */}
@@ -347,10 +354,12 @@ export default function Feed() {
       </Animated.View>
       </View>
     </Screen>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  search: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FBFAF8', borderWidth: 1, borderColor: '#E6E0D8', alignItems: 'center', justifyContent: 'center' },
   who: { color: colors.text, fontWeight: '800', fontSize: 16 },
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },
   by: { color: colors.accent, fontWeight: '700', fontSize: 14 },

@@ -1,9 +1,7 @@
-import { router, Stack } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Stack } from 'expo-router';
 
 import { backArrow } from '../../../components/BackArrow';
 import { colors, headerTitleStyle } from '../../../components/ui';
-import { Icon } from '../../../components/Icon';
 
 /**
  * The Feed tab's own stack. Profiles opened from the feed stay inside this tab, so
@@ -21,21 +19,7 @@ export default function FeedStack() {
         headerLeft: backArrow,
         contentStyle: { backgroundColor: colors.bg },
       }}>
-      <Stack.Screen
-        name="index"
-        options={{
-          title: 'Feed',
-          headerRight: () => (
-            <Pressable
-              onPress={() => router.push('/search')}
-              accessibilityLabel="Search people"
-              hitSlop={10}
-              style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="search" size={18} color={colors.accentText} />
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Screen name="index" options={{ title: 'Feed', headerShown: false }} />
       <Stack.Screen name="user/[username]" options={{ title: '' }} />
     </Stack>
   );
