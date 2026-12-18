@@ -89,7 +89,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px">
 <sc-if value="{{recording}}" hint-placeholder-val="{{ false }}"><span style="background: #E0453A; color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 12px">● REC · 0:04 / 0:15</span></sc-if>
-<sc-if value="{{videoHint}}" hint-placeholder-val="{{ false }}"><span style="background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 13px; padding: 5px 12px; border-radius: 12px">Hold to record, up to 15 seconds</span></sc-if>
+<sc-if value="{{videoHint}}" hint-placeholder-val="{{ false }}"><span style="background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 13px; padding: 5px 12px; border-radius: 12px">Tap to record, tap again to stop (up to 15 seconds)</span></sc-if>
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%">
 <button onClick="{{goRecent}}" style="background: rgba(0,0,0,.55); color: #fff; border: 0; border-radius: 22px; padding: 12px 14px; font-size: 14px; font-weight: 700; width: 100px; min-height: 44px">Last 5 min</button>
 <button onClick="{{shutterTap}}" onPointerDown="{{recStart}}" onPointerUp="{{recStop}}" onPointerLeave="{{recStop}}" aria-label="{{shutterLabel}}" style="width: 80px; height: 80px; border-radius: 40px; border: 5px solid #fff; background: {{shutterFill}}; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none"><span style="width: {{recDot}}px; height: {{recDot}}px; border-radius: {{recRadius}}px; background: #E0453A"></span></button>
@@ -758,7 +758,7 @@ class Component extends DCLogic {
       modePhoto: () => this.setState({ camMode: 'photo', recording: false }), modeVideo: () => this.setState({ camMode: 'video' }),
       recording: !!s.recording, videoHint: s.camMode === 'video' && !s.recording,
       shutterFill: s.camMode === 'video' ? 'transparent' : '#E4DAF7', recDot: s.camMode === 'video' ? (s.recording ? 26 : 56) : 0, recRadius: s.recording ? 6 : 28,
-      shutterLabel: s.camMode === 'video' ? 'Hold to record video' : 'Take photo',
+      shutterLabel: s.camMode === 'video' ? 'Tap to record video' : 'Take photo',
       sendVideo: !!s.sendVideo, sendNoun: s.sendVideo ? 'video' : 'photo',
       shutterTap: () => { if ((s.camMode || 'photo') === 'photo') this.setState({ screen: 'review', reviewFrom: 'camera', picked: [], left: 300, captionDraft: '', sendVideo: false }); },
       recStart: () => { if (s.camMode === 'video') this.setState({ recording: true }); },
