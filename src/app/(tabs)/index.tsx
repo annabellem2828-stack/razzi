@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions, useMicrophonePermissions, type CameraType } from 'expo-camera';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, colors, Screen, Title } from '../../components/ui';
@@ -35,7 +35,14 @@ export default function CameraScreen() {
       <Screen safeTop>
         <Title>Snap someone</Title>
         <Body muted>Razzi needs your camera to take photos of the people you follow.</Body>
-        <Button label="Allow camera" onPress={requestPermission} />
+        {permission.canAskAgain ? (
+          <Button label="Allow camera" onPress={() => void requestPermission()} />
+        ) : (
+          <>
+            <Body muted>Camera access is turned off for Razzi. Turn on Camera in Razzi's settings, then come back.</Body>
+            <Button label="Open Settings" onPress={() => void Linking.openSettings()} />
+          </>
+        )}
       </Screen>
     );
   }
@@ -56,9 +63,14 @@ export default function CameraScreen() {
   async function startRecording() {
     if (!camera.current || busy || recStart != null) return;
     if (!mic?.granted) {
+      if (mic && !mic.canAskAgain) {
+        void Linking.openSettings(); // microphone was turned off for Razzi
+        return;
+      }
       const answer = await requestMic();
       if (!answer.granted) return; // records without sound is confusing; ask again next time
     }
+    haptics.snap();
     const takenAt = Date.now();
     setRecStart(takenAt);
     setNow(takenAt);
@@ -83,7 +95,19 @@ export default function CameraScreen() {
   }
 
   function stopRecording() {
-    if (recStart != null) camera.current?.stopRecording();
+    haptics.tap();
+    camera.current?.stopRecording();
+  }
+
+  function toggleRecording() {
+    if (recStart != null) stopRecording();
+    else void startRecording();
+  }
+
+  function chooseMode(m: 'photo' | 'video') {
+    setMode(m);
+    // Ask for the microphone up front, so the first tap on record starts recording.
+    if (m === 'video' && mic && !mic.granted && mic.canAskAgain) void requestMic();
   }
 
   const recording = recStart != null;
@@ -118,7 +142,7 @@ export default function CameraScreen() {
         </View>
         <View style={{ gap: 14 }}>
           {mode === 'video' && !recording ? (
-            <Text style={s.hint}>Hold to record, up to {MAX_VIDEO_SECONDS} seconds</Text>
+            <Text style={s.hint}>Tap to record, tap again to stop (up to {MAX_VIDEO_SECONDS} seconds)</Text>
           ) : null}
           <View style={s.bottomRow}>
             <Pressable onPress={() => router.push('/recent')} style={[s.chip, recording && { opacity: 0 }]} disabled={recording}>
@@ -128,9 +152,8 @@ export default function CameraScreen() {
               <Pressable accessibilityLabel="Take photo" onPress={snap} style={[s.shutter, busy && { opacity: 0.5 }]} />
             ) : (
               <Pressable
-                accessibilityLabel="Hold to record a video"
-                onPressIn={startRecording}
-                onPressOut={stopRecording}
+                accessibilityLabel={recording ? 'Stop recording' : 'Record a video'}
+                onPress={toggleRecording}
                 style={[s.shutter, s.shutterVideo]}>
                 <View style={recording ? s.recSquare : s.recCircle} />
               </Pressable>
@@ -139,7 +162,7 @@ export default function CameraScreen() {
           </View>
           <View style={[s.modeRow, recording && { opacity: 0 }]}>
             {(['photo', 'video'] as const).map((m) => (
-              <Pressable key={m} onPress={() => setMode(m)} disabled={recording} hitSlop={8}>
+              <Pressable key={m} onPress={() => chooseMode(m)} disabled={recording} hitSlop={8}>
                 <Text style={[s.modeText, mode === m && s.modeOn]}>{m.toUpperCase()}</Text>
               </Pressable>
             ))}
