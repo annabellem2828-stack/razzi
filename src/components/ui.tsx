@@ -79,7 +79,7 @@ export function Button({
 }
 
 export function Field(props: TextInputProps) {
-  return <TextInput placeholderTextColor={colors.muted} autoCapitalize="none" {...props} style={styles.field} />;
+  return <TextInput placeholderTextColor={colors.muted} autoCapitalize="none" returnKeyType="done" {...props} style={styles.field} />;
 }
 
 export function ErrorText({ error }: { error: string | null }) {

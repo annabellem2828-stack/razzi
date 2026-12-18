@@ -225,7 +225,7 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView style={[s.fill, { backgroundColor: CREAM }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SafeAreaView style={s.fill}>
-        <ScrollView contentContainerStyle={[s.pad, { gap: 14, paddingBottom: 40 }]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[s.pad, { gap: 14, paddingBottom: 40 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
           <Pressable
             onPress={() => go(step === 'signup' ? 2 : step === 'verify' ? 'login' : 'welcome')}
             hitSlop={10}
@@ -359,6 +359,7 @@ function Input({ label, prefix, hint, ...props }: TextInputProps & { label: stri
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel={label}
+          returnKeyType="done"
           {...props}
           style={s.input}
         />

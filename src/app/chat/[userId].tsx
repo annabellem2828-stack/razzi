@@ -161,6 +161,7 @@ export default function Chat() {
         </View>
       ) : null}
       <FlatList
+        keyboardDismissMode="interactive"
         ref={list}
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 16, gap: 6 }}

@@ -60,6 +60,7 @@ export default function Comments() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={80}>
       <FlatList
+        keyboardDismissMode="interactive"
         data={comments ?? []}
         keyExtractor={(c) => c.id}
         contentContainerStyle={{ padding: 16, gap: 14 }}

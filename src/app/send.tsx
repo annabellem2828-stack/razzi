@@ -109,6 +109,7 @@ export default function Send() {
       </View>
       <Text style={s.label}>Who’s in it?</Text>
       <FlatList
+        keyboardDismissMode="interactive"
         data={people ?? []}
         keyExtractor={(f) => f.id}
         style={{ flex: 1 }}

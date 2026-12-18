@@ -68,7 +68,9 @@ export default function Onboarding() {
     <ScrollView
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={{ padding: 16, gap: 12 }}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets>
       <Body>This is how friends will see you. You can change any of it later.</Body>
       <View style={s.pictureWrap}>
         <Pressable accessibilityRole="button" accessibilityLabel="Choose profile picture" onPress={pick} style={s.avatar}>
@@ -98,6 +100,7 @@ export default function Onboarding() {
         onChangeText={setBio}
         maxLength={160}
         multiline
+        submitBehavior="blurAndSubmit"
       />
       <Text style={s.counter}>{bio.length}/160</Text>
       <ErrorText error={error} />

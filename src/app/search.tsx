@@ -44,6 +44,7 @@ export default function Search() {
         />
       </View>
       <FlatList
+        keyboardDismissMode="interactive"
         contentContainerStyle={{ padding: 16, paddingTop: 8 }}
         keyboardShouldPersistTaps="handled"
         data={results ?? []}
