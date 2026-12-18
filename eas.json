@@ -9,6 +9,9 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://ojthltqnqwjnmfgmuouh.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_urnoiK_qoHlNdVKaRDbAlA_85EmmuGP"
+      },
+      "ios": {
+        "image": "latest"
       }
     },
     "preview": {
@@ -16,6 +19,9 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://ojthltqnqwjnmfgmuouh.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_urnoiK_qoHlNdVKaRDbAlA_85EmmuGP"
+      },
+      "ios": {
+        "image": "latest"
       }
     },
     "production": {
@@ -23,6 +29,9 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://ojthltqnqwjnmfgmuouh.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_urnoiK_qoHlNdVKaRDbAlA_85EmmuGP"
+      },
+      "ios": {
+        "image": "latest"
       }
     }
   },
