@@ -47,6 +47,11 @@
       "expo-font",
       "expo-video"
     ],
-    "scheme": "razzi"
+    "scheme": "razzi",
+    "extra": {
+      "eas": {
+        "projectId": "f266de1f-7161-417b-89de-04172eb2a7ec"
+      }
+    }
   }
 }
