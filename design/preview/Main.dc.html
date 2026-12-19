@@ -14,6 +14,30 @@
 body{margin:0;background:#F5F2EE}
 a{color:#6B55A8}a:hover{color:#4B3B7A}
 button{font-family:inherit;cursor:pointer}
+/* Soft edges: content fades out as it scrolls under the top and bottom instead of being cut off. */
+.scrollcol{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 26px),transparent 100%)}
+button:active{transform:scale(.96)}
+button{transition:transform .16s ease,background-color .25s ease,color .25s ease,opacity .25s ease}
+.grain{position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");background-size:180px 180px;mix-blend-mode:overlay;opacity:.55}
+.filmtone{filter:sepia(.28) saturate(1.15) contrast(.94) brightness(1.04)}
+.strip{position:relative;background:#1F1D1B;display:flex;gap:10px;padding:16px 12px}
+.strip::before,.strip::after{content:'';position:absolute;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(245,242,238,.8) 7px 13px)}
+.strip::before{top:5px}.strip::after{bottom:5px}
+.vstrip{position:relative;background:#1F1D1B;padding:12px 26px;display:flex;flex-direction:column;gap:12px}
+.vstrip::before,.vstrip::after{content:'';position:absolute;top:0;bottom:0;width:7px;background:repeating-linear-gradient(180deg,transparent 0 8px,rgba(245,242,238,.75) 8px 15px)}
+.vstrip::before{left:9px}.vstrip::after{right:9px}
+.frame{flex-shrink:0;border-radius:4px;background-size:cover;background-position:center}
+.warm{filter:sepia(.75) saturate(1.6) hue-rotate(-12deg) contrast(1.05) brightness(1.08)}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes driftback{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.unroll{animation:unroll 1.1s cubic-bezier(.3,.7,.2,1) both}
+.rise{animation:rise .5s ease both}
+.sheet{animation:sheet .38s cubic-bezier(.2,.8,.2,1) both}
+.fadein{animation:fadein .3s ease both}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F2EE; color: #1D1F1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
@@ -84,7 +108,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{showCamera}}" hint-placeholder-val="{{ true }}">
 <div style="flex: 1; min-height: 0; background: #141414; display: flex; flex-direction: column; padding: 52px 0 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px">
-<span style="width: 44px"></span>
+<button onClick="{{openNewRoll}}" aria-label="Add a roll" style="height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font-size: 13px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="10" height="16" rx="2"/><path d="M15 8h4v8h-4"/><path d="M8 4V2.5M12 4V2.5"/></svg>roll</button>
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 32px; color: #FFFFFF">razzi<span style="font-style: normal; color: #A99BCB">.</span></p>
 <button onClick="{{toggleFlash}}" aria-label="Flash" aria-pressed="{{flashOnAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{flashBorder}}; background: {{flashBg}}; color: {{flashColor}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></button>
 </div>
@@ -93,11 +117,11 @@ button{font-family:inherit;cursor:pointer}
 <span style="position: absolute; top: 18px; left: 18px; width: 26px; height: 26px; border-top: 2px solid #fff; border-left: 2px solid #fff; border-radius: 4px"></span><span style="position: absolute; top: 18px; right: 18px; width: 26px; height: 26px; border-top: 2px solid #fff; border-right: 2px solid #fff; border-radius: 4px"></span><span style="position: absolute; bottom: 18px; left: 18px; width: 26px; height: 26px; border-bottom: 2px solid #fff; border-left: 2px solid #fff; border-radius: 4px"></span><span style="position: absolute; bottom: 18px; right: 18px; width: 26px; height: 26px; border-bottom: 2px solid #fff; border-right: 2px solid #fff; border-radius: 4px"></span>
 <sc-if value="{{recording}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 14px; white-space: nowrap"><span style="color: #FF3B30">●</span> 0:04 / 0:15</span></sc-if>
 </div>
-<div style="display: flex; justify-content: center; gap: 26px; margin-top: 14px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px"><button onClick="{{modePhoto}}" aria-pressed="{{isPhotoMode}}" style="background: none; border: 0; padding: 2px 4px; font: inherit; color: {{photoModeColor}}">photo</button><button onClick="{{modeVideo}}" aria-pressed="{{isVideoMode}}" style="background: none; border: 0; padding: 2px 4px; font: inherit; color: {{videoModeColor}}">video</button></div>
+<div style="position: relative; height: 34px; margin-top: 12px; overflow: hidden"><div style="position: absolute; top: 0; left: 50%; display: flex; gap: 26px; transform: translateX({{modeShift}}); transition: transform .38s cubic-bezier(.2,.8,.2,1); font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px"><button onClick="{{modePhoto}}" aria-pressed="{{isPhotoMode}}" style="background: none; border: 0; padding: 2px 4px; width: 64px; font: inherit; color: {{photoModeColor}}">photo</button><button onClick="{{modeVideo}}" aria-pressed="{{isVideoMode}}" style="background: none; border: 0; padding: 2px 4px; width: 64px; font: inherit; color: {{videoModeColor}}">video</button></div><span style="position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: #A99BCB"></span></div>
 <sc-if value="{{videoHint}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; text-align: center; color: rgba(255,255,255,.75); font-size: 13px">Tap to record, tap again to stop (up to 15 seconds)</p></sc-if>
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 32px 8px">
 <button onClick="{{goRecent}}" aria-label="Photos from the last 5 minutes" style="width: 56px; height: 56px; border-radius: 14px; border: 2px solid #FFFFFF; background: #2A2A2A url(/_blob/4499f998476b912b39897102ff8e17ba) center / cover no-repeat; padding: 0"></button>
-<button onClick="{{shutterTap}}" aria-label="{{shutterLabel}}" style="width: 88px; height: 88px; border-radius: 44px; border: 4px solid #FFFFFF; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0"><span style="width: {{shutterSize}}px; height: {{shutterSize}}px; border-radius: {{shutterRadius}}px; background: {{shutterFill}}"></span></button>
+<button onClick="{{shutterTap}}" aria-label="{{shutterLabel}}" style="width: 88px; height: 88px; border-radius: 44px; border: 4px solid #FFFFFF; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0"><span style="width: {{shutterSize}}px; height: {{shutterSize}}px; border-radius: {{shutterRadius}}px; background: {{shutterFill}}; transition: all .35s cubic-bezier(.2,.8,.2,1)"></span></button>
 <button aria-label="Flip camera" style="width: 52px; height: 52px; border-radius: 26px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.6L4 9"></path><path d="M4 4v5h5"></path><path d="M4 13a8 8 0 0 0 14.9 3.6L20 15"></path><path d="M20 20v-5h-5"></path></svg></button>
 </div>
 </div>
@@ -116,15 +140,24 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showReview}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1; position: relative; background: #000000 {{reviewImg}} center / cover no-repeat; display: flex; flex-direction: column; justify-content: space-between; padding: 56px 16px 28px">
+<div style="flex: 1; position: relative; background: #000000; display: flex; flex-direction: column; justify-content: space-between; padding: 56px 16px 28px">
+<div class="{{reviewTone}}" style="position: absolute; inset: 0; background: {{reviewImg}} center / cover no-repeat; transition: filter .45s ease"></div>
+<sc-if value="{{filmOn}}" hint-placeholder-val="{{ false }}"><div class="grain fadein"></div><div class="fadein" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(30,20,10,.35) 100%)"></div></sc-if>
 <sc-if value="{{sendVideo}}" hint-placeholder-val="{{ false }}"><video src="{{reviewVsrc}}" autoplay muted loop playsinline aria-label="Your video" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video></sc-if>
 <div style="position: relative; display: flex; align-items: center; justify-content: space-between">
 <button onClick="{{retake}}" aria-label="{{retakeLabel}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <span style="background: rgba(0,0,0,.5); color: #FFFFFF; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 16px; font-variant-numeric: tabular-nums">{{countdown}} left to send</span>
 </div>
-<div style="position: relative; display: flex; align-items: center; gap: 12px">
+<div style="position: relative; display: flex; flex-direction: column; gap: 14px">
+<div style="align-self: center; position: relative; display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,.45); border-radius: 999px; padding: 4px; width: 210px">
+<span style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #FFFFFF; transform: translateX({{filterKnob}}); transition: transform .32s cubic-bezier(.2,.8,.2,1)"></span>
+<button onClick="{{filterOff}}" aria-pressed="{{filmOffAria}}" style="position: relative; background: none; border: 0; border-radius: 999px; padding: 9px 0; font-size: 14px; font-weight: 700; color: {{filterOffFg}}">Original</button>
+<button onClick="{{filterOn}}" aria-pressed="{{filmOnAria}}" style="position: relative; background: none; border: 0; border-radius: 999px; padding: 9px 0; font-size: 14px; font-weight: 700; color: {{filterOnFg}}">Film grain</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
 <button onClick="{{retake}}" style="flex: 0 0 auto; min-height: 56px; padding: 0 20px; border-radius: 18px; border: 0; background: rgba(0,0,0,.5); color: #FFFFFF; font-size: 16px; font-weight: 700">{{retakeLabel}}</button>
 <button onClick="{{goTag}}" style="flex: 1; position: relative; min-height: 56px; border-radius: 18px; border: 0; background: #FFFFFF; color: #1C1C1C; font-size: 17px; font-weight: 700">Tag people<span style="position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+</div>
 </div>
 </div>
 </sc-if>
@@ -205,7 +238,19 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{backHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleBack}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{backMore}}</button></sc-if>
 </sc-if>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">PHOTOS OF YOU</p>
-<sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0; color: #6B6E66">No photos waiting. When someone snaps you, it lands here first.</p></sc-if>
+<sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="position: relative; margin: 4px -20px 0; padding-bottom: 6px; overflow: hidden">
+<div style="-webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); opacity: .92; padding: 26px 0 10px">
+<div style="transform: rotate(-7deg); margin: 0px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 38s linear infinite"><sc-for list="{{filmA}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
+<div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: driftback 46s linear infinite"><sc-for list="{{filmB}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
+<div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 42s linear infinite"><sc-for list="{{filmC}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
+</div>
+<div style="padding: 0 28px; margin-top: -6px">
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 8px 0 0; color: #6B6E66; font-size: 15px; line-height: 21px">When a friend razzis you, it develops here first. Nothing shows on your profile until you say so.</p>
+</div>
+</div>
+</sc-if>
 <sc-for list="{{pending}}" as="p" hint-placeholder-count="1">
 <div style="background: #FBFAF8; border: 1px solid #ECE7E0; border-radius: 26px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
 <div style="height: 300px; border-radius: 18px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center"></div>
@@ -237,6 +282,24 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 166.6667%; flex-shrink: 0; align-self: flex-start; transform: translateX({{tabsShift}}); transition: {{dragTransition}}">
 <sc-for list="{{feedTabs}}" as="t" hint-placeholder-count="5">
 <button onClick="{{t.pick}}" style="background: none; border: 0; color: {{t.fg}}; padding: 8px 0; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; font-size: {{t.size}}; font-weight: {{t.weight}}; min-height: 40px; font-family: inherit; white-space: nowrap; transition: {{labelTransition}}">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin: 2px -16px 0">
+<p style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #1C1C1C">rolls this week</span><span style="color: #6B6E66; font-size: 13px">{{newRollCount}}</span></p>
+<div style="display: flex; gap: 14px; overflow-x: auto; padding: 2px 16px 6px; scrollbar-width: none">
+<sc-for list="{{shelf}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.open}}" aria-label="Open {{c.name}} by {{c.by}}" style="flex-shrink: 0; width: 76px; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; filter: {{c.filter}}; opacity: {{c.op}}; transition: filter .5s, opacity .5s">
+<span style="position: relative; width: 56px; height: 88px; display: block">
+<span style="position: absolute; top: 0; left: 4px; right: 4px; height: 9px; border-radius: 4px 4px 1px 1px; background: #2A2826"></span>
+<span style="position: absolute; top: 8px; left: 0; right: 0; bottom: 8px; border-radius: 7px; background: {{c.color}}; box-shadow: inset -6px 0 10px rgba(0,0,0,.18), inset 5px 0 8px rgba(255,255,255,.18)"></span>
+<span style="position: absolute; top: 30px; left: 0; right: 0; height: 28px; background: #F5F2EE; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 11px; line-height: 11px; color: #1C1C1C; text-align: center; padding: 0 3px; overflow: hidden">{{c.short}}</span>
+<span style="position: absolute; bottom: 0; left: 4px; right: 4px; height: 9px; border-radius: 1px 1px 4px 4px; background: #2A2826"></span>
+<span style="position: absolute; top: 34px; right: -15px; width: 17px; height: 26px; background: #1F1D1B; border-radius: 0 3px 3px 0; background-image: repeating-linear-gradient(90deg, transparent 0 4px, rgba(245,242,238,.7) 4px 7px); background-size: 100% 4px; background-repeat: repeat-x; background-position: 0 2px"></span>
+<sc-if value="{{c.isNew}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: -4px; right: -6px; width: 10px; height: 10px; border-radius: 5px; background: #7A64C0; border: 2px solid #F5F2EE"></span></sc-if>
+</span>
+<span style="font-size: 12px; font-weight: 700; color: #1C1C1C; max-width: 76px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">@{{c.by}}</span>
+</button>
 </sc-for>
 </div>
 </div>
@@ -283,10 +346,10 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{showProfile}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
 <div style="display: flex; align-items: center; gap: 16px">
-<div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: #C9BEDF; flex-shrink: 0"></div>
+<div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: {{meBg}}; flex-shrink: 0; transition: background .3s"></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<h1 style="margin: -6px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 42px; line-height: 46px; letter-spacing: -0.5px">Anne<span style="font-style: normal; color: #A99BCB">.</span></h1>
-<p style="margin: 0; color: #6B6E66; font-size: 14px">@anne</p>
+<h1 style="margin: -6px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 42px; line-height: 46px; letter-spacing: -0.5px">{{meName}}<span style="font-style: normal; color: #A99BCB">.</span></h1>
+<button onClick="{{openAccounts}}" aria-label="Switch account" style="align-self: flex-start; background: none; border: 0; padding: 2px 0; color: #6B6E66; font-size: 14px; display: flex; align-items: center; gap: 4px">@{{meHandle}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><button onClick="{{goFollowers}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</button><button onClick="{{goFollowing}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</button></p>
 </div>
 <button onClick="{{goSettings}}" aria-label="Settings" style="background: #FFFFFF; border: 0; border-radius: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; align-self: flex-start">
@@ -295,16 +358,31 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">film cameras and long walks. snap me if you see me</p>
 <div style="display: flex; align-items: center; gap: 12px"><span style="position: relative; width: 82px; height: 38px; flex-shrink: 0"><span style="position: absolute; top: 0; left: 0px; z-index: 3; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/01d7ca41d5fd0f0146d1dda51a94fb82) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 22px; z-index: 2; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/65f9fbcf915a7d61f82df034b1f4c0e6) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 44px; z-index: 1; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/b03f046b21b8dccb1877c7b295243718) center / cover no-repeat"></span></span><p style="margin: 0; color: #6B6E66; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">most razzied by <b style="color: #1C1C1C">@sam</b>, <b style="color: #1C1C1C">@maya</b> + 3</p></div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FFFFFF; border-radius: 14px; padding: 4px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #ECE7E0; position: relative; border-radius: 14px; padding: 4px">
+<span style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(29,31,26,.12); transform: translateX({{profSegX}}); transition: transform .34s cubic-bezier(.2,.8,.2,1)"></span>
 <sc-for list="{{sections}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 800; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px"><sc-if value="{{t.is_of}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></sc-if><sc-if value="{{t.is_by}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></sc-if>{{t.count}}</button>
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="background: transparent; position: relative; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 800; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px"><sc-if value="{{t.is_of}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></sc-if><sc-if value="{{t.is_by}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></sc-if><sc-if value="{{t.is_rolls}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="10" height="16" rx="2"/><path d="M15 8h4v8h-4"/></svg></sc-if>{{t.count}}</button>
 </sc-for>
 </div>
+<sc-if value="{{showGridSec}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="6">
 <button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer; position: relative">{{g.caption}}<sc-if value="{{g.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; display: flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></sc-if></button>
 </sc-for>
 </div>
+</sc-if>
+<sc-if value="{{showRollsSec}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{myRollCards}}" as="rc" hint-placeholder-count="2">
+<button onClick="{{rc.open}}" class="rise" style="background: none; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 8px">
+<div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box"><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f1}}"></div><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f2}}"></div><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f3}}"></div><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f4}}"></div></div>
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 24px; color: #1C1C1C">{{rc.name}}</span><span style="color: #6B6E66; font-size: 13px">{{rc.count}} photos</span></span>
+<span style="color: #6B6E66; font-size: 13px; padding: 0 2px; margin-top: -6px">{{rc.meta}}</span>
+</button>
+</sc-for>
+<button onClick="{{openNewRoll}}" style="border: 1.5px dashed #CFC7BC; background: transparent; border-radius: 16px; padding: 18px; color: #6B6E66; font-size: 15px; font-weight: 600">+ Add a roll</button>
+</div>
+</sc-if>
 </div>
 </sc-if>
 
@@ -414,9 +492,10 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">{{u.bio}}</p>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FFFFFF; border-radius: 14px; padding: 4px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #ECE7E0; position: relative; border-radius: 14px; padding: 4px">
+<span style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(29,31,26,.12); transform: translateX({{userSegX}}); transition: transform .34s cubic-bezier(.2,.8,.2,1)"></span>
 <sc-for list="{{u.sections}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 800; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px"><sc-if value="{{t.is_of}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></sc-if><sc-if value="{{t.is_by}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></sc-if>{{t.count}}</button>
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="background: transparent; position: relative; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 800; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px"><sc-if value="{{t.is_of}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></sc-if><sc-if value="{{t.is_by}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></sc-if>{{t.count}}</button>
 </sc-for>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
@@ -470,9 +549,10 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{showChats}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
 <h1 style="margin: 0 0 10px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 50px; line-height: 56px; letter-spacing: -1px; color: #1C1C1C">chats<span style="font-style: normal; color: #A99BCB">.</span></h1>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FFFFFF; border-radius: 14px; padding: 4px; margin-bottom: 6px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #ECE7E0; position: relative; border-radius: 14px; padding: 4px; margin-bottom: 6px">
+<span style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(29,31,26,.12); transform: translateX({{chatSegX}}); transition: transform .34s cubic-bezier(.2,.8,.2,1)"></span>
 <sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" style="background: {{t.bg}}; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 9px; font-size: 14px; font-weight: 700; min-height: 38px">{{t.label}}</button>
+<button onClick="{{t.pick}}" style="background: transparent; position: relative; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 9px; font-size: 14px; font-weight: 700; min-height: 38px">{{t.label}}</button>
 </sc-for>
 </div>
 <sc-for list="{{chatList}}" as="c" hint-placeholder-count="3">
@@ -503,17 +583,21 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><p style="align-self: center; margin: 8px 0; color: #6B6E66; font-size: 13px; font-weight: 600">{{chatEmptyText}}</p></sc-if>
+<sc-for list="{{chatHistory}}" as="h" hint-placeholder-count="1">
+<div style="align-self: {{h.side}}; width: 74%; background: #FBFAF8; border: 1px solid #ECE7E0; border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 19px; color: #1C1C1C">{{h.title}}</span><span style="color: #6B6E66; font-size: 12px">{{h.when}}</span></p>
+<div style="height: 190px; border-radius: 15px; background: {{h.bg}}; background-image: {{h.img}}; background-size: cover; background-position: center; opacity: {{h.dim}}"></div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: {{h.statusBg}}; color: {{h.statusFg}}; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">{{h.status}}</span>
+</div>
+</sc-for>
 <sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
 <div style="align-self: {{m.side}}; max-width: 75%; background: {{m.bg}}; color: #1D1F1A; border-radius: 18px; padding: 9px 13px; font-size: 15px; line-height: 20px">{{m.text}}</div>
 </sc-for>
-<sc-for list="{{chatDone}}" as="d" hint-placeholder-count="0">
-<p style="align-self: center; margin: 4px 0; color: #6B6E66; font-size: 12px; font-weight: 600">{{d.text}}</p>
-</sc-for>
 <sc-for list="{{chatRazzis}}" as="p" hint-placeholder-count="1">
-<div style="align-self: flex-start; width: 72%; background: #F3EEFC; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
-<p style="margin: 0 2px; font-size: 13px; font-weight: 700; color: #4B3B7A">{{p.title}}</p>
-<div style="height: 200px; border-radius: 12px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center"></div>
-<div style="display: flex; gap: 6px"><button onClick="{{p.decline}}" style="flex: 1; background: #FFFFFF; color: #1D1F1A; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; min-height: 40px">Decline</button><button onClick="{{p.approve}}" style="flex: 1.4; background: #E4DAF7; color: #3F3170; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; min-height: 40px">Add to profile</button></div>
+<div style="align-self: {{p.side}}; width: 74%; background: #FBFAF8; border: 1px solid #ECE7E0; border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 19px; color: #1C1C1C">{{p.title}}</span><span style="color: #6B6E66; font-size: 12px">{{p.when}}</span></p>
+<div style="height: 190px; border-radius: 15px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center; opacity: {{p.dim}}"></div>
+<div style="display: flex; gap: 6px"><button onClick="{{p.decline}}" style="flex: 1; background: transparent; color: #1D1F1A; border: 1px solid #D9D3CA; border-radius: 999px; padding: 10px; font-weight: 600; font-size: 14px; min-height: 42px">Decline</button><button onClick="{{p.approve}}" style="flex: 1.4; background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px; padding: 10px; font-weight: 600; font-size: 14px; min-height: 42px">Add to profile</button></div>
 </div>
 </sc-for>
 </div>
@@ -521,6 +605,60 @@ button{font-family:inherit;cursor:pointer}
 <label style="flex: 1"><span style="position: absolute; left: -9999px">Message</span><input value="{{chatDraft}}" onInput="{{setChatDraft}}" placeholder="Message" style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #1D1F1A; border: 0; border-radius: 20px; padding: 12px 14px; font-size: 15px; font-family: inherit"></label>
 <button onClick="{{sendChat}}" style="background: #E4DAF7; color: #3F3170; border: 0; border-radius: 20px; padding: 0 16px; font-weight: 700; font-size: 15px">Send</button>
 </div>
+</div>
+</sc-if>
+
+<sc-if value="{{rollOpen}}" hint-placeholder-val="{{ false }}">
+<div class="fadein" style="position: absolute; inset: 0; z-index: 8; background: #141414; display: flex; flex-direction: column">
+<div style="padding: 52px 20px 12px; display: flex; align-items: flex-start; gap: 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 36px; line-height: 38px; color: #FFFFFF">{{rv.name}}<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; color: rgba(255,255,255,.6); font-size: 13px">by @{{rv.by}} · {{rv.meta}}</p>
+</div>
+<button onClick="{{closeRoll}}" aria-label="Close roll" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 30px">
+<div class="vstrip unroll" style="border-radius: 6px">
+<sc-for list="{{rollFrames}}" as="rf" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 5px"><div class="frame filmtone" style="width: 100%; height: 220px; background-image: {{rf.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{rf.n}}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{newRollOpen}}" hint-placeholder-val="{{ false }}">
+<div class="fadein" style="position: absolute; inset: 0; z-index: 8; background: rgba(20,20,20,.45); display: flex; flex-direction: column; justify-content: flex-end">
+<div class="sheet scrollcol" style="background: #F5F2EE; border-radius: 26px 26px 0 0; padding: 16px 20px 30px; display: flex; flex-direction: column; gap: 12px; max-height: 88%; overflow-y: auto">
+<span style="align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #D6D0C8"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 38px; color: #1C1C1C">new roll<span style="font-style: normal; color: #A99BCB">.</span></p><button onClick="{{closeNewRoll}}" aria-label="Cancel" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid #D9D3CA; background: transparent; color: #1C1C1C; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin: -6px 0 2px; color: #6B6E66; font-size: 14px; line-height: 20px">Got film developed? Add the scans as a roll. Rolls live on your profile and in your friends' feed.</p>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Name <span style="color: #9A9C94; font-weight: 400">optional</span></span><input value="{{nrName}}" onInput="{{set_nrName}}" placeholder="summer in seoul" style="background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: #1C1C1C; outline: none"></label>
+<div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px"><label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Date <span style="color: #9A9C94; font-weight: 400">optional</span></span><input value="{{nrDate}}" onInput="{{set_nrDate}}" placeholder="Jun 2026" style="background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: #1C1C1C; outline: none; min-width: 0; width: 100%; box-sizing: border-box"></label><label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Camera <span style="color: #9A9C94; font-weight: 400">optional</span></span><input value="{{nrCam}}" onInput="{{set_nrCam}}" placeholder="Contax T2" style="background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: #1C1C1C; outline: none; min-width: 0; width: 100%; box-sizing: border-box"></label></div>
+<p style="margin: 6px 0 0; font-size: 13px; font-weight: 600; color: #1C1C1C">Photos <span style="color: #9A9C94; font-weight: 400">{{nrPickedText}}</span></p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{nrPhotos}}" as="np" hint-placeholder-count="9">
+<button onClick="{{np.toggle}}" aria-pressed="{{np.aria}}" style="position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 10px; background: {{np.img}} center / cover; outline: 3px solid {{np.ring}}; outline-offset: -3px"><span style="position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 11px; border: 2px solid #FFFFFF; background: {{np.dot}}; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-sizing: border-box">{{np.num}}</span></button>
+</sc-for>
+</div>
+<button onClick="{{createRoll}}" style="margin-top: 6px; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 999px; min-height: 54px; font-size: 16px; font-weight: 600; opacity: {{nrOpacity}}">Create roll</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{closeAccounts}}" class="fadein" style="position: absolute; inset: 0; z-index: 8; background: rgba(20,20,20,.35)"></div>
+<div class="sheet" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: #F5F2EE; border-radius: 26px 26px 0 0; padding: 14px 20px 34px; display: flex; flex-direction: column; gap: 6px">
+<span style="align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #D6D0C8; margin-bottom: 6px"></span>
+<p style="margin: 0 0 6px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; color: #1C1C1C">switch account<span style="font-style: normal; color: #A99BCB">.</span></p>
+<sc-for list="{{accounts}}" as="ac" hint-placeholder-count="2">
+<button onClick="{{ac.pick}}" style="display: flex; align-items: center; gap: 12px; background: {{ac.rowBg}}; border: 0; border-radius: 16px; padding: 10px 12px; text-align: left; min-height: 60px">
+<span style="width: 44px; height: 44px; border-radius: 13px; background: {{ac.bg}}; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #FFFFFF">{{ac.initial}}</span>
+<span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 16px; color: #1C1C1C">{{ac.name}}</span><span style="color: #6B6E66; font-size: 13px">@{{ac.id}}{{ac.note}}</span></span>
+<sc-if value="{{ac.on}}" hint-placeholder-val="{{ false }}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #7A64C0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></sc-if>
+</button>
+</sc-for>
+<button onClick="{{addAccount}}" style="display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 10px 12px; color: #1C1C1C; font-size: 16px; font-weight: 600; min-height: 56px"><span style="width: 44px; height: 44px; border-radius: 13px; border: 1.5px dashed #CFC7BC; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #6B6E66">+</span>Add account</button>
 </div>
 </sc-if>
 
@@ -539,7 +677,8 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
-<nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 8px 6px 26px; background: #F5F2EE">
+<nav style="position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 8px 6px 26px; background: #F5F2EE">
+<span aria-hidden="true" style="position: absolute; bottom: 24px; left: calc(6px + (100% - 12px) * {{tabFrac}}); width: 18px; height: 4px; margin-left: -9px; border-radius: 2px; background: #7A64C0; opacity: {{tabIndOp}}; transition: left .42s cubic-bezier(.2,.8,.2,1), opacity .2s"></span>
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
 <button onClick="{{t.go}}" aria-label="{{t.label}}" style="background: none; border: 0; color: {{t.color}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 0; min-height: 56px">
 <sc-if value="{{t.is_camera}}" hint-placeholder-val="{{ false }}"><span style="width: 54px; height: 54px; border-radius: 27px; background: #1C1C1C; border: 3px solid {{t.camRing}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></sc-if>
@@ -567,7 +706,8 @@ class Component extends DCLogic {
         sam: [{ from: 'me', text: 'smile next time??' }, { from: 'sam', text: 'never', when: '1h' }],
         leo: [{ from: 'leo', text: 'race you up the hill tomorrow', when: '3h' }],
         priya: []
-      }, chatRead: { sam: true }, chatSort: 'recent', friendSince: { priya: '5h' }, reqsOpen: false, backOpen: false,
+      }, chatRead: { sam: true }, chatSort: 'recent', acct: 'anne', acctOpen: false, rollOpen: null, openedRolls: {}, rollOrder: ['r1', 'r2', 'r3', 'r4'], newRollOpen: false, nrName: '', nrDate: '', nrCam: '', nrPicked: [], film: false,
+      myRolls: [{ id: 'm1', name: 'first roll', cam: 'Pentax K1000', date: 'Oct 2026', count: 24, f: [0, 1, 2, 3] }, { id: 'm2', name: 'lion rock hike', cam: '', date: 'Nov 2026', count: 18, f: [4, 5, 6, 7] }], friendSince: { priya: '5h' }, reqsOpen: false, backOpen: false,
       removed: [], openPost: null, likesPost: null, draft: '', captionDraft: '',
       feed: [
         { id: 'f1', who: 'maya', by: 'leo', when: '5m', bg: '#B9C6DD', caption: 'caught mid-laugh at the farmers market', likes: 24, liked: false, comments: [{ by: 'sam', text: 'this is so you' }, { by: 'priya', text: 'the light!!' }] },
@@ -759,10 +899,55 @@ class Component extends DCLogic {
         return { name: profiles[id].name, bg: profiles[id].bg, last: text, unread, when: last ? (last.when || 'now') : s.friendSince[id] || 'now', lastColor: unread ? '#1D1F1A' : '#6B6E66', lastWeight: unread ? 700 : 400, dot: unread ? '#6B55A8' : 'transparent',
           open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '', chatInfo: false, chatRead: { ...s.chatRead, [id]: true } }) };
       }).filter((c) => s.chatSort !== 'unread' || c.unread),
-      chatEmpty: (s.chats[s.chatWith] || []).length === 0, chatEmptyText: s.chats[s.chatWith] ? 'You and ' + chatUser.name + ' are friends now. Say hi!' : 'Say hi to ' + chatUser.name + '.',
-      chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, title: (realName[p.by] || p.by) + ' razzied you · ' + p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
-      chatDone: [...s.notices.filter((n) => n.who === s.chatWith && n.kind !== 'you').map((n) => ({ text: (realName[n.who] || n.who) + (n.kind === 'added' ? ' added your razzi to their profile · ' : ' declined your razzi · ') + n.when })),
-        ...(s.decided || []).filter((d) => d.by === s.chatWith).map((d) => ({ text: d.ok ? 'You added ' + (realName[d.by] || d.by) + '\u2019s razzi to your profile' : 'You declined ' + (realName[d.by] || d.by) + '\u2019s razzi' }))],
+      chatEmpty: (s.chats[s.chatWith] || []).length === 0 && !s.pending.some((p) => p.by === s.chatWith) && !s.profile.some((p) => p.by === s.chatWith) && !s.notices.some((n) => n.who === s.chatWith) && !(s.decided || []).some((d) => d.by === s.chatWith), chatEmptyText: s.chats[s.chatWith] ? 'You and ' + chatUser.name + ' are friends now. Say hi!' : 'Say hi to ' + chatUser.name + '.',
+      chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, side: 'flex-start', dim: 1, title: (realName[p.by] || p.by).toLowerCase() + ' razzied you', when: p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
+      ...(() => {
+        const FILM = ['efd314dba584793d9f856bef7a808f38', 'b03f046b21b8dccb1877c7b295243718', '65f9fbcf915a7d61f82df034b1f4c0e6', '4499f998476b912b39897102ff8e17ba', '01d7ca41d5fd0f0146d1dda51a94fb82', 'f38e86165890479c8d861e1069971fda', 'f23bb04c1aff385a887abac893d3592f', 'c680ca1a44359abf7007c77e46c68205', '88cac4a29296177b691511dd1486a81e', '8882546bcac21b8fa3f0d39caf08a8be', '5e5c40828dcd07a557e73cbd54b5a928', '0e5b4666d76ffb85dde5f0e0639c1f19', 'bd275a634dfcc335c9e1d90ccb65f27d', '5fd09f739881e25787d624f3bfc6bd14', 'bc8d52f4d4f83f8fe11ec9215af79b88', '611ba62d9739bd9d227a95b08433c1f7', '2adcc59412784821d12748166e1db269'].map((id) => `url(/_blob/${id})`);
+        const F = (i) => FILM[i % FILM.length];
+        const ROLLS = { r1: { name: 'seoul, summer', by: 'maya', cam: 'Contax T2', date: 'Jun 2026', color: '#C8553D', start: 0 }, r2: { name: 'ranch weekend', by: 'leo', cam: 'Olympus mju II', date: 'Nov 2026', color: '#2F5D50', start: 5 }, r3: { name: 'garden party', by: 'priya', cam: '', date: 'Dec 2026', color: '#D9A441', start: 9 }, r4: { name: 'hk nights', by: 'sam', cam: 'Canon AE-1', date: 'Dec 2026', color: '#3E4C8A', start: 12 } };
+        const mine = Object.fromEntries(s.myRolls.map((m) => [m.id, { ...m, by: s.acct, color: '#7A64C0', start: m.f[0] }]));
+        const all = { ...ROLLS, ...mine };
+        const meta = (r) => [r.cam, r.date].filter(Boolean).join(' · ') || 'no details';
+        const rv = s.rollOpen ? all[s.rollOpen] : null;
+        const frameNums = ['1', '1A', '2', '2A', '3', '3A', '4', '4A', '5', '5A', '6', '6A'];
+        const strip = (o) => [...Array(8)].map((_, i) => ({ img: F(o + i * 2), n: String(10 + o + i) + (i % 2 ? 'A' : '') }));
+        const accts = [{ id: 'anne', name: 'Anne', bg: '#C9BEDF' }, { id: 'razzi', name: 'Razzi', bg: '#1C1C1C' }];
+        const me = accts.find((a) => a.id === s.acct) || accts[0];
+        const order = ['camera', 'inbox', 'feed', 'chats', 'profile']; const ti = order.indexOf(s.tab || 'camera');
+        const secs = ['of', 'by', 'rolls'];
+        return {
+          meName: me.name, meHandle: me.id, meBg: me.bg,
+          tabFrac: (ti + 0.5) / 5, tabIndOp: ti === 0 ? 0 : 1,
+          profSegX: (Math.max(0, secs.indexOf(s.section)) * 100) + '%', userSegX: ((s.userSection || 'of') === 'by' ? 100 : 0) + '%', chatSegX: (s.chatSort === 'unread' ? 100 : 0) + '%',
+          showGridSec: s.section !== 'rolls', showRollsSec: s.section === 'rolls',
+          myRollCards: s.myRolls.map((m) => ({ name: m.name, count: m.count, meta: meta(m), f1: F(m.f[0]), f2: F(m.f[1]), f3: F(m.f[2]), f4: F(m.f[3]), open: () => this.setState({ rollOpen: m.id }) })),
+          shelf: s.rollOrder.map((id) => ({ ...ROLLS[id], id, short: ROLLS[id].name, isNew: !s.openedRolls[id], filter: s.openedRolls[id] ? 'grayscale(1)' : 'none', op: s.openedRolls[id] ? 0.5 : 1, open: () => this.setState({ rollOpen: id }) })),
+          newRollCount: (() => { const n = s.rollOrder.filter((id) => !s.openedRolls[id]).length; return n ? n + ' new' : 'all opened'; })(),
+          rollOpen: !!rv, rv: rv ? { name: rv.name, by: rv.by, meta: meta(rv) } : { name: '', by: '', meta: '' },
+          rollFrames: rv ? [...Array(8)].map((_, i) => ({ img: F(rv.start + i), n: frameNums[i] })) : [],
+          closeRoll: () => { const id = s.rollOpen; const opened = { ...s.openedRolls, [id]: true }; const ord = ROLLS[id] ? [...s.rollOrder.filter((x) => x !== id), id] : s.rollOrder; this.setState({ rollOpen: null, openedRolls: opened, rollOrder: ord }); },
+          filmA: [...strip(0), ...strip(0)], filmB: [...strip(5), ...strip(5)], filmC: [...strip(9), ...strip(9)],
+          newRollOpen: !!s.newRollOpen, openNewRoll: () => this.setState({ newRollOpen: true, nrName: '', nrDate: '', nrCam: '', nrPicked: [] }), closeNewRoll: () => this.setState({ newRollOpen: false }),
+          nrName: s.nrName, nrDate: s.nrDate, nrCam: s.nrCam,
+          set_nrName: (e) => this.setState({ nrName: e.target.value }), set_nrDate: (e) => this.setState({ nrDate: e.target.value }), set_nrCam: (e) => this.setState({ nrCam: e.target.value }),
+          nrPickedText: s.nrPicked.length ? s.nrPicked.length + ' chosen' : 'choose the scans for this roll',
+          nrPhotos: [...Array(9)].map((_, i) => { const at = s.nrPicked.indexOf(i); return { img: F(i + 3), aria: at >= 0 ? 'true' : 'false', ring: at >= 0 ? '#7A64C0' : 'transparent', dot: at >= 0 ? '#7A64C0' : 'rgba(0,0,0,.25)', num: at >= 0 ? String(at + 1) : '', toggle: () => this.setState({ nrPicked: at >= 0 ? s.nrPicked.filter((x) => x !== i) : [...s.nrPicked, i] }) }; }),
+          nrOpacity: s.nrPicked.length ? 1 : 0.35,
+          createRoll: () => { if (!s.nrPicked.length) return; const id = 'm' + Date.now(); const f = [...s.nrPicked, ...s.nrPicked, ...s.nrPicked].slice(0, 4).map((i) => i + 3); this.setState({ newRollOpen: false, myRolls: [{ id, name: s.nrName.trim() || 'untitled roll', cam: s.nrCam.trim(), date: s.nrDate.trim(), count: s.nrPicked.length, f }, ...s.myRolls], screen: 'profile', tab: 'profile', section: 'rolls' }); },
+          acctOpen: !!s.acctOpen, openAccounts: () => this.setState({ acctOpen: true }), closeAccounts: () => this.setState({ acctOpen: false }),
+          accounts: accts.map((a) => ({ ...a, initial: a.name[0].toLowerCase(), on: a.id === s.acct, rowBg: a.id === s.acct ? '#FFFFFF' : 'transparent', note: a.id === s.acct ? ' · signed in' : '', pick: () => this.setState({ acct: a.id, acctOpen: false }) })),
+          addAccount: () => this.setState({ acctOpen: false, screen: 'welcome' }),
+          filmOn: !!s.film, reviewTone: s.film ? 'filmtone' : '', filterKnob: s.film ? '100%' : '0%', filterOffFg: s.film ? '#FFFFFF' : '#1C1C1C', filterOnFg: s.film ? '#1C1C1C' : '#FFFFFF', filmOnAria: s.film ? 'true' : 'false', filmOffAria: s.film ? 'false' : 'true',
+          filterOn: () => this.setState({ film: true }), filterOff: () => this.setState({ film: false }),
+          modeShift: s.camMode === 'video' ? '-122px' : '-32px',
+        };
+      })(),
+      chatHistory: [
+        ...s.notices.filter((n) => n.who === s.chatWith && n.kind !== 'you').map((n, i) => ({ side: 'flex-end', bg: ['#D6CFE0', '#C2D0DC', '#E2D2C4'][i % 3], title: 'you razzied ' + (realName[s.chatWith] || s.chatWith).toLowerCase(), when: n.when, dim: n.kind === 'added' ? 1 : 0.55,
+          status: n.kind === 'added' ? '\u2713 On ' + (realName[s.chatWith] || s.chatWith) + '\u2019s profile' : (realName[s.chatWith] || s.chatWith) + ' declined', statusBg: n.kind === 'added' ? '#F3EEFC' : '#ECE7E0', statusFg: n.kind === 'added' ? '#4B3B7A' : '#6B6E66' })),
+        ...s.profile.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, side: 'flex-start', title: (realName[s.chatWith] || s.chatWith).toLowerCase() + ' razzied you', when: p.when || '', dim: 1, status: '\u2713 Added to your profile', statusBg: '#F3EEFC', statusFg: '#4B3B7A' })),
+        ...(s.decided || []).filter((d) => d.by === s.chatWith && !d.ok).map((d) => ({ bg: d.bg || '#D6CFE0', side: 'flex-start', title: (realName[s.chatWith] || s.chatWith).toLowerCase() + ' razzied you', when: '', dim: 0.55, status: 'You declined', statusBg: '#ECE7E0', statusFg: '#6B6E66' })),
+      ],
       messages: (s.chats[s.chatWith] || []).map((m) => ({ text: m.text, side: m.from === 'me' ? 'flex-end' : 'flex-start', bg: m.from === 'me' ? '#E4DAF7' : '#FFFFFF' })),
       chatDraft: s.chatDraft, setChatDraft: (e) => this.setState({ chatDraft: e.target.value }),
       sendChat: () => { const t = s.chatDraft.trim(); if (!t) return; const list = [...(s.chats[s.chatWith] || []), { from: 'me', text: t, when: 'now' }]; this.setState({ chatDraft: '', chats: { ...s.chats, [s.chatWith]: list } }); },
@@ -853,7 +1038,7 @@ class Component extends DCLogic {
       toggleBack: () => this.setState({ backOpen: !s.backOpen }),
       photoCount: s.profile.length, followerCount: s.followers, followingCount: s.following,
       goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
-      sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, count: count || '', is_of: k === 'of', is_by: k === 'by', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
+      sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length], ['rolls', 'Rolls', s.myRolls.length]].map(([k, label, count]) => ({ label, count: count || '', is_of: k === 'of', is_by: k === 'by', is_rolls: k === 'rolls', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
       grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, vid: x.vid || 0, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, vid: g.vid || 0, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',
@@ -864,7 +1049,7 @@ class Component extends DCLogic {
       hasReqs: s.reqs.length > 0, hasBack: s.back.length > 0,
       reqsShown: (s.reqsOpen ? s.reqs : s.reqs.slice(0, 1)).map((q) => ({ ...q, username: q.id, open: () => openUser(q.id), accept: () => this.setState({ reqs: s.reqs.filter((x) => x.id !== q.id), followers: s.followers + 1, back: [...s.back, { ...q, state: 0 }] }), decline: () => this.setState({ reqs: s.reqs.filter((x) => x.id !== q.id) }) })),
       backShown: (s.backOpen ? s.back : s.back.slice(0, 1)).map((k) => ({ ...k, open: () => openUser(k.id), label: k.state ? 'Requested' : 'Follow back', btnBg: k.state ? 'transparent' : '#1C1C1C', btnFg: k.state ? '#6B6E66' : '#FFFFFF', follow: () => this.setState({ back: s.back.map((x) => x.id === k.id ? { ...x, state: 1 } : x) }) })),
-      tabs: tabDefs.map(([k, label, badge]) => { const on = (s.tab || 'camera') === k; return { label, badge, is_camera: k === 'camera', not_camera: k !== 'camera', is_feed: k === 'feed', is_inbox: k === 'inbox', inboxCount: k === 'inbox' && !!badge, is_chats: k === 'chats', is_profile: k === 'profile', color: on ? '#1C1C1C' : '#6B6E66', fill: on && k !== 'inbox' ? '#1C1C1C' : 'none', dot: on ? 1 : 0, camRing: on ? '#E4DAF7' : '#F5F2EE', go: () => this.go(k) }; })
+      tabs: tabDefs.map(([k, label, badge]) => { const on = (s.tab || 'camera') === k; return { label, badge, is_camera: k === 'camera', not_camera: k !== 'camera', is_feed: k === 'feed', is_inbox: k === 'inbox', inboxCount: k === 'inbox' && !!badge, is_chats: k === 'chats', is_profile: k === 'profile', color: on ? '#1C1C1C' : '#6B6E66', fill: on && k !== 'inbox' ? '#1C1C1C' : 'none', dot: 0, camRing: on ? '#E4DAF7' : '#F5F2EE', go: () => this.go(k) }; })
     };
   }
 }
