@@ -266,6 +266,37 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   ok('after delete: their profile is gone', (await db.query(`select count(*)::int n from profiles where id=$1`, [F])).rows, [{ n: 0 }]);
 }
 
+// ---- rolls, film look, chat razzis
+{
+  const r1 = await as(A, `insert into rolls(owner_id,name,camera) values ($1,'seoul','Contax T2') returning id`, [A]);
+  ok('A makes a roll', r1);
+  const roll = r1[0]?.id;
+  fails('A cannot make a roll for B', await as(A, `insert into rolls(owner_id,name) values ($1,'x')`, [B]));
+  ok('A adds a photo to the roll', await as(A, `insert into roll_photos(roll_id,storage_path) values ($1,$2) returning position`, [roll, `${A}/rolls/r1.jpg`]), [{ position: 0 }]);
+  fails('roll photos must sit in your rolls folder', await as(A, `insert into roll_photos(roll_id,storage_path) values ($1,$2)`, [roll, `${A}/x.jpg`]));
+  fails('B cannot add to A\'s roll', await as(B, `insert into roll_photos(roll_id,storage_path) values ($1,$2)`, [roll, `${B}/rolls/x.jpg`]));
+  await as(C, `delete from follows where follower_id=$1 and followee_id=$2`, [C, A]);
+  fails('C (not following A) cannot see the roll', await as(C, `select id from rolls where id=$1`, [roll]));
+  fails('C (not following A) cannot see its photos', await as(C, `select id from roll_photos where roll_id=$1`, [roll]));
+  await follow(C, A);
+  ok('C follows A, now sees the roll', await as(C, `select name from rolls where id=$1`, [roll]), [{ name: 'seoul' }]);
+  ok('C sees it in rolls_feed, unopened', await as(C, `select name, opened, photo_count from rolls_feed()`), [{ name: 'seoul', opened: false, photo_count: 1 }]);
+  ok('C opens it', await as(C, `insert into roll_opens(user_id,roll_id) values ($1,$2) returning roll_id`, [C, roll]));
+  ok('rolls_feed shows it opened', await as(C, `select opened from rolls_feed()`), [{ opened: true }]);
+  ok('A sees own roll photo file rule', await as(C, `select count(*)::int n from roll_photos where roll_id=$1`, [roll]), [{ n: 1 }]);
+  const between = async (x, y) => (await db.query(`select count(*)::int n from photo_subjects s join photos p on p.id=s.photo_id where (p.photographer_id=$1 and s.subject_id=$2) or (p.photographer_id=$2 and s.subject_id=$1)`, [x, y])).rows[0].n;
+  const blockedAB = (await db.query(`select blocked_between($1,$2) b`, [A, B])).rows[0].b;
+  ok('chat_razzis A<->B matches the razzis between them', await as(A, `select count(*)::int n from chat_razzis($1)`, [B]), [{ n: blockedAB ? 0 : Math.min(60, await between(A, B)) }]);
+  ok('chat_razzis A<->C matches the razzis between them', await as(A, `select count(*)::int n from chat_razzis($1)`, [C]), [{ n: Math.min(60, await between(A, C)) }]);
+  await upload(`${A}/f1.jpg`);
+  const f1r = await as(A, submit, [`${A}/f1.jpg`, h('f'), 'razzi_camera', now(), [C]]);
+  const f1 = f1r[0]?.id;
+  ok('A gives a fresh razzi the film look', await as(A, `select set_photo_filter($1,'film')`, [f1]));
+  fails('C cannot change the look of A\'s photo', await as(C, `select set_photo_filter($1,null)`, [f1]));
+  await as(C, `select decide_photo($1,'approved')`, [f1]);
+  fails('look cannot change after it was decided', await as(A, `select set_photo_filter($1,null)`, [f1]));
+}
+
 // ---- function access
 {
   await db.exec(`reset role; set role anon;`);

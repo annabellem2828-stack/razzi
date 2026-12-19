@@ -6,6 +6,7 @@ import { getAvatarUrl, getProfileStats } from '../lib/api';
 import type { Profile, ProfileStats } from '../lib/types';
 import { AccountBadge } from './AccountBadge';
 import { MostRazziedBy } from './MostRazziedBy';
+import { Icon } from './Icon';
 import { colors } from './ui';
 
 /** Picture, name, follower counts and bio at the top of a profile. */
@@ -16,6 +17,7 @@ export function ProfileHeader({
   belowCounts,
   onPressFollowers,
   onPressFollowing,
+  onPressHandle,
   children,
 }: {
   profile: Profile;
@@ -28,6 +30,8 @@ export function ProfileHeader({
   /** Makes the follower and following counts tappable (your own profile). */
   onPressFollowers?: () => void;
   onPressFollowing?: () => void;
+  /** Makes @username tappable, with a small arrow (switch account on your own profile). */
+  onPressHandle?: () => void;
   /** Shown under the bio. A function gets the profile's counts (e.g. for the photo tabs). */
   children?: ReactNode | ((stats: ProfileStats | null) => ReactNode);
 }) {
@@ -59,7 +63,14 @@ export function ProfileHeader({
             </Text>
             <AccountBadge profile={profile} />
           </View>
-          <Text style={s.muted}>@{profile.username}</Text>
+          {onPressHandle ? (
+            <Pressable onPress={onPressHandle} accessibilityRole="button" accessibilityLabel={`@${profile.username}, switch account`} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
+              <Text style={s.muted}>@{profile.username}</Text>
+              <Icon name="chevron-down" size={12} color={colors.muted} />
+            </Pressable>
+          ) : (
+            <Text style={s.muted}>@{profile.username}</Text>
+          )}
           <View style={s.counts}>
             <Pressable
               onPress={onPressFollowers}

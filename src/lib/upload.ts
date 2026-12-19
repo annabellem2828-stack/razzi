@@ -17,7 +17,12 @@ function toHex(buf: ArrayBuffer): string {
  * and that you follow everyone tagged; its error message is shown to the user.
  */
 export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: string[], caption = '') {
-  if (photo.mediaType === 'video') return sendVideo(photo, myId, subjectIds, caption);
+  const id = photo.mediaType === 'video' ? await sendVideo(photo, myId, subjectIds, caption) : await sendImage(photo, myId, subjectIds, caption);
+  // The film look is a setting on the razzi; the file itself stays untouched.
+  if (photo.film && id) await supabase.rpc('set_photo_filter', { p_photo_id: id, p_filter: 'film' });
+}
+
+async function sendImage(photo: CapturedPhoto, myId: string, subjectIds: string[], caption: string): Promise<string> {
   // Fingerprint the original so the same photo can't be posted twice.
   const original = await new File(photo.uri).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, original));
@@ -35,7 +40,7 @@ export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: 
     .upload(path, bytes, { contentType: 'image/jpeg' });
   if (uploadError) throw new Error(uploadError.message);
 
-  const { error } = await supabase.rpc('submit_photo', {
+  const { data, error } = await supabase.rpc('submit_photo', {
     p_storage_path: path,
     p_sha256: sha256,
     p_source: photo.source,
@@ -48,6 +53,7 @@ export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: 
     await supabase.storage.from(PHOTO_BUCKET).remove([path]);
     throw new Error(error.message);
   }
+  return data as string;
 }
 
 /** The longest clip Razzi records or accepts, in seconds. */
@@ -67,7 +73,7 @@ async function videoPoster(uri: string): Promise<ArrayBuffer> {
 }
 
 /** Sends a short video. Same rules as a photo: 5 minutes, people you follow, their approval. */
-async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[], caption: string) {
+async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[], caption: string): Promise<string> {
   const bytes = await new File(video.uri).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, bytes));
   const poster = await videoPoster(video.uri);
@@ -85,7 +91,7 @@ async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[
     throw new Error(upPoster.error.message);
   }
 
-  const { error } = await supabase.rpc('submit_photo', {
+  const { data, error } = await supabase.rpc('submit_photo', {
     p_storage_path: path,
     p_sha256: sha256,
     p_source: video.source,
@@ -99,4 +105,17 @@ async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[
     await bucket.remove([path, posterPath]);
     throw new Error(error.message);
   }
+  return data as string;
+}
+
+/** Uploads one photo for a roll into my rolls folder and returns its storage path. Any photo, any age. */
+export async function uploadRollPhoto(myId: string, uri: string): Promise<string> {
+  // Re-encode: shrinks the file and drops EXIF metadata such as GPS location.
+  const rendered = await ImageManipulator.manipulate(uri).resize({ width: MAX_WIDTH }).renderAsync();
+  const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+  const bytes = await new File(saved.uri).arrayBuffer();
+  const path = `${myId}/rolls/${randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: 'image/jpeg' });
+  if (error) throw new Error(error.message);
+  return path;
 }

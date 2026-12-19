@@ -1,3 +1,4 @@
+import { forgetAccount } from './accounts';
 import { AVATAR_BUCKET, PHOTO_BUCKET, supabase } from './supabase';
 import type { ChatSummary, Comment, Message, PhotoCard, Profile, ProfileLayout, ProfilePhoto, ProfileStats, Relationship } from './types';
 
@@ -156,7 +157,7 @@ export async function unblockUser(myId: string, otherId: string) {
 
 const PHOTO_SELECT = `photo_id, status, hide_caption,
   subject:profiles!photo_subjects_subject_id_fkey(${PROFILE_COLS}),
-  photo:photos!inner(id, photographer_id, storage_path, media_type, poster_path, duration_ms, taken_at, source, caption, created_at,
+  photo:photos!inner(id, photographer_id, storage_path, media_type, poster_path, duration_ms, taken_at, source, caption, created_at, filter,
     photographer:profiles!photos_photographer_id_fkey(${PROFILE_COLS}))`;
 
 function toProfilePhoto(r: any): ProfilePhoto {
@@ -166,6 +167,7 @@ function toProfilePhoto(r: any): ProfilePhoto {
     mediaType: r.photo.media_type === 'video' ? 'video' : 'image',
     durationMs: r.photo.duration_ms ?? null,
     posterPath: r.photo.poster_path ?? null,
+    film: r.photo.filter === 'film',
     takenAt: r.photo.taken_at,
     source: r.photo.source,
     // The person in it may have added it to their profile without the caption.
@@ -258,6 +260,8 @@ export async function deleteAccount() {
     } catch {}
     throw new Error(message);
   }
+  const { data: me } = await supabase.auth.getSession();
+  if (me.session) await forgetAccount(me.session.user.id);
   await supabase.auth.signOut();
 }
 
@@ -610,4 +614,184 @@ export async function listBrands(query = ''): Promise<Profile[]> {
   const t = query.trim().replace(/^@/, '').replace(/[%_,()]/g, '');
   if (t) q = q.or(`username.ilike.${t}%,display_name.ilike.%${t}%`);
   return check(await q) as Profile[];
+}
+
+// ---------------------------------------------------------------- razzis in chat
+
+export type ChatRazzi = {
+  photoId: string;
+  /** I took it (of them), or they took it (of me). */
+  fromMe: boolean;
+  status: 'pending' | 'approved' | 'declined' | 'removed';
+  createdAt: string;
+  decidedAt: string | null;
+  mediaType: 'image' | 'video';
+  film: boolean;
+  /** Gone once declined. */
+  imageUrl?: string;
+  videoUrl?: string;
+};
+
+/** Every razzi between me and one person, oldest first, with where it stands. */
+export async function getChatRazzis(myId: string, otherId: string): Promise<ChatRazzi[]> {
+  const rows = (check(await supabase.rpc('chat_razzis', { p_other: otherId })) ?? []) as {
+    photo_id: string; photographer_id: string; status: ChatRazzi['status']; created_at: string; decided_at: string | null;
+    storage_path: string | null; poster_path: string | null; media_type: string; filter: string | null;
+  }[];
+  const paths = rows.flatMap((r) => [r.storage_path, r.poster_path].filter((p): p is string => !!p));
+  const urls = new Map<string, string>();
+  if (paths.length) {
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 60 * 60);
+    for (const d of data ?? []) if (d.path && d.signedUrl) urls.set(d.path, d.signedUrl);
+  }
+  return rows
+    .map((r) => {
+      const video = r.media_type === 'video';
+      return {
+        photoId: r.photo_id,
+        fromMe: r.photographer_id === myId,
+        status: r.status,
+        createdAt: r.created_at,
+        decidedAt: r.decided_at,
+        mediaType: video ? ('video' as const) : ('image' as const),
+        film: r.filter === 'film',
+        imageUrl: (video ? r.poster_path && urls.get(r.poster_path) : r.storage_path && urls.get(r.storage_path)) || undefined,
+        videoUrl: video && r.storage_path ? urls.get(r.storage_path) : undefined,
+      };
+    })
+    .reverse();
+}
+
+// ---------------------------------------------------------------- film look
+
+/** Marks a razzi I just sent to be shown with the film grain look. */
+export async function setPhotoFilter(photoId: string, filter: 'film' | null) {
+  check(await supabase.rpc('set_photo_filter', { p_photo_id: photoId, p_filter: filter }));
+}
+
+// ---------------------------------------------------------------- rolls
+
+export type Roll = {
+  id: string;
+  owner: Profile;
+  name: string | null;
+  shotDate: string | null;
+  camera: string | null;
+  createdAt: string;
+  photoCount: number;
+  opened: boolean;
+  /** Signed URLs of the first few photos. */
+  covers: string[];
+};
+
+export type RollPhoto = { id: string; url: string };
+
+async function signPaths(paths: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (!paths.length) return out;
+  const { data, error } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 60 * 60);
+  if (error) throw new Error(error.message);
+  for (const d of data) if (d.path && d.signedUrl) out.set(d.path, d.signedUrl);
+  return out;
+}
+
+/** One person's rolls, newest first. */
+export async function getRolls(ownerId: string): Promise<Roll[]> {
+  const rows = check(
+    await supabase
+      .from('rolls')
+      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(storage_path, position, created_at)`)
+      .eq('owner_id', ownerId)
+      .order('created_at', { ascending: false }),
+  ) as any[];
+  const withPhotos = rows.filter((r) => r.roll_photos?.length);
+  const firstFour = (r: any) =>
+    [...r.roll_photos]
+      .sort((a: any, b: any) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+      .slice(0, 4)
+      .map((p: any) => p.storage_path as string);
+  const urls = await signPaths(withPhotos.flatMap(firstFour));
+  return withPhotos.map((r) => ({
+    id: r.id,
+    owner: r.owner,
+    name: r.name,
+    shotDate: r.shot_date,
+    camera: r.camera,
+    createdAt: r.created_at,
+    photoCount: r.roll_photos.length,
+    opened: true,
+    covers: firstFour(r).map((p: string) => urls.get(p)).filter((u: string | undefined): u is string => !!u),
+  }));
+}
+
+/** Rolls this week from people I follow, unopened ones first. */
+export async function getRollsFeed(): Promise<Roll[]> {
+  const rows = (check(await supabase.rpc('rolls_feed')) ?? []) as {
+    roll_id: string; owner_id: string; name: string | null; shot_date: string | null; camera: string | null;
+    created_at: string; photo_count: number; opened: boolean; cover_paths: string[];
+  }[];
+  if (!rows.length) return [];
+  const owners = check(await supabase.from('profiles').select(PROFILE_COLS).in('id', [...new Set(rows.map((r) => r.owner_id))])) as Profile[];
+  const byId = new Map(owners.map((p) => [p.id, p]));
+  const urls = await signPaths(rows.flatMap((r) => r.cover_paths));
+  const rolls = rows
+    .filter((r) => byId.has(r.owner_id))
+    .map((r) => ({
+      id: r.roll_id,
+      owner: byId.get(r.owner_id)!,
+      name: r.name,
+      shotDate: r.shot_date,
+      camera: r.camera,
+      createdAt: r.created_at,
+      photoCount: r.photo_count,
+      opened: r.opened,
+      covers: r.cover_paths.map((p) => urls.get(p)).filter((u): u is string => !!u),
+    }));
+  return [...rolls.filter((r) => !r.opened), ...rolls.filter((r) => r.opened)];
+}
+
+export async function getRoll(rollId: string): Promise<{ roll: Omit<Roll, 'covers' | 'opened' | 'photoCount'>; photos: RollPhoto[] } | null> {
+  const r = check(
+    await supabase
+      .from('rolls')
+      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(id, storage_path, position, created_at)`)
+      .eq('id', rollId)
+      .maybeSingle(),
+  ) as any;
+  if (!r) return null;
+  const sorted = [...(r.roll_photos ?? [])].sort((a: any, b: any) => a.position - b.position || a.created_at.localeCompare(b.created_at));
+  const urls = await signPaths(sorted.map((p: any) => p.storage_path));
+  return {
+    roll: { id: r.id, owner: r.owner, name: r.name, shotDate: r.shot_date, camera: r.camera, createdAt: r.created_at },
+    photos: sorted.map((p: any) => ({ id: p.id, url: urls.get(p.storage_path) ?? '' })).filter((p) => p.url),
+  };
+}
+
+/** Remembers that I opened a roll, so the feed dims it. */
+export async function markRollOpened(myId: string, rollId: string) {
+  await supabase.from('roll_opens').upsert({ user_id: myId, roll_id: rollId }, { onConflict: 'user_id,roll_id', ignoreDuplicates: true });
+}
+
+/** Makes a roll from photos already uploaded to my rolls folder. */
+export async function createRoll(
+  myId: string,
+  details: { name: string; shotDate: string; camera: string },
+  storagePaths: string[],
+): Promise<string> {
+  const clean = (v: string) => v.trim() || null;
+  const roll = check(
+    await supabase
+      .from('rolls')
+      .insert({ owner_id: myId, name: clean(details.name), shot_date: clean(details.shotDate), camera: clean(details.camera) })
+      .select('id')
+      .single(),
+  ) as { id: string };
+  check(await supabase.from('roll_photos').insert(storagePaths.map((storage_path, position) => ({ roll_id: roll.id, storage_path, position }))));
+  return roll.id;
+}
+
+export async function deleteRoll(rollId: string) {
+  const photos = (check(await supabase.from('roll_photos').select('storage_path').eq('roll_id', rollId)) ?? []) as { storage_path: string }[];
+  check(await supabase.from('rolls').delete().eq('id', rollId));
+  if (photos.length) await supabase.storage.from(PHOTO_BUCKET).remove(photos.map((p) => p.storage_path));
 }

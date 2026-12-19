@@ -10,6 +10,9 @@ import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
  */
 const SF: Record<string, SFSymbol> = {
   add: 'plus',
+  'chevron-down': 'chevron.down',
+  film: 'film',
+  'film-outline': 'film',
   'arrow-back': 'chevron.left',
   'arrow-forward': 'arrow.right',
   bookmark: 'bookmark.fill',

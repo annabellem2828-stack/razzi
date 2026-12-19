@@ -9,7 +9,7 @@ import { listBrands, listSnappable } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { formatCountdown, msLeft } from '../lib/freshness';
 import type { PhotoSource, Profile } from '../lib/types';
-import { VideoClip } from '../components/Video';
+import { RazziMedia } from '../components/FilmLook';
 import { sendPhoto } from '../lib/upload';
 
 /** Pick who is in the photo, then send it for their approval. */
@@ -20,7 +20,9 @@ export default function Send() {
     source: PhotoSource;
     mediaType?: 'image' | 'video';
     durationMs?: string;
+    film?: string;
   }>();
+  const film = params.film === '1';
   const takenAt = Number(params.takenAt);
   const isVideo = params.mediaType === 'video';
   const durationMs = Number(params.durationMs) || undefined;
@@ -62,7 +64,7 @@ export default function Send() {
     setError(null);
     try {
       await sendPhoto(
-        { uri: params.uri, takenAt, source: params.source, mediaType: isVideo ? 'video' : 'image', durationMs },
+        { uri: params.uri, takenAt, source: params.source, mediaType: isVideo ? 'video' : 'image', durationMs, film },
         myId,
         [...picked],
         caption,
@@ -78,11 +80,7 @@ export default function Send() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        {isVideo ? (
-          <VideoClip uri={params.uri} durationMs={durationMs} style={s.preview} />
-        ) : (
-          <Image transition={180} source={{ uri: params.uri }} style={s.preview} />
-        )}
+        <RazziMedia item={{ mediaType: isVideo ? 'video' : 'image', imageUrl: params.uri, videoUrl: params.uri, durationMs, film }} style={s.preview} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[s.timer, expired && { color: colors.danger }]}>
             {expired ? 'Too late' : formatCountdown(left)}

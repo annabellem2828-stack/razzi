@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, colors, ErrorText, Field } from '../components/ui';
 import { createProfile, updateProfile, uploadAvatar } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
+import { queueTour } from '../lib/tour';
 import { haptics } from '../lib/haptics';
 
 const AVATAR_SIZE = 512;
@@ -58,6 +59,7 @@ export default function Onboarding() {
       if (avatarPath || bio.trim() || isPrivate) {
         await updateProfile(myId, { bio: bio.trim() || null, avatar_path: avatarPath, is_private: isPrivate });
       }
+      await queueTour(myId);
       await refreshProfile();
     } catch (e) {
       setError((e as Error).message);

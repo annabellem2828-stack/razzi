@@ -1,35 +1,55 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
-import { Segmented } from '../../components/Segmented';
+import { AccountSheet } from '../../components/AccountSheet';
+import { ProfileTabs } from '../../components/ProfileTabs';
+import { RollCard } from '../../components/RollCards';
 import { colors, ErrorText, Screen } from '../../components/ui';
 import { setPhotoList } from '../../lib/photoNav';
-import { decidePhoto, getProfilePhotos, getTakenBy } from '../../lib/api';
+import { decidePhoto, getProfilePhotos, getRolls, getTakenBy, type Roll } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 import { Icon } from '../../components/Icon';
 
-type Section = 'of' | 'by';
+type Section = 'of' | 'by' | 'rolls';
 
 /** My profile: photos others took of me, and photos I took of others. */
 export default function MyProfile() {
   const myId = useMyId();
   const { profile } = useAuth();
+  const params = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<Section>('of');
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
+  const [rolls, setRolls] = useState<Roll[]>([]);
+  const [accountsOpen, setAccountsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Making a roll brings you here, to the Rolls tab.
+  useEffect(() => {
+    if (params.section === 'rolls') setSection('rolls');
+  }, [params.section]);
 
   const load = useCallback(async () => {
     setPhotos(null);
     try {
-      setPhotos(section === 'of' ? await getProfilePhotos(myId) : await getTakenBy(myId));
+      const [list, myRolls] = await Promise.all([
+        section === 'of' ? getProfilePhotos(myId) : section === 'by' ? getTakenBy(myId) : Promise.resolve([]),
+        getRolls(myId).catch(() => [] as Roll[]),
+      ]);
+      setRolls(myRolls);
+      setPhotos(list);
     } catch (e) {
       setError((e as Error).message);
     }
   }, [myId, section]);
+
+  // No rolls, no Rolls tab.
+  useEffect(() => {
+    if (section === 'rolls' && photos !== null && rolls.length === 0) setSection('of');
+  }, [section, rolls.length, photos]);
 
   useFocusEffect(
     useCallback(() => {
@@ -70,9 +90,11 @@ export default function MyProfile() {
         onRefresh={load}
         onLongPress={confirmRemove}
         empty={
-          section === 'of'
-            ? 'No photos yet. Your profile fills up when people snap you and you approve them.'
-            : 'Nothing yet. Snap someone you follow and it shows here once they approve it.'
+          section === 'rolls'
+            ? ''
+            : section === 'of'
+              ? 'No photos yet. Your profile fills up when people snap you and you approve them.'
+              : 'Nothing yet. Snap someone you follow and it shows here once they approve it.'
         }
         header={
           profile ? (
@@ -81,6 +103,7 @@ export default function MyProfile() {
               reloadKey={photos}
               onPressFollowers={() => router.push('/people?show=followers')}
               onPressFollowing={() => router.push('/people?show=following')}
+              onPressHandle={() => setAccountsOpen(true)}
               action={
                 <Pressable
                   accessibilityRole="button"
@@ -93,20 +116,29 @@ export default function MyProfile() {
               {(stats) => (
                 <>
                   <ErrorText error={error} />
-                  <Segmented
+                  <ProfileTabs<Section>
                     options={[
-                      { value: 'of', label: 'Photos of me', icon: 'person-outline', count: stats?.photos_of },
-                      { value: 'by', label: 'Taken by me', icon: 'camera-outline', count: stats?.photos_taken },
+                      { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of },
+                      { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken },
+                      ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length }] : []),
                     ]}
                     value={section}
                     onChange={setSection}
                   />
+                  {section === 'rolls' ? (
+                    <View style={{ gap: 18, marginTop: 4 }}>
+                      {rolls.map((r) => (
+                        <RollCard key={r.id} roll={r} />
+                      ))}
+                    </View>
+                  ) : null}
                 </>
               )}
             </ProfileHeader>
           ) : undefined
         }
       />
+      <AccountSheet visible={accountsOpen} currentId={myId} onClose={() => setAccountsOpen(false)} />
     </Screen>
   );
 }

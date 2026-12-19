@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { rememberAccount } from './accounts';
 import { supabase } from './supabase';
 import type { Profile } from './types';
 
@@ -29,6 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', s.user.id)
       .maybeSingle();
     setProfile(data ?? null);
+    // Saved so you can switch back to this account later without logging in.
+    rememberAccount(s, data ?? null).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -37,8 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loadProfile(data.session);
       setLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (s && event === 'TOKEN_REFRESHED') rememberAccount(s, null).catch(() => {});
       // Don't await Supabase calls inside this callback (it can deadlock).
       setTimeout(() => loadProfile(s), 0);
     });

@@ -1,5 +1,5 @@
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Image } from 'expo-image';
+import { RazziMedia } from './FilmLook';
 
 import type { ProfileLayout, ProfilePhoto } from '../lib/types';
 import { colors } from './ui';
@@ -53,7 +53,7 @@ export function PhotoGrid({
           onPress={onPress ? () => onPress(item) : undefined}
           onLongPress={onLongPress ? () => onLongPress(item) : undefined}>
           <View style={[s.tile, { width: size, height: size * ratio, borderRadius: radius }]}>
-            {item.imageUrl ? <Image transition={180} source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} /> : null}
+            <RazziMedia item={{ ...item, mediaType: 'image' }} style={StyleSheet.absoluteFill} />
             {item.mediaType === 'video' ? <PlayMark /> : null}
             <Text style={[s.credit, columns === 3 && { fontSize: 10, left: 6, right: 6, bottom: 5 }]} numberOfLines={1}>
               {caption(item)}

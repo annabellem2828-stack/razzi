@@ -24,7 +24,9 @@ import {
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
-import { VideoClip } from '../../components/Video';
+import { RazziMedia } from '../../components/FilmLook';
+import { CaughtUp } from '../../components/CaughtUp';
+import { FadeTop } from '../../components/FadeTop';
 import { haptics } from '../../lib/haptics';
 
 /** Follow requests, people to follow back, photos of me waiting for approval, and decline updates. */
@@ -89,6 +91,7 @@ export default function Inbox() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <PageTitle title="inbox" />
+    <View style={{ flex: 1 }}>
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}>
       <ErrorText error={error} />
 
@@ -119,18 +122,12 @@ export default function Inbox() {
       />
 
       <SectionLabel>Photos of you</SectionLabel>
-      {photos && photos.length === 0 ? (
-        <Body muted>No photos waiting. When someone snaps you, it lands here first.</Body>
-      ) : null}
+      {photos && photos.length === 0 ? <CaughtUp /> : null}
       {photos === null ? <Body muted>Loading…</Body> : null}
       <View style={{ gap: 16 }}>
         {(photos ?? []).map((item) => (
           <View key={item.photoId} style={s.card}>
-            {item.mediaType === 'video' && item.videoUrl ? (
-              <VideoClip uri={item.videoUrl} durationMs={item.durationMs} style={s.image} />
-            ) : item.imageUrl ? (
-              <Image transition={180} source={{ uri: item.imageUrl }} style={s.image} />
-            ) : null}
+            <RazziMedia item={item} style={s.image} />
             <View style={s.byRow}>
               <Text style={s.by} onPress={() => router.push(`/user/${item.photographer.username}`)}>
                 taken by <Text style={s.byName}>@{item.photographer.username}</Text>
@@ -183,6 +180,8 @@ export default function Inbox() {
         )}
       />
     </ScrollView>
+    <FadeTop />
+    </View>
     </View>
   );
 }

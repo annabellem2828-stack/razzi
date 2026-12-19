@@ -5,7 +5,8 @@ import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
-import { Segmented } from '../../components/Segmented';
+import { ProfileTabs } from '../../components/ProfileTabs';
+import { RollCard } from '../../components/RollCards';
 import { colors, ErrorText, Screen } from '../../components/ui';
 import { setPhotoList } from '../../lib/photoNav';
 import {
@@ -14,7 +15,9 @@ import {
   getProfileByUsername,
   getProfilePhotos,
   getRelation,
+  getRolls,
   getTakenBy,
+  type Roll,
   reportPhoto,
   unfollow,
 } from '../../lib/api';
@@ -22,7 +25,7 @@ import { useMyId } from '../../lib/auth';
 import type { Profile, ProfilePhoto } from '../../lib/types';
 import { Icon, type IconName } from '../../components/Icon';
 
-type Section = 'of' | 'by';
+type Section = 'of' | 'by' | 'rolls';
 
 /** Someone's profile: photos others took of them, and photos they took. */
 export default function UserProfile() {
@@ -33,6 +36,7 @@ export default function UserProfile() {
   const [theyFollowMe, setTheyFollowMe] = useState(false);
   const [section, setSection] = useState<Section>('of');
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
+  const [rolls, setRolls] = useState<Roll[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,7 +49,13 @@ export default function UserProfile() {
       const [mine, theirs] = await Promise.all([getRelation(myId, u.id), getRelation(u.id, myId)]);
       setRelation(mine);
       setTheyFollowMe(theirs === 'accepted');
-      setPhotos(section === 'of' ? await getProfilePhotos(u.id) : await getTakenBy(u.id));
+      const [list, theirRolls] = await Promise.all([
+        section === 'of' ? getProfilePhotos(u.id) : section === 'by' ? getTakenBy(u.id) : Promise.resolve([]),
+        getRolls(u.id).catch(() => [] as Roll[]),
+      ]);
+      setRolls(theirRolls);
+      if (section === 'rolls' && !theirRolls.length) setSection('of');
+      setPhotos(list);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -137,7 +147,9 @@ export default function UserProfile() {
             ? 'No such user.'
             : relation !== 'accepted' && !isMe
               ? 'Follow them to see their photos.'
-              : section === 'of'
+              : section === 'rolls'
+                ? ''
+                : section === 'of'
                 ? 'No photos of them yet. Be the first to snap them.'
                 : 'They haven’t snapped anyone yet.'
         }
@@ -165,14 +177,22 @@ export default function UserProfile() {
               {(stats) => (
                 <>
                   <ErrorText error={error} />
-                  <Segmented
+                  <ProfileTabs<Section>
                     options={[
-                      { value: 'of', label: 'Photos of them', icon: 'person-outline', count: stats?.photos_of },
-                      { value: 'by', label: 'Taken by them', icon: 'camera-outline', count: stats?.photos_taken },
+                      { value: 'of', label: 'Photos of them', short: 'of them', count: stats?.photos_of },
+                      { value: 'by', label: 'Taken by them', short: 'by them', count: stats?.photos_taken },
+                      ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length }] : []),
                     ]}
                     value={section}
                     onChange={setSection}
                   />
+                  {section === 'rolls' ? (
+                    <View style={{ gap: 18, marginTop: 4 }}>
+                      {rolls.map((r) => (
+                        <RollCard key={r.id} roll={r} />
+                      ))}
+                    </View>
+                  ) : null}
                 </>
               )}
             </ProfileHeader>

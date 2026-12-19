@@ -34,26 +34,26 @@ const SLIDES = [
   {
     num: '01',
     title: 'Your friends capture you.',
-    body: 'No posting to your own profile. Your friends add the moments they capture of you.',
+    body: 'No posting to your own profile. Every photo approved by you.',
     photo: require('../../assets/welcome/ob1.jpg'),
-    who: 'jules',
+    who: '@jules',
     by: 'theo',
   },
   {
     num: '02',
-    title: 'You decide what stays.',
-    body: 'Every photo comes to you for approval before it appears on your profile.',
-    photo: require('../../assets/welcome/ob2.jpg'),
-    who: 'sienna',
-    by: 'kai',
+    title: 'Keep it real.',
+    body: 'Every razzi is captured in the moment. No old camera rolls, no curated memories.',
+    photo: require('../../assets/welcome/ob3.jpg'),
+    who: '@nico',
+    by: 'ava',
   },
   {
     num: '03',
-    title: 'Keep it real.',
-    body: 'Every photo is captured in the moment. No old camera rolls, no curated memories.',
-    photo: require('../../assets/welcome/ob3.jpg'),
-    who: 'nico',
-    by: 'ava',
+    title: 'Make a roll.',
+    body: 'Turn any photos into an album, from film scans to your camera roll. It goes on your profile.',
+    photo: require('../../assets/welcome/ob2.jpg'),
+    who: 'summer roll',
+    by: 'mia',
   },
 ];
 
@@ -209,7 +209,7 @@ export default function SignIn() {
             <View style={s.obPhoto}>
               <Image transition={180} source={sl.photo} style={StyleSheet.absoluteFill} contentFit="cover" />
               <Text style={s.obTag}>
-                @{sl.who} <Text style={{ fontWeight: '400' }}>by</Text> @{sl.by}
+                {sl.who} <Text style={{ fontWeight: '400' }}>by</Text> @{sl.by}
               </Text>
             </View>
           </View>

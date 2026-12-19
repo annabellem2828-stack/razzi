@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
 import { PersonRow } from '../../components/PersonRow';
+import { FadeTop } from '../../components/FadeTop';
 import { Segmented } from '../../components/Segmented';
 import { Body, colors, ErrorText, PageTitle } from '../../components/ui';
 import { listChats } from '../../lib/api';
@@ -29,6 +30,7 @@ export default function Chats() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <PageTitle title="chats" />
+    <View style={{ flex: 1 }}>
     <FlatList
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 4 }}
@@ -72,6 +74,8 @@ export default function Chats() {
         </PersonRow>
       )}
     />
+    <FadeTop />
+    </View>
     </View>
   );
 }

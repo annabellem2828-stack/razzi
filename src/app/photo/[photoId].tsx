@@ -22,7 +22,7 @@ import { decidePhoto, getEngagement, getPhoto, getSavedIds, setLiked, setSaved, 
 import { useMyId } from '../../lib/auth';
 import { getPhotoList } from '../../lib/photoNav';
 import type { ProfilePhoto } from '../../lib/types';
-import { VideoClip } from '../../components/Video';
+import { RazziMedia } from '../../components/FilmLook';
 import { Icon } from '../../components/Icon';
 import { haptics } from '../../lib/haptics';
 
@@ -189,11 +189,7 @@ export default function PhotoScreen() {
         </Text>
       </Text>
       <View style={s.photo}>
-        {photo.mediaType === 'video' && photo.videoUrl ? (
-          <VideoClip key={photo.photoId} uri={photo.videoUrl} durationMs={photo.durationMs} style={StyleSheet.absoluteFill} />
-        ) : photo.imageUrl ? (
-          <Image transition={180} source={{ uri: photo.imageUrl }} style={StyleSheet.absoluteFill} />
-        ) : null}
+        <RazziMedia key={photo.photoId} item={photo} style={StyleSheet.absoluteFill} />
       </View>
       <View style={s.actions}>
         <Pressable

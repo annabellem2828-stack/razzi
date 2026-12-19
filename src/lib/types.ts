@@ -37,6 +37,8 @@ export type CapturedPhoto = {
   mediaType?: MediaType;
   /** Length of a video, in milliseconds. */
   durationMs?: number;
+  /** Show it with the film grain look. */
+  film?: boolean;
 };
 
 export type MediaType = 'image' | 'video';
@@ -58,6 +60,8 @@ export type PhotoCard = {
   imageUrl?: string;
   /** Signed URL of the video itself, filled in by withImageUrls(). */
   videoUrl?: string;
+  /** Shown with the film grain look. */
+  film?: boolean;
 };
 
 export type ProfilePhoto = PhotoCard & { subject: Profile };

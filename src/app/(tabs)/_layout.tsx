@@ -1,22 +1,22 @@
 import { useFocusEffect } from 'expo-router';
 import type React from 'react';
-import { useCallback, useEffect, useState } from 'react';
-import { Tabs } from 'expo-router/tabs';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BottomTabBar, Tabs, type BottomTabBarProps } from 'expo-router/tabs';
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { colors, headerTitleStyle } from '../../components/ui';
 import { haptics } from '../../lib/haptics';
 import { getFollowState, getPendingForMe } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import { Icon, type IconName } from '../../components/Icon';
+import { Tour } from '../../components/Tour';
 
-/** A tab icon with a small dot under it when its tab is open. */
+/** A tab icon, filled when its tab is open. */
 const icon = (name: IconName, filled: IconName) =>
   function TabIcon({ focused }: { focused: boolean }) {
     return (
       <View style={{ alignItems: 'center', gap: 4, paddingTop: 6 }}>
         <Icon name={focused ? filled : name} size={24} color={focused ? colors.ink : colors.muted} />
-        <View style={[tab.dot, !focused && { opacity: 0 }]} />
       </View>
     );
   };
@@ -43,14 +43,13 @@ function inboxIcon(count: number) {
             </View>
           ) : null}
         </View>
-        <View style={[tab.dot, !focused && { opacity: 0 }]} />
       </View>
     );
   };
 }
 
 const tab = StyleSheet.create({
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.lilac },
+  indicator: { position: 'absolute', left: 0, bottom: 42, width: 18, height: 4, borderRadius: 2, backgroundColor: colors.lilac },
   camera: {
     width: 54,
     height: 54,
@@ -96,10 +95,36 @@ function useApproveCount() {
   return { count, refresh };
 }
 
+/** The tab bar, with one lilac bar that glides to the open tab (hidden on the camera). */
+function TabBar(props: BottomTabBarProps) {
+  const { width } = useWindowDimensions();
+  const index = props.state.index;
+  const x = useRef(new Animated.Value(index)).current;
+  const show = useRef(new Animated.Value(index === 0 ? 0 : 1)).current;
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(x, { toValue: index, duration: 420, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }),
+      Animated.timing(show, { toValue: index === 0 ? 0 : 1, duration: 200, useNativeDriver: true }),
+    ]).start();
+  }, [index, x, show]);
+  const slot = width / props.state.routes.length;
+  return (
+    <View>
+      <BottomTabBar {...props} />
+      <Animated.View
+        pointerEvents="none"
+        style={[tab.indicator, { opacity: show, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - 9) }] }]}
+      />
+      <Tour slot={slot} />
+    </View>
+  );
+}
+
 export default function TabLayout() {
   const approve = useApproveCount();
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenListeners={{ focus: approve.refresh, tabPress: haptics.select }}
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },

@@ -3,7 +3,7 @@ import { Asset, usePermissions as useMediaPermissions } from 'expo-media-library
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, colors, Screen, Title } from '../../components/ui';
@@ -28,6 +28,18 @@ export default function CameraScreen() {
   const [media] = useMediaPermissions({ granularPermissions: ['photo'] });
   /** Newest camera-roll photo from the last 5 minutes, shown in the corner thumbnail. */
   const [latest, setLatest] = useState<string | null>(null);
+  /** 0 = photo, 1 = video. Slides the mode dot and morphs the shutter instead of swapping layouts. */
+  const modeAnim = useRef(new Animated.Value(0)).current;
+  const [modeW, setModeW] = useState({ photo: 0, video: 0, gap: 26 });
+
+  useEffect(() => {
+    Animated.timing(modeAnim, {
+      toValue: mode === 'video' ? 1 : 0,
+      duration: 260,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [mode, modeAnim]);
 
   useFocusEffect(
     useCallback(() => {
@@ -125,6 +137,8 @@ export default function CameraScreen() {
   }
 
   function chooseMode(m: 'photo' | 'video') {
+    if (m === mode) return;
+    haptics.select();
     setMode(m);
     // Ask for the microphone up front, so the first tap on record starts recording.
     if (m === 'video' && mic && !mic.granted && mic.canAskAgain) void requestMic();
@@ -136,7 +150,19 @@ export default function CameraScreen() {
   return (
     <SafeAreaView style={s.page} edges={['top']}>
       <View style={s.header}>
-        <View style={{ width: 44 }} />
+        <Pressable
+          onPress={() => {
+            haptics.tap();
+            router.push('/new-roll');
+          }}
+          disabled={recording}
+          style={[s.rollBtn, recording && { opacity: 0 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Make a roll"
+          hitSlop={6}>
+          <Icon name="film-outline" size={15} color="#fff" />
+          <Text style={s.rollText}>roll</Text>
+        </Pressable>
         <Text style={s.wordmark}>
           razzi<Text style={s.wordDot}>.</Text>
         </Text>
@@ -185,15 +211,53 @@ export default function CameraScreen() {
       </View>
 
       <View style={[s.modeRow, recording && { opacity: 0 }]}>
-        {(['photo', 'video'] as const).map((m) => (
-          <Pressable key={m} onPress={() => chooseMode(m)} disabled={recording} hitSlop={8}>
-            <Text style={[s.modeText, mode === m && s.modeOn]}>{m === 'photo' ? 'photo' : 'video'}</Text>
+        {(['photo', 'video'] as const).map((m, i) => (
+          <Pressable
+            key={m}
+            onPress={() => chooseMode(m)}
+            disabled={recording}
+            hitSlop={8}
+            onLayout={(e) => {
+              const w = e.nativeEvent.layout.width;
+              setModeW((prev) => (prev[m] === w ? prev : { ...prev, [m]: w }));
+            }}>
+            <Animated.Text
+              style={[
+                s.modeText,
+                {
+                  color: modeAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: i === 0 ? ['#FFFFFF', 'rgba(255,255,255,0.45)'] : ['rgba(255,255,255,0.45)', '#FFFFFF'],
+                  }),
+                },
+              ]}>
+              {m}
+            </Animated.Text>
           </Pressable>
         ))}
+        {modeW.photo > 0 && modeW.video > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              s.modeDot,
+              {
+                transform: [
+                  {
+                    translateX: modeAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [modeW.photo / 2 - 3, modeW.photo + modeW.gap + modeW.video / 2 - 3],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          />
+        ) : null}
       </View>
-      {mode === 'video' && !recording ? (
-        <Text style={s.hint}>Tap to record, tap again to stop (up to {MAX_VIDEO_SECONDS} seconds)</Text>
-      ) : null}
+      {/* Always takes the same space, so the viewfinder never jumps when switching modes. */}
+      <Animated.Text style={[s.hint, { opacity: recording ? 0 : modeAnim }]} numberOfLines={1}>
+        Tap to record, tap again to stop (up to {MAX_VIDEO_SECONDS} seconds)
+      </Animated.Text>
 
       <View style={s.bottomRow}>
         <Pressable
@@ -208,23 +272,25 @@ export default function CameraScreen() {
             <Icon name="images-outline" size={22} color="#fff" />
           )}
         </Pressable>
-        {mode === 'photo' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Take photo"
-            onPress={snap}
-            style={({ pressed }) => [s.shutter, { transform: [{ scale: pressed ? 0.94 : 1 }] }, busy && { opacity: 0.5 }]}>
-            <View style={s.shutterInner} />
-          </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={recording ? 'Stop recording' : 'Record a video'}
-            onPress={toggleRecording}
-            style={s.shutter}>
-            <View style={recording ? s.recSquare : s.recCircle} />
-          </Pressable>
-        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={mode === 'photo' ? 'Take photo' : recording ? 'Stop recording' : 'Record a video'}
+          onPress={mode === 'photo' ? snap : toggleRecording}
+          style={({ pressed }) => [s.shutter, { transform: [{ scale: pressed ? 0.94 : 1 }] }, busy && { opacity: 0.5 }]}>
+          {recording ? (
+            <View style={s.recSquare} />
+          ) : (
+            <Animated.View
+              style={[
+                s.shutterInner,
+                {
+                  backgroundColor: modeAnim.interpolate({ inputRange: [0, 1], outputRange: [colors.dot, '#FF3B30'] }),
+                  transform: [{ scale: modeAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.94] }) }],
+                },
+              ]}
+            />
+          )}
+        </Pressable>
         <Pressable
           onPress={() => {
             haptics.select();
@@ -275,10 +341,21 @@ const s = StyleSheet.create({
   },
   recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF3B30' },
   recText: { color: '#fff', fontWeight: '700', fontVariant: ['tabular-nums'] },
-  modeRow: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: 16 },
+  modeRow: { flexDirection: 'row', alignSelf: 'center', gap: 26, marginTop: 16, paddingBottom: 10 },
+  modeDot: { position: 'absolute', left: 0, bottom: 0, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dot },
+  rollBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  rollText: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 19, color: '#FFFFFF' },
   modeText: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 22, color: 'rgba(255,255,255,0.45)' },
-  modeOn: { color: '#FFFFFF' },
-  hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 6 },
+  hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 4, height: 18 },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -308,6 +385,5 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   shutterInner: { width: 70, height: 70, borderRadius: 35, backgroundColor: colors.dot },
-  recCircle: { width: 66, height: 66, borderRadius: 33, backgroundColor: '#FF3B30' },
   recSquare: { width: 32, height: 32, borderRadius: 8, backgroundColor: '#FF3B30' },
 });

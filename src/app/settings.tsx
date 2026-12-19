@@ -6,6 +6,8 @@ import { SectionLabel } from '../components/PersonRow';
 import { colors, ErrorText } from '../components/ui';
 import { deleteAccount, updateProfile } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
+import { logOut } from '../lib/accounts';
+import { queueTour } from '../lib/tour';
 import { supabase } from '../lib/supabase';
 import { PROFILE_LAYOUTS, type ProfileLayout } from '../lib/types';
 
@@ -140,7 +142,15 @@ export default function Settings() {
         <Pressable style={[s.row, s.divider]} onPress={() => router.push('/blocked')}>
           <Text style={s.title}>Blocked accounts</Text>
         </Pressable>
-        <Pressable style={[s.row, s.divider]} onPress={() => supabase.auth.signOut()}>
+        <Pressable
+          style={[s.row, s.divider]}
+          onPress={() => {
+            void queueTour(myId);
+            router.navigate('/(tabs)');
+          }}>
+          <Text style={s.title}>Take the tour again</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => logOut()}>
           <Text style={[s.title, { color: colors.danger }]}>Sign out</Text>
         </Pressable>
       </View>

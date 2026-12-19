@@ -21,14 +21,19 @@ import {
   getFeed,
   getFollowState,
   getRazzin,
+  getRollsFeed,
   getSavedIds,
+  type Roll,
   setLiked,
   setSaved,
   type Engagement,
 } from '../../../lib/api';
 import { useMyId } from '../../../lib/auth';
 import type { ProfilePhoto } from '../../../lib/types';
-import { PlayMark, VideoClip } from '../../../components/Video';
+import { PlayMark } from '../../../components/Video';
+import { RazziMedia } from '../../../components/FilmLook';
+import { FadeTop } from '../../../components/FadeTop';
+import { RollsShelf } from '../../../components/RollCards';
 import { Icon } from '../../../components/Icon';
 import { haptics } from '../../../lib/haptics';
 import { timeAgo } from '../../../lib/time';
@@ -59,6 +64,8 @@ export default function Feed() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Page>('friends');
   const [razzin, setRazzin] = useState<ProfilePhoto[] | null>(null);
+  const [rolls, setRolls] = useState<Roll[] | null>(null);
+  const [followingCount, setFollowingCount] = useState<number | null>(null);
   const { width } = useWindowDimensions();
   const dragX = useRef(new Animated.Value(0)).current;
   const labelX = useRef(new Animated.Value(0)).current; // the label strip, one slot per page
@@ -151,6 +158,8 @@ export default function Feed() {
         getRazzin(),
       ]);
       setRazzin(explore);
+      getRollsFeed().then(setRolls, () => setRolls([]));
+      setFollowingCount(follows.following.length);
       setSavedIds(savedIds);
       const followerIds = new Set(follows.followers.map((p) => p.id));
       setFriends(new Set(follows.following.filter((p) => followerIds.has(p.id)).map((p) => p.id)));
@@ -251,7 +260,20 @@ export default function Feed() {
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
+        ListHeaderComponent={filter === 'razzin' ? undefined : <RollsShelf rolls={rolls} />}
         ListEmptyComponent={
+          items !== null && filter !== 'razzin' && followingCount === 0 ? (
+            <View style={s.quiet}>
+              <Text style={s.quietTitle}>
+                it’s quiet <Text style={s.quietMark}>here</Text>
+                <Text style={s.quietDot}>.</Text>
+              </Text>
+              <Body muted>Follow a few friends and their razzis will show up here.</Body>
+              <Pressable onPress={() => router.push('/search')} style={({ pressed }) => [s.quietButton, { transform: [{ scale: pressed ? 0.97 : 1 }] }]} accessibilityRole="button">
+                <Text style={s.quietButtonText}>Find friends</Text>
+              </Pressable>
+            </View>
+          ) : (
           <Body muted>{items === null
               ? 'Loading…'
               : filter === 'razzin'
@@ -259,6 +281,7 @@ export default function Feed() {
                 : filter === 'friends'
                 ? 'Nothing from friends yet. Friends are people you follow who follow you back.'
                 : 'Quiet in here. Follow people and snap them to get things going.'}</Body>
+          )
         }
         renderItem={({ item }) => {
           if (filter === 'razzin') {
@@ -266,7 +289,7 @@ export default function Feed() {
               <View style={s.tile}>
                 <Pressable onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
                   <View>
-                    {item.imageUrl ? <Image transition={180} source={{ uri: item.imageUrl }} style={s.tileImage} /> : <View style={s.tileImage} />}
+                    <RazziMedia item={{ ...item, mediaType: 'image' }} style={s.tileImage} />
                     {item.mediaType === 'video' ? <PlayMark /> : null}
                   </View>
                 </Pressable>
@@ -301,11 +324,7 @@ export default function Feed() {
                 </Text>
                 <Text style={s.meta}>· {timeAgo(item.takenAt)}</Text>
               </View>
-              {item.mediaType === 'video' && item.videoUrl ? (
-                <VideoClip uri={item.videoUrl} durationMs={item.durationMs} style={s.image} />
-              ) : item.imageUrl ? (
-                <Image transition={180} source={{ uri: item.imageUrl }} style={s.image} />
-              ) : null}
+              <RazziMedia item={item} style={s.image} />
               <View style={s.actions}>
                 {/* Like counts are hidden: press and hold the heart to see who liked it. */}
                 <Pressable
@@ -351,6 +370,7 @@ export default function Feed() {
           );
         }}
       />
+      <FadeTop />
       </Animated.View>
       </View>
     </Screen>
@@ -359,6 +379,12 @@ export default function Feed() {
 }
 
 const s = StyleSheet.create({
+  quiet: { gap: 10, paddingTop: 24, alignItems: 'flex-start' },
+  quietTitle: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 36, lineHeight: 40, color: colors.text },
+  quietMark: { backgroundColor: '#DDD3F3' },
+  quietDot: { fontFamily: 'InstrumentSerif_400Regular', color: '#A99BCB' },
+  quietButton: { marginTop: 4, backgroundColor: '#7A64C0', borderRadius: 999, paddingVertical: 13, paddingHorizontal: 22 },
+  quietButtonText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   search: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FBFAF8', borderWidth: 1, borderColor: '#E6E0D8', alignItems: 'center', justifyContent: 'center' },
   who: { color: colors.text, fontWeight: '800', fontSize: 16 },
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },

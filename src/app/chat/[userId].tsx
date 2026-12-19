@@ -6,10 +6,8 @@ import { Image } from 'expo-image';
 import { Button, colors, ErrorText, Field } from '../../components/ui';
 import {
   decidePhoto,
-  declineText,
-  getDeclines,
-  type Decline,
-  getPendingForMe,
+  getChatRazzis,
+  type ChatRazzi,
   getProfileById,
   getRelationship,
   listMessages,
@@ -19,8 +17,9 @@ import {
   watchMessages,
 } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
-import type { Message, Profile, ProfilePhoto, Relationship } from '../../lib/types';
-import { VideoClip } from '../../components/Video';
+import type { Message, Profile, Relationship } from '../../lib/types';
+import { RazziMedia } from '../../components/FilmLook';
+import { Icon } from '../../components/Icon';
 import { haptics } from '../../lib/haptics';
 
 /** A one-to-one chat. Razzis they took of you show up here to approve. Long-press your own message to unsend it. */
@@ -32,9 +31,7 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState('');
   const [showInfo, setShowInfo] = useState(false);
-  const [razzis, setRazzis] = useState<ProfilePhoto[]>([]);
-  const [decided, setDecided] = useState<string[]>([]);
-  const [declines, setDeclines] = useState<Decline[]>([]);
+  const [razzis, setRazzis] = useState<ChatRazzi[]>([]);
   const [deciding, setDeciding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,15 +39,14 @@ export default function Chat() {
 
   const load = useCallback(async () => {
     try {
-      const [p, r, m, pending] = await Promise.all([
+      const [p, r, m, rz] = await Promise.all([
         getProfileById(userId),
         getRelationship(userId),
         listMessages(myId, userId),
-        getPendingForMe(myId),
+        getChatRazzis(myId, userId),
       ]);
-      getDeclines(userId).then(setDeclines, () => {});
       setOther(p);
-      setRazzis(pending.filter((x) => x.photographer.id === userId));
+      setRazzis(rz);
       markChatRead(userId).catch(() => {});
       setTogether(r);
       setMessages(m);
@@ -85,15 +81,13 @@ export default function Chat() {
     }
   }
 
-  async function decide(photo: ProfilePhoto, decision: 'approved' | 'declined') {
+  async function decide(photo: ChatRazzi, decision: 'approved' | 'declined') {
     if (decision === 'approved') haptics.success();
     setDeciding(photo.photoId);
     setError(null);
     try {
       await decidePhoto(photo.photoId, decision);
-      setRazzis((old) => old.filter((x) => x.photoId !== photo.photoId));
-      if (decision === 'approved') setDecided((old) => [...old, 'You added their razzi to your profile']);
-      else getDeclines(userId).then(setDeclines, () => {});
+      setRazzis(await getChatRazzis(myId, userId));
       setTogether(await getRelationship(userId));
     } catch (e) {
       setError((e as Error).message);
@@ -168,31 +162,27 @@ export default function Chat() {
         data={messages ?? []}
         keyExtractor={(m) => m.id}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
-        ListHeaderComponent={<ErrorText error={error} />}
+        ListHeaderComponent={
+          <View style={{ gap: 10, marginBottom: 6 }}>
+            <ErrorText error={error} />
+            {razzis
+              .filter((r) => !(r.status === 'pending' && !r.fromMe))
+              .map((r) => (
+                <RazziCard key={r.photoId} r={r} name={name} />
+              ))}
+          </View>
+        }
         ListEmptyComponent={
-          <Text style={[s.sub, { textAlign: 'center' }]}>{messages ? `No messages yet. Say hi to ${name || 'them'}!` : 'Loading…'}</Text>
+          razzis.length ? undefined : (
+            <Text style={[s.sub, { textAlign: 'center' }]}>{messages ? `No messages yet. Say hi to ${name || 'them'}!` : 'Loading…'}</Text>
+          )
         }
         ListFooterComponent={
           <View style={{ gap: 8, marginTop: 6 }}>
-            {[...declines].reverse().map((d) => (
-              <Text key={`${d.photoId}:${d.subject.id}`} style={[s.sub, { textAlign: 'center' }]}>
-                {declineText(d, myId)} · {new Date(d.decidedAt).toLocaleDateString()}
-              </Text>
-            ))}
-            {decided.map((d, i) => (
-              <Text key={i} style={[s.sub, { textAlign: 'center' }]}>
-                {d}
-              </Text>
-            ))}
-            {razzis.map((r) => (
+            {razzis.filter((r) => r.status === 'pending' && !r.fromMe).map((r) => (
               <View key={r.photoId} style={s.razzi}>
                 <Text style={s.razziTitle}>{name} razzied you</Text>
-                {r.mediaType === 'video' && r.videoUrl ? (
-                  <VideoClip uri={r.videoUrl} durationMs={r.durationMs} style={s.razziImage} />
-                ) : r.imageUrl ? (
-                  <Image transition={180} source={{ uri: r.imageUrl }} style={s.razziImage} />
-                ) : null}
-                {r.caption ? <Text style={s.infoLine}>{r.caption}</Text> : null}
+                <RazziMedia item={r} style={s.razziImage} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <View style={{ flex: 1 }}>
                     <Button label="Decline" kind="secondary" onPress={() => decide(r, 'declined')} busy={deciding === r.photoId} />
@@ -224,7 +214,42 @@ export default function Chat() {
   );
 }
 
+/** A razzi between you two, and where it stands: waiting, on a profile, or declined. */
+function RazziCard({ r, name }: { r: ChatRazzi; name: string }) {
+  const who = name || 'them';
+  const label = r.fromMe ? `You razzied ${who}` : `${who} razzied you`;
+  const status =
+    r.status === 'approved'
+      ? r.fromMe ? `On ${who}’s profile` : 'Added to your profile'
+      : r.status === 'declined'
+        ? r.fromMe ? `${who} declined` : 'You declined'
+        : r.status === 'removed'
+          ? r.fromMe ? `${who} took it down` : 'You took it down'
+          : `Waiting for ${who}`;
+  const ok = r.status === 'approved';
+  const gone = r.status === 'declined' || r.status === 'removed';
+  return (
+    <View style={[s.card, r.fromMe ? { alignSelf: 'flex-end' } : { alignSelf: 'flex-start' }, gone && { opacity: 0.7 }]}>
+      <Text style={s.cardLabel}>{label}</Text>
+      {r.imageUrl ? <RazziMedia item={r} style={s.cardImage} /> : <View style={[s.cardImage, s.cardGone]}><Icon name="close" size={24} color={colors.muted} /></View>}
+      <View style={[s.status, ok ? s.statusOk : gone ? s.statusGone : s.statusWait]}>
+        {ok ? <Icon name="checkmark" size={13} color="#fff" /> : null}
+        <Text style={[s.statusText, ok && { color: '#fff' }]}>{status}</Text>
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  card: { width: '62%', padding: 8, gap: 6, borderRadius: 18, backgroundColor: colors.card },
+  cardLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', paddingHorizontal: 4 },
+  cardImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: 12, backgroundColor: colors.bg },
+  cardGone: { alignItems: 'center', justifyContent: 'center' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  statusOk: { backgroundColor: colors.accent },
+  statusGone: { backgroundColor: colors.bg },
+  statusWait: { backgroundColor: colors.accentSoft },
+  statusText: { color: colors.text, fontSize: 12, fontWeight: '700' },
   razzi: { alignSelf: 'flex-start', width: '78%', padding: 10, gap: 8, borderRadius: 18, backgroundColor: colors.accentSoft },
   razziTitle: { color: colors.accentText, fontWeight: '700', fontSize: 13 },
   razziImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: 12, backgroundColor: colors.card },
