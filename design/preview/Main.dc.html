@@ -214,25 +214,6 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{showInbox}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; padding: 60px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
 <h1 style="margin: 0 0 4px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 50px; line-height: 56px; letter-spacing: -1px; color: #1C1C1C">inbox<span style="font-style: normal; color: #A99BCB">.</span></h1>
-<sc-if value="{{hasNotes}}" hint-placeholder-val="{{ true }}">
-<p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">UPDATES · {{noteCount}}</p>
-<sc-for list="{{rollNotes}}" as="rn" hint-placeholder-count="2">
-<button onClick="{{rn.open}}" aria-label="Open roll {{rn.name}}" style="display: flex; align-items: center; gap: 12px; padding: 4px 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer">
-<span class="filmtone" style="width: 38px; height: 38px; border-radius: 9px; background: #2A2724; background-image: {{rn.img}}; background-size: cover; background-position: center; flex-shrink: 0; opacity: {{rn.op}}"></span>
-<span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px"><b>{{rn.by}}</b> added a roll <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 18px">{{rn.name}}</span></span>
-<sc-if value="{{rn.isNew}}" hint-placeholder-val="{{ true }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7A64C0; flex-shrink: 0"></span></sc-if>
-<span style="color: #6B6E66; font-size: 12px">{{rn.when}}</span>
-</button>
-</sc-for>
-<sc-for list="{{notesShown}}" as="n" hint-placeholder-count="1">
-<div style="display: flex; align-items: center; gap: 12px; padding: 4px 0">
-<span style="width: 38px; height: 38px; border-radius: 11px; background: {{n.bg}}; flex-shrink: 0"></span>
-<span style="flex: 1; font-size: 15px">{{n.text}}</span>
-<span style="color: #6B6E66; font-size: 12px">{{n.when}}</span>
-</div>
-</sc-for>
-<sc-if value="{{notesHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleNotes}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{notesMore}}</button></sc-if>
-</sc-if>
 <sc-if value="{{hasReqs}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">FOLLOW REQUESTS · {{reqCount}}</p>
 <sc-for list="{{reqsShown}}" as="q" hint-placeholder-count="1">
@@ -255,6 +236,25 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </sc-for>
 <sc-if value="{{backHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleBack}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{backMore}}</button></sc-if>
+</sc-if>
+<sc-if value="{{hasNotes}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">UPDATES · {{noteCount}}</p>
+<sc-for list="{{rollNotes}}" as="rn" hint-placeholder-count="2">
+<button onClick="{{rn.open}}" aria-label="Open roll {{rn.name}}" style="display: flex; align-items: center; gap: 12px; padding: 4px 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span class="filmtone" style="width: 38px; height: 38px; border-radius: 9px; background: #2A2724; background-image: {{rn.img}}; background-size: cover; background-position: center; flex-shrink: 0; opacity: {{rn.op}}"></span>
+<span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px"><b>{{rn.by}}</b> added a roll <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 18px">{{rn.name}}</span></span>
+<sc-if value="{{rn.isNew}}" hint-placeholder-val="{{ true }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7A64C0; flex-shrink: 0"></span></sc-if>
+<span style="color: #6B6E66; font-size: 12px">{{rn.when}}</span>
+</button>
+</sc-for>
+<sc-for list="{{notesShown}}" as="n" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 12px; padding: 4px 0">
+<span style="width: 38px; height: 38px; border-radius: 11px; background: {{n.bg}}; flex-shrink: 0"></span>
+<span style="flex: 1; font-size: 15px">{{n.text}}</span>
+<span style="color: #6B6E66; font-size: 12px">{{n.when}}</span>
+</div>
+</sc-for>
+<sc-if value="{{notesHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleNotes}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{notesMore}}</button></sc-if>
 </sc-if>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">PHOTOS OF YOU</p>
 <sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}">
@@ -359,7 +359,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">film cameras and long walks. snap me if you see me</p>
 <div style="display: flex; align-items: center; gap: 12px"><span style="position: relative; width: 82px; height: 38px; flex-shrink: 0"><span style="position: absolute; top: 0; left: 0px; z-index: 3; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/01d7ca41d5fd0f0146d1dda51a94fb82) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 22px; z-index: 2; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/65f9fbcf915a7d61f82df034b1f4c0e6) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 44px; z-index: 1; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/b03f046b21b8dccb1877c7b295243718) center / cover no-repeat"></span></span><p style="margin: 0; color: #6B6E66; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">most razzied by <b style="color: #1C1C1C">@sam</b>, <b style="color: #1C1C1C">@maya</b> + 3</p></div>
-<div style="display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
+<div style="position: relative; display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0">
 <sc-for list="{{sections}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
@@ -369,10 +369,11 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </button>
 </sc-for>
 </div>
+<div aria-hidden="true" style="height: 12px; margin-top: -4px; border-radius: 3px; background: radial-gradient(circle, #E2DBD0 1.7px, transparent 2.2px) 3px 50% / 11px 12px repeat-x, linear-gradient(#EEE9E2, #EEE9E2) 0 50% / 100% 1px no-repeat"></div>
 <sc-if value="{{showGridSec}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="6">
-<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer; position: relative">{{g.caption}}<sc-if value="{{g.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; display: flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></sc-if></button>
+<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer; position: relative">{{g.caption}}<span aria-hidden="true" style="position: absolute; top: 7px; left: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #F2B266; text-shadow: 0 1px 2px rgba(0,0,0,.55)">&#9656; {{g.n}}</span><sc-if value="{{g.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; display: flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></sc-if></button>
 </sc-for>
 </div>
 </sc-if>
@@ -496,7 +497,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">{{u.bio}}</p>
-<div style="display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
+<div style="position: relative; display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0">
 <sc-for list="{{u.sections}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
@@ -506,6 +507,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </button>
 </sc-for>
 </div>
+<div aria-hidden="true" style="height: 12px; margin-top: -4px; border-radius: 3px; background: radial-gradient(circle, #E2DBD0 1.7px, transparent 2.2px) 3px 50% / 11px 12px repeat-x, linear-gradient(#EEE9E2, #EEE9E2) 0 50% / 100% 1px no-repeat"></div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{u.grid}}" as="g" hint-placeholder-count="3">
 <button onClick="{{g.open}}" aria-label="Open photo {{g.label}}" style="aspect-ratio: 3 / 4; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer">{{g.label}}</button>
@@ -931,7 +933,7 @@ class Component extends DCLogic {
           myRollCards: s.myRolls.map((m) => ({ name: m.name, count: m.count, meta: meta(m), f1: F(m.f[0]), f2: F(m.f[1]), f3: F(m.f[2]), f4: F(m.f[3]), open: () => this.setState({ rollOpen: m.id }) })),
           shelf: s.rollOrder.map((id) => ({ ...ROLLS[id], id, meta: meta(ROLLS[id]), f1: F(ROLLS[id].start), f2: F(ROLLS[id].start + 1), f3: F(ROLLS[id].start + 2), f4: F(ROLLS[id].start + 3), isNew: !s.openedRolls[id], filter: s.openedRolls[id] ? 'grayscale(1)' : 'none', op: s.openedRolls[id] ? 0.5 : 1, open: () => this.setState({ rollOpen: id }) })),
           newRollCount: (() => { const n = s.rollOrder.filter((id) => !s.openedRolls[id]).length; return n ? n + ' new' : 'all opened'; })(),
-          rollNotes: (s.notesOpen ? ['r4', 'r3', 'r2', 'r1'] : ['r4', 'r3']).map((id, i) => ({ name: ROLLS[id].name, by: ROLLS[id].by, img: F(ROLLS[id].start + 2), isNew: !s.openedRolls[id], op: s.openedRolls[id] ? 0.6 : 1, when: ['2h', '5h', '1d', '3d'][i], open: () => this.setState({ rollOpen: id }) })),
+          rollNotes: (s.notesOpen ? ['r4', 'r3', 'r2', 'r1'] : ['r4']).map((id, i) => ({ name: ROLLS[id].name, by: ROLLS[id].by, img: F(ROLLS[id].start + 2), isNew: !s.openedRolls[id], op: s.openedRolls[id] ? 0.6 : 1, when: ['2h', '5h', '1d', '3d'][i], open: () => this.setState({ rollOpen: id }) })),
           rollOpen: !!rv, rv: rv ? { name: rv.name, by: rv.by, meta: meta(rv) } : { name: '', by: '', meta: '' },
           rollFrames: rv ? [...Array(8)].map((_, i) => ({ img: F(rv.start + i), n: frameNums[i] })) : [],
           closeRoll: () => { const id = s.rollOpen; const opened = { ...s.openedRolls, [id]: true }; const ord = ROLLS[id] ? [...s.rollOrder.filter((x) => x !== id), id] : s.rollOrder; this.setState({ rollOpen: null, openedRolls: opened, rollOrder: ord }); },
@@ -989,8 +991,8 @@ class Component extends DCLogic {
       send: () => { if (ready) this.go('feed'); },
       pending: s.pending.map((p) => ({ ...p, hasCaption: !!p.caption, approve: () => decide(p.id, true), approveNoCaption: () => decide(p.id, true), decline: () => decide(p.id, false), menuOpen: s.pendingMenu === p.id, toggleMenu: () => this.setState({ pendingMenu: s.pendingMenu === p.id ? null : p.id }) })),
       hasNotes: true, noteCount: s.notices.length + 4,
-      notesShown: (s.notesOpen ? s.notices : s.notices.slice(0, 1)).map((n) => ({ ...n, bg: (profiles[n.who] || {}).bg || '#E4DAF7', text: n.kind === 'added' ? (realName[n.who] || n.who) + ' added your razzi to their profile' : n.kind === 'they' ? (realName[n.who] || n.who) + ' declined your razzi' : 'You declined ' + (realName[n.who] || n.who) + '\u2019s razzi' })),
-      notesHasMore: true, notesMore: s.notesOpen ? 'Show less' : 'Show more (' + (s.notices.length + 1) + ')', toggleNotes: () => this.setState({ notesOpen: !s.notesOpen }),
+      notesShown: (s.notesOpen ? s.notices : []).map((n) => ({ ...n, bg: (profiles[n.who] || {}).bg || '#E4DAF7', text: n.kind === 'added' ? (realName[n.who] || n.who) + ' added your razzi to their profile' : n.kind === 'they' ? (realName[n.who] || n.who) + ' declined your razzi' : 'You declined ' + (realName[n.who] || n.who) + '\u2019s razzi' })),
+      notesHasMore: true, notesMore: s.notesOpen ? 'Show less' : 'Show more (' + (s.notices.length + 3) + ')', toggleNotes: () => this.setState({ notesOpen: !s.notesOpen }),
       showRemoved: s.screen === 'removed', goRemoved: () => this.go('removed'), removedEmpty: s.removed.length === 0,
       removedPosts: s.removed.map((g) => ({ bg: g.bg, label: 'by @' + g.by, restore: () => this.setState({ removed: s.removed.filter((x) => x.id !== g.id), profile: [g, ...s.profile] }) })),
       showSaved: s.screen === 'saved', goSaved: () => this.go('saved'), savedEmpty: s.saved.length === 0,
@@ -1049,7 +1051,7 @@ class Component extends DCLogic {
       goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
       sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length], ['rolls', 'Rolls', s.myRolls.length]].filter(([k, l, c]) => k !== 'rolls' || c > 0).map(([k, label, count]) => ({ label, short: { of: 'of me', by: 'by me', rolls: 'rolls' }[k], hl: s.section === k ? 1 : 0, dot: s.section === k ? '#A99BCB' : 'transparent', count: count || '', is_of: k === 'of', is_by: k === 'by', is_rolls: k === 'rolls', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#1C1C1C' : '#9A9C94', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
-      grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, vid: x.vid || 0, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, vid: g.vid || 0, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
+      grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, vid: x.vid || 0, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, n: String(Math.floor(i / 2) + 1) + (i % 2 ? 'A' : ''), open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, vid: g.vid || 0, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',
       tileRatio: s.layout === 1 ? '4 / 5' : '3 / 4', tileRadius: s.layout === 3 ? '12px' : '16px', creditSize: s.layout === 3 ? '10px' : '12px',
       layouts: [[3, 'Grid', '3 photos across'], [2, 'Big', '2 photos across'], [1, 'Stack', 'One big photo at a time']].map(([n, label, desc]) => ({ label, desc, dot: s.layout === n ? '#6B55A8' : 'transparent', pick: () => this.setState({ layout: n }) })),
