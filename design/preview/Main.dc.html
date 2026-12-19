@@ -101,7 +101,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Bio</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 52px; padding: 12px 14px"><textarea placeholder="A line about you" maxlength="160" rows="3" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; color: #1C1C1C; resize: none; font-family: inherit"></textarea></span></label>
 <span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Who can see your profile?</span>
 <div style="display: flex; flex-direction: column; gap: 10px"><button onClick="{{setPublic}}" role="radio" style="display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border: 0; border-radius: 16px; background: {{pubBg}}; width: 100%"><span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{pubRing}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{pubDot}}"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #1C1C1C">Public</span><span style="font-size: 13px; line-height: 18px; color: #6B6E66">Anyone can follow you and see the photos you approve.</span></span></button><button onClick="{{setPrivate}}" role="radio" style="display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border: 0; border-radius: 16px; background: {{privBg}}; width: 100%"><span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{privRing}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{privDot}}"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #1C1C1C">Private</span><span style="font-size: 13px; line-height: 18px; color: #6B6E66">You approve who follows you. Only followers see your profile.</span></span></button></div>
-<button onClick="{{skipToApp}}" style="background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Continue</button>
+<button onClick="{{finishSetup}}" style="background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px">Continue</button>
 </div>
 </sc-if>
 
@@ -293,8 +293,14 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; margin: 2px -16px 0">
-<p style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #1C1C1C">rolls this week</span><span style="color: #6B6E66; font-size: 13px">{{newRollCount}}</span></p>
+<p style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #1C1C1C">{{rollsTitle}}</span><span style="color: #6B6E66; font-size: 13px">{{newRollCount}}</span></p>
 <div style="display: flex; gap: 14px; overflow-x: auto; padding: 2px 16px 6px; scrollbar-width: none">
+<sc-if value="{{noRolls}}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="flex-shrink: 0; width: 100%; display: flex; flex-direction: column; gap: 6px">
+<div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box; opacity: .55; filter: grayscale(.35)"><sc-for list="{{sampleRoll}}" as="f" hint-placeholder-count="5"><div class="frame filmtone" style="width: 20%; height: 50px; background-image: {{f.img}}"></div></sc-for></div>
+<span style="color: #6B6E66; font-size: 13px; line-height: 18px; padding: 0 2px">When friends add film rolls, they'll show up here. Got scans of your own? Tap <b style="color: #1C1C1C">roll</b> on the camera.</span>
+</div>
+</sc-if>
 <sc-for list="{{shelf}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.open}}" aria-label="Open {{c.name}} by {{c.by}}" style="flex-shrink: 0; width: 200px; background: none; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; filter: {{c.filter}}; opacity: {{c.op}}; transition: filter .5s, opacity .5s">
 <div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box"><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f1}}"></div><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f2}}"></div><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f3}}"></div><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f4}}"></div></div>
@@ -318,6 +324,13 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <button onClick="{{x.openBy}}" style="align-self: flex-start; background: none; border: 0; padding: 0; font-family: inherit; font-size: 12px; color: #6B55A8; font-weight: 700">by @{{x.by}}</button>
 </div>
 </sc-for>
+</div>
+</sc-if>
+<sc-if value="{{feedQuiet}}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px 4px 8px">
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 34px; line-height: 38px; color: #1C1C1C">it's quiet <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">here</span><span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; color: #6B6E66; font-size: 15px; line-height: 21px">Follow a few friends and their razzis will show up here.</p>
+<button onClick="{{goSearch}}" style="margin-top: 4px; background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px; padding: 13px 22px; font-weight: 600; font-size: 15px">Find friends</button>
 </div>
 </sc-if>
 <sc-if value="{{showFollowFeed}}" hint-placeholder-val="{{ true }}">
@@ -359,7 +372,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">film cameras and long walks. snap me if you see me</p>
 <div style="display: flex; align-items: center; gap: 12px"><span style="position: relative; width: 82px; height: 38px; flex-shrink: 0"><span style="position: absolute; top: 0; left: 0px; z-index: 3; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/01d7ca41d5fd0f0146d1dda51a94fb82) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 22px; z-index: 2; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/65f9fbcf915a7d61f82df034b1f4c0e6) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 44px; z-index: 1; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/b03f046b21b8dccb1877c7b295243718) center / cover no-repeat"></span></span><p style="margin: 0; color: #6B6E66; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">most razzied by <b style="color: #1C1C1C">@sam</b>, <b style="color: #1C1C1C">@maya</b> + 3</p></div>
-<div style="position: relative; display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0">
+<div style="display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{sections}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
@@ -369,11 +382,10 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </button>
 </sc-for>
 </div>
-<div aria-hidden="true" style="height: 12px; margin-top: -4px; border-radius: 3px; background: radial-gradient(circle, #E2DBD0 1.7px, transparent 2.2px) 3px 50% / 11px 12px repeat-x, linear-gradient(#EEE9E2, #EEE9E2) 0 50% / 100% 1px no-repeat"></div>
 <sc-if value="{{showGridSec}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="6">
-<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer; position: relative">{{g.caption}}<span aria-hidden="true" style="position: absolute; top: 7px; left: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #F2B266; text-shadow: 0 1px 2px rgba(0,0,0,.55)">&#9656; {{g.n}}</span><sc-if value="{{g.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; display: flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></sc-if></button>
+<button onClick="{{g.open}}" aria-label="Open photo {{g.caption}}" style="aspect-ratio: {{tileRatio}}; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: {{tileRadius}}; display: flex; align-items: flex-end; padding: 8px; font-size: {{creditSize}}; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer; position: relative">{{g.caption}}<sc-if value="{{g.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; display: flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></sc-if></button>
 </sc-for>
 </div>
 </sc-if>
@@ -422,6 +434,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowing}}">Following</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowers}}">Followers</button>
 <button onClick="{{goSaved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Saved posts</button>
+<button onClick="{{startTour}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Take the tour again</button>
 <button onClick="{{goRemoved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Removed posts</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Blocked accounts</button>
 <button style="width: 100%; background: none; border: 0; padding: 14px; text-align: left; color: #B3261E; font-size: 15px; font-weight: 700; min-height: 52px">Sign out</button>
@@ -497,7 +510,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">{{u.bio}}</p>
-<div style="position: relative; display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0">
+<div style="display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{u.sections}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
@@ -507,7 +520,6 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </button>
 </sc-for>
 </div>
-<div aria-hidden="true" style="height: 12px; margin-top: -4px; border-radius: 3px; background: radial-gradient(circle, #E2DBD0 1.7px, transparent 2.2px) 3px 50% / 11px 12px repeat-x, linear-gradient(#EEE9E2, #EEE9E2) 0 50% / 100% 1px no-repeat"></div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{u.grid}}" as="g" hint-placeholder-count="3">
 <button onClick="{{g.open}}" aria-label="Open photo {{g.label}}" style="aspect-ratio: 3 / 4; background: {{g.bg}}; background-image: {{g.img}}; background-size: cover; background-position: center; border: 0; border-radius: 12px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-family: inherit; text-align: left; cursor: pointer">{{g.label}}</button>
@@ -686,6 +698,20 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </sc-if>
 
+<sc-if value="{{tourOn}}" hint-placeholder-val="{{ false }}">
+<div class="fadein" style="position: absolute; left: 0; right: 0; top: 0; bottom: 90px; z-index: 8; background: rgba(20,20,20,.38)"></div>
+<div class="rise" style="position: absolute; left: 14px; right: 14px; bottom: 102px; z-index: 9; background: #F5F2EE; border-radius: 24px; padding: 18px 18px 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px">
+<span aria-hidden="true" style="position: absolute; bottom: -7px; left: calc(-14px + 6px + (100% + 28px - 12px) * {{tourFrac}}); width: 16px; height: 16px; margin-left: -8px; background: #F5F2EE; transform: rotate(45deg); border-radius: 3px; transition: left .4s cubic-bezier(.2,.8,.2,1)"></span>
+<p style="margin: 0; color: #9A9C94; font-size: 11px; font-weight: 700; letter-spacing: .14em">{{tourCount}}</p>
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 32px; line-height: 34px; color: #1C1C1C">{{tourTitle}}<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; color: #4A4C46; font-size: 15px; line-height: 21px">{{tourText}}</p>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px">
+<button onClick="{{tourSkip}}" style="background: none; border: 0; padding: 8px 2px; color: #6B6E66; font-size: 15px; font-weight: 600; min-height: 44px">{{tourSkipLabel}}</button>
+<button onClick="{{tourNext}}" style="background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 15px; min-height: 44px">{{tourNextLabel}}</button>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
 <nav style="position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 8px 6px 26px; background: #F5F2EE">
 <span aria-hidden="true" style="position: absolute; bottom: 24px; left: calc(6px + (100% - 12px) * {{tabFrac}}); width: 18px; height: 4px; margin-left: -9px; border-radius: 2px; background: #7A64C0; opacity: {{tabIndOp}}; transition: left .42s cubic-bezier(.2,.8,.2,1), opacity .2s"></span>
@@ -841,7 +867,8 @@ class Component extends DCLogic {
       obNext: () => (s.obStep || 0) >= 2 ? this.setState({ screen: 'signup' }) : this.setState({ obStep: (s.obStep || 0) + 1 }),
       obBack: () => (s.obStep || 0) === 0 ? this.setState({ screen: 'welcome' }) : this.setState({ obStep: (s.obStep || 0) - 1 }),
       signupBack: () => this.setState({ screen: 'onboard', obStep: 2 }),
-      skipToApp: () => s.agreed && this.setState({ screen: 'camera', tab: 'camera' }),
+      skipToApp: () => s.agreed && this.setState({ screen: 'camera', tab: 'camera', fresh: false, tourStep: null }),
+      finishSetup: () => this.setState({ screen: 'camera', tab: 'camera', fresh: true, tourStep: 0 }),
       goSetup: () => s.agreed && this.setState({ screen: 'setup' }),
       setupBack: () => this.setState({ screen: 'signup' }),
       setPublic: () => this.setState({ setupPrivate: false }),
@@ -931,9 +958,29 @@ class Component extends DCLogic {
           profSegX: (Math.max(0, secs.indexOf(s.section)) * 100) + '%', userSegX: ((s.userSection || 'of') === 'by' ? 100 : 0) + '%', chatSegX: (s.chatSort === 'unread' ? 100 : 0) + '%',
           showGridSec: s.section !== 'rolls', showRollsSec: s.section === 'rolls',
           myRollCards: s.myRolls.map((m) => ({ name: m.name, count: m.count, meta: meta(m), f1: F(m.f[0]), f2: F(m.f[1]), f3: F(m.f[2]), f4: F(m.f[3]), open: () => this.setState({ rollOpen: m.id }) })),
-          shelf: s.rollOrder.map((id) => ({ ...ROLLS[id], id, meta: meta(ROLLS[id]), f1: F(ROLLS[id].start), f2: F(ROLLS[id].start + 1), f3: F(ROLLS[id].start + 2), f4: F(ROLLS[id].start + 3), isNew: !s.openedRolls[id], filter: s.openedRolls[id] ? 'grayscale(1)' : 'none', op: s.openedRolls[id] ? 0.5 : 1, open: () => this.setState({ rollOpen: id }) })),
-          newRollCount: (() => { const n = s.rollOrder.filter((id) => !s.openedRolls[id]).length; return n ? n + ' new' : 'all opened'; })(),
+          shelf: s.fresh ? [] : s.rollOrder.map((id) => ({ ...ROLLS[id], id, meta: meta(ROLLS[id]), f1: F(ROLLS[id].start), f2: F(ROLLS[id].start + 1), f3: F(ROLLS[id].start + 2), f4: F(ROLLS[id].start + 3), isNew: !s.openedRolls[id], filter: s.openedRolls[id] ? 'grayscale(1)' : 'none', op: s.openedRolls[id] ? 0.5 : 1, open: () => this.setState({ rollOpen: id }) })),
+          newRollCount: s.fresh ? '' : (() => { const n = s.rollOrder.filter((id) => !s.openedRolls[id]).length; return n ? n + ' new' : 'all opened'; })(),
           rollNotes: (s.notesOpen ? ['r4', 'r3', 'r2', 'r1'] : ['r4']).map((id, i) => ({ name: ROLLS[id].name, by: ROLLS[id].by, img: F(ROLLS[id].start + 2), isNew: !s.openedRolls[id], op: s.openedRolls[id] ? 0.6 : 1, when: ['2h', '5h', '1d', '3d'][i], open: () => this.setState({ rollOpen: id }) })),
+          rollsTitle: s.fresh ? 'no new rolls' : 'rolls this week', noRolls: !!s.fresh,
+          sampleRoll: [0, 3, 6, 9, 12].map((i) => ({ img: F(i) })),
+          ...(() => {
+            const T = [
+              ['camera', 'snap a friend', 'Take a photo or video of a friend and tag them. It goes to their inbox first, never straight onto their profile.'],
+              ['inbox', 'you decide', 'Photos friends take of you land here. Nothing shows on your profile until you add it.'],
+              ['feed', 'your people', 'Razzis from friends and new film rolls show up here.'],
+              ['chats', 'say hi', 'Every razzi you send someone, and whether they kept it, shows up in your chat with them.'],
+              ['profile', 'you, by them', 'Your profile is only photos other people took of you. Add your own film scans with the roll button on the camera.'],
+            ];
+            const i = s.tourStep; const on = i !== null && i !== undefined && i < T.length;
+            const step = on ? T[i] : T[0]; const last = on && i === T.length - 1;
+            return {
+              tourOn: on, tourTitle: step[1], tourText: step[2], tourCount: on ? (i + 1) + ' OF ' + T.length : '',
+              tourFrac: (order.indexOf(step[0]) + 0.5) / 5, tourNextLabel: last ? 'Find friends' : 'Next', tourSkipLabel: last ? 'Done' : 'Skip',
+              tourNext: () => { if (last) { this.setState({ tourStep: null }); this.go('feed'); setTimeout(() => this.setState({ screen: 'search' }), 0); return; } this.go(T[i + 1][0]); this.setState({ tourStep: i + 1 }); },
+              tourSkip: () => { this.go('camera'); this.setState({ tourStep: null }); },
+              startTour: () => { this.go('camera'); this.setState({ tourStep: 0 }); },
+            };
+          })(),
           rollOpen: !!rv, rv: rv ? { name: rv.name, by: rv.by, meta: meta(rv) } : { name: '', by: '', meta: '' },
           rollFrames: rv ? [...Array(8)].map((_, i) => ({ img: F(rv.start + i), n: frameNums[i] })) : [],
           closeRoll: () => { const id = s.rollOpen; const opened = { ...s.openedRolls, [id]: true }; const ord = ROLLS[id] ? [...s.rollOrder.filter((x) => x !== id), id] : s.rollOrder; this.setState({ rollOpen: null, openedRolls: opened, rollOrder: ord }); },
@@ -999,7 +1046,7 @@ class Component extends DCLogic {
       savedPosts: s.feed.filter((x) => s.saved.includes(x.id)).map((x) => ({ ...x, label: '@' + x.who + ' by @' + x.by, unsave: () => this.setState({ saved: s.saved.filter((y) => y !== x.id) }) })),
       inboxEmpty: s.pending.length === 0,
       feedTabs: (() => { const order = [['razzin', 'Razzin'], ['following', 'Following'], ['friends', 'Friends']]; const at = order.findIndex(([k]) => k === (s.feedFilter || 'friends')); const hl = s.labelSlot || 0; return [-2, -1, 0, 1, 2].map((k) => { const [key, label] = order[(at + k + 6) % 3]; const on = k === hl; return { label, fg: on ? '#1D1F1A' : '#A9ABB2', size: on ? '18px' : '14px', weight: on ? 800 : 600, pick: () => { if (this.justDragged || k === 0) return; this.goPage(k > 0 ? 1 : -1); } }; }); })(),
-      showRazzin: s.feedFilter === 'razzin', showFollowFeed: s.feedFilter !== 'razzin',
+      showRazzin: s.feedFilter === 'razzin', showFollowFeed: s.feedFilter !== 'razzin' && !s.fresh, feedQuiet: s.feedFilter !== 'razzin' && !!s.fresh,
       swipeStart: (e) => { this.swipeX = e.clientX; this.swipeY = e.clientY; this.dragging = false; this.justDragged = false; },
       swipeMove: (e) => { if (this.swipeX == null) return; const dx = e.clientX - this.swipeX; const dy = e.clientY - this.swipeY; if (!this.dragging) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) this.dragging = true; else return; } this.setState({ dragX: dx, dragAnim: false, userDrag: true }); },
       swipeEnd: (e) => {
