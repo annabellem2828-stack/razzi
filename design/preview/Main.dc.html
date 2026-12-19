@@ -66,7 +66,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{obDots}}" as="d" hint-placeholder-count="3"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for></div>
 <span style="width: 22px"></span>
 </div>
-<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0"><div role="img" aria-label="{{ob.alt}}" style="position: relative; height: 100%; max-height: 330px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; box-shadow: 0 14px 30px rgba(40,30,20,.18)"><span style="position: absolute; left: 12px; bottom: 10px; color: #FFFFFF; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6)">@{{ob.who}} <span style="font-weight: 400; opacity: .85">by</span> @{{ob.by}}</span></div></div>
+<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0"><div role="img" aria-label="{{ob.alt}}" style="position: relative; height: 100%; max-height: 330px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; box-shadow: 0 14px 30px rgba(40,30,20,.18)"><span style="position: absolute; left: 12px; bottom: 10px; color: #FFFFFF; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6)">{{ob.whoTxt}} <span style="font-weight: 400; opacity: .85">by</span> @{{ob.by}}</span></div></div>
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; color: #8C80B4">{{ob.num}}</p>
 <p style="margin: 2px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.1; color: #1C1C1C">{{ob.title}}</p>
 <p style="margin: 12px 0 26px; font-size: 16px; line-height: 1.5; color: #5E5A55">{{ob.body}}</p>
@@ -298,7 +298,6 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{noRolls}}" hint-placeholder-val="{{ false }}">
 <div class="rise" style="flex-shrink: 0; width: 100%; display: flex; flex-direction: column; gap: 6px">
 <div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box; opacity: .55; filter: grayscale(.35)"><sc-for list="{{sampleRoll}}" as="f" hint-placeholder-count="5"><div class="frame filmtone" style="width: 20%; height: 50px; background-image: {{f.img}}"></div></sc-for></div>
-<span style="color: #6B6E66; font-size: 13px; line-height: 18px; padding: 0 2px">When friends add film rolls, they'll show up here. Got scans of your own? Tap <b style="color: #1C1C1C">roll</b> on the camera.</span>
 </div>
 </sc-if>
 <sc-for list="{{shelf}}" as="c" hint-placeholder-count="4">
@@ -860,13 +859,14 @@ class Component extends DCLogic {
       ob: [
         { num: '01', title: 'Your friends capture you.', body: 'No posting to your own profile. Your friends add the moments they capture of you.' },
         { num: '02', title: 'You decide what stays.', body: 'Every photo comes to you for approval before it appears on your profile.' },
-        { num: '03', title: 'Keep it real.', body: 'Every photo is captured in the moment. No old camera rolls, no curated memories.' },
-      ].map((o, i) => ({ ...o, img: ['url(/_blob/efd314dba584793d9f856bef7a808f38)', 'url(/_blob/4499f998476b912b39897102ff8e17ba)', 'url(/_blob/5e5c40828dcd07a557e73cbd54b5a928)'][i], who: ['jules', 'sienna', 'nico'][i], by: ['theo', 'kai', 'ava'][i], alt: ['Someone skiing down a snowy run', 'Someone walking a lit garden path at night', 'Someone leaning on a horse at a ranch'][i], cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
-      obDots: [0, 1, 2].map((i) => ({ w: i === (s.obStep || 0) ? 22 : 6, bg: i === (s.obStep || 0) ? '#1C1C1C' : '#D6D0C8' })),
+        { num: '03', title: 'Keep it real.', body: 'Every razzi is captured in the moment. No old camera rolls, no curated memories.' },
+        { num: '04', title: 'Share your film rolls.', body: 'Got film developed? Add your scans as a roll, an album with a name, date and camera. Rolls live on your profile and show up in friends\' feeds.' },
+      ].map((o, i) => ({ ...o, img: ['url(/_blob/efd314dba584793d9f856bef7a808f38)', 'url(/_blob/4499f998476b912b39897102ff8e17ba)', 'url(/_blob/5e5c40828dcd07a557e73cbd54b5a928)', 'url(/_blob/b03f046b21b8dccb1877c7b295243718)'][i], who: ['jules', 'sienna', 'nico', 'summer roll'][i], by: ['theo', 'kai', 'ava', 'mia'][i], alt: ['Someone skiing down a snowy run', 'Someone walking a lit garden path at night', 'Someone leaning on a horse at a ranch', 'A photo from a film roll'][i], whoTxt: i === 3 ? 'summer roll' : '@' + ['jules', 'sienna', 'nico'][i], cta: i === 3 ? 'Create your account' : 'Next' }))[s.obStep || 0],
+      obDots: [0, 1, 2, 3].map((i) => ({ w: i === (s.obStep || 0) ? 22 : 6, bg: i === (s.obStep || 0) ? '#1C1C1C' : '#D6D0C8' })),
       startOnboarding: () => this.setState({ screen: 'onboard', obStep: 0 }),
-      obNext: () => (s.obStep || 0) >= 2 ? this.setState({ screen: 'signup' }) : this.setState({ obStep: (s.obStep || 0) + 1 }),
+      obNext: () => (s.obStep || 0) >= 3 ? this.setState({ screen: 'signup' }) : this.setState({ obStep: (s.obStep || 0) + 1 }),
       obBack: () => (s.obStep || 0) === 0 ? this.setState({ screen: 'welcome' }) : this.setState({ obStep: (s.obStep || 0) - 1 }),
-      signupBack: () => this.setState({ screen: 'onboard', obStep: 2 }),
+      signupBack: () => this.setState({ screen: 'onboard', obStep: 3 }),
       skipToApp: () => s.agreed && this.setState({ screen: 'camera', tab: 'camera', fresh: false, tourStep: null }),
       finishSetup: () => this.setState({ screen: 'camera', tab: 'camera', fresh: true, tourStep: 0 }),
       goSetup: () => s.agreed && this.setState({ screen: 'setup' }),
@@ -966,10 +966,11 @@ class Component extends DCLogic {
           ...(() => {
             const T = [
               ['camera', 'snap a friend', 'Take a photo or video of a friend and tag them. It goes to their inbox first, never straight onto their profile.'],
+              ['camera', 'make a roll', 'Got film developed? Tap roll at the top left to add your scans as an album. Give it a name, date and camera if you like. Rolls go on your profile and into friends\' feeds.'],
               ['inbox', 'you decide', 'Photos friends take of you land here. Nothing shows on your profile until you add it.'],
               ['feed', 'your people', 'Razzis from friends and new film rolls show up here.'],
               ['chats', 'say hi', 'Every razzi you send someone, and whether they kept it, shows up in your chat with them.'],
-              ['profile', 'you, by them', 'Your profile is only photos other people took of you. Add your own film scans with the roll button on the camera.'],
+              ['profile', 'you, by them', 'Your profile has two sides: razzis other people took of you, and the rolls you\'ve added yourself.'],
             ];
             const i = s.tourStep; const on = i !== null && i !== undefined && i < T.length;
             const step = on ? T[i] : T[0]; const last = on && i === T.length - 1;
