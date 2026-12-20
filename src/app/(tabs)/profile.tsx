@@ -152,7 +152,7 @@ export default function MyProfile() {
                   />
                   </View>
                   {section === 'rolls' ? (
-                    <View style={{ gap: 18, marginTop: 4 }}>
+                    <View style={{ gap: 18, marginTop: 4 }} onTouchStart={() => (touchOnTabs.current = true)}>
                       {rolls.length ? rolls.map((r) => <RollCard key={r.id} roll={r} />) : <FirstRollCard />}
                     </View>
                   ) : null}

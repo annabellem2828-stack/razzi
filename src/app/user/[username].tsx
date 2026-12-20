@@ -219,7 +219,7 @@ export default function UserProfile() {
                   />
                   </View>
                   {section === 'rolls' ? (
-                    <View style={{ gap: 18, marginTop: 4 }}>
+                    <View style={{ gap: 18, marginTop: 4 }} onTouchStart={() => (touchOnTabs.current = true)}>
                       {rolls.map((r) => (
                         <RollCard key={r.id} roll={r} />
                       ))}

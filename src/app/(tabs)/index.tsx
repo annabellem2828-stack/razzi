@@ -47,7 +47,13 @@ export default function CameraScreen() {
   useFocusEffect(
     useCallback(() => {
       veil.setValue(1);
-      Animated.timing(veil, { toValue: 0, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+      Animated.timing(veil, { toValue: 0, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(() => veil.setValue(0));
+      // Never leave the cream veil over the camera, even if the fade gets interrupted.
+      const t = setTimeout(() => veil.setValue(0), 700);
+      return () => {
+        clearTimeout(t);
+        veil.setValue(0);
+      };
     }, [veil]),
   );
 

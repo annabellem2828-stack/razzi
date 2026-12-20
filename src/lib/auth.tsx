@@ -18,10 +18,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  // Whose profile `profile` is. Until it matches the session, we're still loading (so a returning
+  // user never sees the set-up-your-profile screen while their profile is on its way).
+  const [profileFor, setProfileFor] = useState<string | null>(null);
 
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!s) {
       setProfile(null);
+      setProfileFor(null);
       return;
     }
     const { data } = await supabase
@@ -30,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', s.user.id)
       .maybeSingle();
     setProfile(data ?? null);
+    setProfileFor(s.user.id);
     // Saved so you can switch back to this account later without logging in.
     rememberAccount(s, data ?? null).catch(() => {});
   }, []);
@@ -52,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = useCallback(() => loadProfile(session), [loadProfile, session]);
 
   return (
-    <AuthContext.Provider value={{ loading, session, profile, refreshProfile }}>
+    <AuthContext.Provider value={{ loading: loading || (!!session && profileFor !== session.user.id), session, profile, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );
