@@ -44,7 +44,7 @@ export default function Search() {
           clearButtonMode="while-editing"
         />
       </View>
-      <FlatList
+      <FlatList showsVerticalScrollIndicator={false}
         keyboardDismissMode="interactive"
         contentContainerStyle={{ padding: 16, paddingTop: 8 }}
         keyboardShouldPersistTaps="handled"

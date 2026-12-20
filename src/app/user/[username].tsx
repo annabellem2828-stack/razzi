@@ -1,5 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { usePullRefresh } from '../../lib/usePullRefresh';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSwipe } from '../../lib/useSwipe';
 import type { ComponentProps } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
 
@@ -60,6 +62,7 @@ export default function UserProfile() {
       setError((e as Error).message);
     }
   }, [username, myId, section]);
+  const pull = usePullRefresh(load);
 
   useEffect(() => {
     load();
@@ -126,11 +129,32 @@ export default function UserProfile() {
     }
   }
   const isMe = user?.id === myId;
+  // Swipe between their tabs. A swipe that starts in the header (above the tabs) goes back.
+  const order: Section[] = rolls.length ? ['of', 'by', 'rolls'] : ['of', 'by'];
+  const touchInHeader = useRef(false);
+  const startedInHeader = useRef(false);
+  const touchOnTabs = useRef(false);
+  const swipe = useSwipe(
+    () => {
+      if (startedInHeader.current) return;
+      setSection((cur) => order[Math.min(order.indexOf(cur) + 1, order.length - 1)]);
+    },
+    () => {
+      if (startedInHeader.current) return router.canGoBack() ? router.back() : undefined;
+      setSection((cur) => order[Math.max(order.indexOf(cur) - 1, 0)]);
+    },
+  );
+  const onTouchStart: typeof swipe.onTouchStart = (e) => {
+    startedInHeader.current = touchInHeader.current;
+    touchInHeader.current = false;
+    swipe.onTouchStart(e);
+  };
   const canMessage = !isMe && (relation === 'accepted' || theyFollowMe);
 
   return (
     <Screen>
       <Stack.Screen options={{ title: `@${username}` }} />
+      <View style={{ flex: 1 }} {...swipe} onTouchStart={onTouchStart}>
       <PhotoGrid
         photos={photos ?? []}
         onPress={(p) => {
@@ -139,8 +163,8 @@ export default function UserProfile() {
         }}
         columns={user?.profile_layout ?? 3}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
-        refreshing={photos === null}
-        onRefresh={load}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         onLongPress={report}
         empty={
           !user
@@ -155,6 +179,11 @@ export default function UserProfile() {
         }
         header={
           user ? (
+            <View
+              onTouchStart={() => {
+                touchInHeader.current = !touchOnTabs.current;
+                touchOnTabs.current = false;
+              }}>
             <ProfileHeader
               profile={user}
               reloadKey={photos}
@@ -177,6 +206,7 @@ export default function UserProfile() {
               {(stats) => (
                 <>
                   <ErrorText error={error} />
+                  <View onTouchStart={() => (touchOnTabs.current = true)}>
                   <ProfileTabs<Section>
                     options={[
                       { value: 'of', label: 'Photos of them', short: 'of them', count: stats?.photos_of },
@@ -186,6 +216,7 @@ export default function UserProfile() {
                     value={section}
                     onChange={setSection}
                   />
+                  </View>
                   {section === 'rolls' ? (
                     <View style={{ gap: 18, marginTop: 4 }}>
                       {rolls.map((r) => (
@@ -196,11 +227,13 @@ export default function UserProfile() {
                 </>
               )}
             </ProfileHeader>
+            </View>
           ) : (
             <ErrorText error={error} />
           )
         }
       />
+      </View>
     </Screen>
   );
 }

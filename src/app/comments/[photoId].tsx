@@ -59,7 +59,7 @@ export default function Comments() {
       style={{ flex: 1, backgroundColor: colors.bg }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={80}>
-      <FlatList
+      <FlatList showsVerticalScrollIndicator={false}
         keyboardDismissMode="interactive"
         data={comments ?? []}
         keyExtractor={(c) => c.id}

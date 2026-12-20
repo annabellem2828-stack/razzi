@@ -8,10 +8,14 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&family=Inter+Tight:wght@600;700;800&family=Archivo:wght@600;700;800&display=swap">
 <style>
 .scrollcol > * { flex-shrink: 0; }
 body{margin:0;background:#F5F2EE}
+body[data-hf="grotesk"]{--hf:'Space Grotesk',system-ui,sans-serif;--hs:normal;--hw:600}
+body[data-hf="tight"]{--hf:'Inter Tight',system-ui,sans-serif;--hs:normal;--hw:800}
+body[data-hf="archivo"]{--hf:'Archivo',system-ui,sans-serif;--hs:normal;--hw:700}
+body[data-hf] h1{letter-spacing:-1.5px!important}
 a{color:#6B55A8}a:hover{color:#4B3B7A}
 button{font-family:inherit;cursor:pointer}
 /* Soft edges: content fades out as it scrolls under the top and bottom instead of being cut off. */
@@ -53,8 +57,8 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showWelcome}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; position: relative; overflow: hidden; background: #F5F2EE; display: flex; flex-direction: column; padding: 64px 30px 34px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 92px; line-height: 0.9; letter-spacing: -2px; color: #1C1C1C">razzi<span style="color: #A99BCB; font-style: normal">.</span></p>
-<p style="margin: 6px 0 0 4px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1.1; color: #8C80B4; position: relative; z-index: 1">your life through their lens.</p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 92px; line-height: 0.9; letter-spacing: -2px; color: #1C1C1C">razzi<span style="color: #A99BCB; font-style: normal">.</span></p>
+<p style="margin: 6px 0 0 4px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 30px; line-height: 1.1; color: #8C80B4; position: relative; z-index: 1">your life through their lens.</p>
 <div style="flex: 1; min-height: 0; position: relative; overflow: hidden; margin: 20px -30px 20px" aria-hidden="true">
 <div style="display: flex; gap: 8px; padding: 0 12px">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; margin-top: 30px"><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/01d7ca41d5fd0f0146d1dda51a94fb82) center / cover no-repeat"></div><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/b03f046b21b8dccb1877c7b295243718) center / cover no-repeat"></div><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/65f9fbcf915a7d61f82df034b1f4c0e6) center / cover no-repeat"></div></div>
@@ -76,7 +80,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <span style="width: 22px"></span>
 </div>
 <div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0"><div role="img" aria-label="{{ob.alt}}" style="position: relative; height: 100%; max-height: 330px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; box-shadow: 0 14px 30px rgba(40,30,20,.18)"><span style="position: absolute; left: 12px; bottom: 10px; color: #FFFFFF; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6)">{{ob.whoTxt}} <span style="font-weight: 400; opacity: .85">by</span> @{{ob.by}}</span></div></div>
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; color: #8C80B4">{{ob.num}}</p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 26px; color: #8C80B4">{{ob.num}}</p>
 <p style="margin: 2px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.1; color: #1C1C1C">{{ob.title}}</p>
 <p style="margin: 12px 0 26px; font-size: 16px; line-height: 1.5; color: #5E5A55">{{ob.body}}</p>
 <button onClick="{{obNext}}" style="position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%">{{ob.cta}}<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -86,8 +90,8 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{showSignup}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 30px 34px; background: #F5F2EE">
 <button onClick="{{signupBack}}" aria-label="Back" style="align-self: flex-start; background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 46px; line-height: 1; color: #1C1C1C">Welcome to <span style="font-style: italic">razzi</span><span style="color: #A99BCB">.</span></p>
-<p style="margin: 2px 0 12px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; color: #8C80B4">let&#39;s get you seen.</p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-weight: var(--hw, 400); font-size: 46px; line-height: 1; color: #1C1C1C">Welcome to <span style="font-style: italic">razzi</span><span style="color: #A99BCB">.</span></p>
+<p style="margin: 2px 0 12px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 26px; color: #8C80B4">let&#39;s get you seen.</p>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">First name</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="text" placeholder="What do your friends call you?" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Last name</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><input type="text" placeholder="Your last name" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Username</span><span style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 0 14px; min-height: 50px"><span style="color: #8A857F; font-size: 16px">@</span><input type="text" placeholder="yourname" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 16px; font-family: inherit; color: #1C1C1C; padding: 14px 0"></span></label>
@@ -102,7 +106,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{showSetup}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 64px 30px 34px; background: #F5F2EE">
 <button onClick="{{setupBack}}" aria-label="Back" style="align-self: flex-start; background: transparent; border: 0; padding: 0; color: #1C1C1C; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 42px; line-height: 1; color: #1C1C1C">Set up your <span style="font-style: italic">profile</span><span style="color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-weight: var(--hw, 400); font-size: 42px; line-height: 1; color: #1C1C1C">Set up your <span style="font-style: italic">profile</span><span style="color: #A99BCB">.</span></p>
 <p style="margin: 2px 0 6px; font-size: 15px; line-height: 21px; color: #6B6E66">This is how friends will see you. You can change any of it later.</p>
 <button onClick="{{pickSetupPhoto}}" aria-label="Choose profile photo" style="align-self: center; width: 112px; height: 112px; border-radius: 56px; border: 0; padding: 0; background: {{setupAvatarBg}}; background-size: cover; background-position: center; color: #3F3170; font-size: 14px; font-weight: 700">{{setupAvatarLabel}}</button>
 <button onClick="{{pickSetupPhoto}}" style="align-self: center; background: transparent; border: 0; padding: 0; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 32px">{{setupPhotoCta}}</button>
@@ -118,14 +122,14 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div onPointerDown="{{flickDown}}" onPointerUp="{{flickCamera}}" class="darkin" style="flex: 1; min-height: 0; background: #141414; display: flex; flex-direction: column; padding: 52px 0 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px">
 <button onClick="{{openNewRoll}}" aria-label="Add a roll" style="height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font-size: 13px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="10" height="16" rx="2"/><path d="M15 8h4v8h-4"/><path d="M8 4V2.5M12 4V2.5"/></svg>roll</button>
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 32px; color: #FFFFFF">razzi<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; color: #FFFFFF">razzi<span style="font-style: normal; color: #A99BCB">.</span></p>
 <button onClick="{{toggleFlash}}" aria-label="Flash" aria-pressed="{{flashOnAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{flashBorder}}; background: {{flashBg}}; color: {{flashColor}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></button>
 </div>
 <div style="flex: 1; min-height: 0; margin: 0 16px; border-radius: 30px; overflow: hidden; position: relative; background: #2A2926 url(/_blob/efd314dba584793d9f856bef7a808f38) center / cover no-repeat">
 <span style="position: absolute; top: 18px; left: 18px; width: 26px; height: 26px; border-top: 2px solid #fff; border-left: 2px solid #fff; border-radius: 4px"></span><span style="position: absolute; top: 18px; right: 18px; width: 26px; height: 26px; border-top: 2px solid #fff; border-right: 2px solid #fff; border-radius: 4px"></span><span style="position: absolute; bottom: 18px; left: 18px; width: 26px; height: 26px; border-bottom: 2px solid #fff; border-left: 2px solid #fff; border-radius: 4px"></span><span style="position: absolute; bottom: 18px; right: 18px; width: 26px; height: 26px; border-bottom: 2px solid #fff; border-right: 2px solid #fff; border-radius: 4px"></span>
 <sc-if value="{{recording}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 14px; white-space: nowrap"><span style="color: #FF3B30">●</span> 0:04 / 0:15</span></sc-if>
 </div>
-<div style="position: relative; height: 34px; margin-top: 12px; overflow: hidden"><div style="position: absolute; top: 0; left: 50%; display: flex; gap: 26px; transform: translateX({{modeShift}}); transition: transform .38s cubic-bezier(.2,.8,.2,1); font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px"><button onClick="{{modePhoto}}" aria-pressed="{{isPhotoMode}}" style="background: none; border: 0; padding: 2px 4px; width: 64px; font: inherit; color: {{photoModeColor}}; display: flex; justify-content: center" aria-label="Photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h3.5l1.8-2.5h7.4L17.5 8H21v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button onClick="{{modeVideo}}" aria-pressed="{{isVideoMode}}" style="background: none; border: 0; padding: 2px 4px; width: 64px; font: inherit; color: {{videoModeColor}}; display: flex; justify-content: center" aria-label="Video"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></button></div><span style="position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: #A99BCB"></span></div>
+<div style="position: relative; height: 34px; margin-top: 12px; overflow: hidden"><div style="position: absolute; top: 0; left: 50%; display: flex; gap: 26px; transform: translateX({{modeShift}}); transition: transform .38s cubic-bezier(.2,.8,.2,1); font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 22px"><button onClick="{{modePhoto}}" aria-pressed="{{isPhotoMode}}" style="background: none; border: 0; padding: 2px 4px; width: 64px; font: inherit; color: {{photoModeColor}}; display: flex; justify-content: center" aria-label="Photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h3.5l1.8-2.5h7.4L17.5 8H21v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button onClick="{{modeVideo}}" aria-pressed="{{isVideoMode}}" style="background: none; border: 0; padding: 2px 4px; width: 64px; font: inherit; color: {{videoModeColor}}; display: flex; justify-content: center" aria-label="Video"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></button></div><span style="position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: #A99BCB"></span></div>
 <sc-if value="{{videoHint}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; text-align: center; color: rgba(255,255,255,.75); font-size: 13px">Up to 15 seconds</p></sc-if>
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 32px 8px">
 <button onClick="{{goRecent}}" aria-label="Photos from the last 5 minutes" style="width: 56px; height: 56px; border-radius: 14px; border: 2px solid #FFFFFF; background: #2A2A2A url(/_blob/4499f998476b912b39897102ff8e17ba) center / cover no-repeat; padding: 0"></button>
@@ -221,7 +225,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showInbox}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; padding: 60px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
-<h1 style="margin: 0 0 4px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 50px; line-height: 56px; letter-spacing: -1px; color: #1C1C1C">inbox<span style="font-style: normal; color: #A99BCB">.</span></h1>
+<h1 style="margin: 0 0 4px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">inbox<span style="font-style: normal; color: #A99BCB">.</span></h1>
 <sc-if value="{{hasReqs}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">FOLLOW REQUESTS · {{reqCount}}</p>
 <sc-for list="{{reqsShown}}" as="q" hint-placeholder-count="1">
@@ -250,7 +254,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-for list="{{rollNotes}}" as="rn" hint-placeholder-count="2">
 <button onClick="{{rn.open}}" aria-label="Open roll {{rn.name}}" style="display: flex; align-items: center; gap: 12px; padding: 4px 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer">
 <span class="filmtone" style="width: 38px; height: 38px; border-radius: 9px; background: #2A2724; background-image: {{rn.img}}; background-size: cover; background-position: center; flex-shrink: 0; opacity: {{rn.op}}"></span>
-<span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px"><b>{{rn.by}}</b> added a roll <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 18px">{{rn.name}}</span></span>
+<span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px"><b>{{rn.by}}</b> added a roll <span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 18px">{{rn.name}}</span></span>
 <sc-if value="{{rn.isNew}}" hint-placeholder-val="{{ true }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7A64C0; flex-shrink: 0"></span></sc-if>
 <span style="color: #6B6E66; font-size: 12px">{{rn.when}}</span>
 </button>
@@ -265,7 +269,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{notesHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleNotes}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{notesMore}}</button></sc-if>
 </sc-if>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">PHOTOS OF YOU</p>
-<sc-if value="{{inboxSmall}}" hint-placeholder-val="{{ false }}"><p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
+<sc-if value="{{inboxSmall}}" hint-placeholder-val="{{ false }}"><p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
 </sc-if>
 <sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}">
 <div class="rise" style="position: relative; margin: 4px -20px 0; padding-bottom: 6px; overflow: hidden">
@@ -275,14 +279,14 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 42s linear infinite"><sc-for list="{{filmC}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
 </div>
 <div style="padding: 0 28px; margin-top: -6px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
 </div>
 </div>
 </sc-if>
 <sc-for list="{{pending}}" as="p" hint-placeholder-count="1">
 <div style="background: #FBFAF8; border: 1px solid #ECE7E0; border-radius: 26px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
 <div style="height: 300px; border-radius: 18px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center"></div>
-<p style="margin: 0; padding: 0 4px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 24px; color: #1C1C1C">taken by <span style="color: #6B55A8">@{{p.by}}</span></span><span style="color: #6B6E66; font-size: 13px">{{p.when}}</span></p>
+<p style="margin: 0; padding: 0 4px; display: flex; align-items: baseline; justify-content: space-between"><span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 24px; color: #1C1C1C">taken by <span style="color: #6B55A8">@{{p.by}}</span></span><span style="color: #6B6E66; font-size: 13px">{{p.when}}</span></p>
 <sc-if value="{{p.hasCaption}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 21px"><span style="font-weight: 800; color: #4B3B7A">Anne</span> {{p.caption}}</p></sc-if>
 <div style="position: relative; display: flex; gap: 8px"><button onClick="{{p.decline}}" style="flex: 1; background: transparent; color: #1D1F1A; border: 1px solid #D9D3CA; border-radius: 999px; padding: 14px; font-weight: 600; font-size: 16px">Decline</button><span style="flex: 1.3; display: flex; gap: 2px"><button onClick="{{p.approve}}" style="flex: 1; background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px 0 0 999px; padding: 14px 8px; font-weight: 600; font-size: 16px">Add to profile</button><button onClick="{{p.toggleMenu}}" aria-label="More ways to add" style="width: 44px; background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 0 999px 999px 0; font-weight: 800; font-size: 14px">▾</button></span>
 <sc-if value="{{p.menuOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 0; bottom: 54px; background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; box-shadow: 0 8px 24px rgba(29,31,26,.12); overflow: hidden; z-index: 5"><button onClick="{{p.approveNoCaption}}" style="background: none; border: 0; padding: 13px 16px; font-size: 15px; font-weight: 700; color: #1D1F1A; min-height: 46px; white-space: nowrap">Add without caption</button></div></sc-if>
@@ -294,7 +298,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showFeed}}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{swipeStart}}" onPointerMove="{{swipeMove}}" onPointerUp="{{swipeEnd}}" onPointerCancel="{{swipeEnd}}" onPointerLeave="{{swipeEnd}}" class="scrollcol" style="min-height: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; user-select: none">
-<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 50px; line-height: 56px; letter-spacing: -1px; color: #1C1C1C">feed<span style="font-style: normal; color: #A99BCB">.</span></h1><button onClick="{{goSearch}}" aria-label="Search people" style="width: 46px; height: 46px; border-radius: 23px; border: 1px solid #E6E0D8; background: #FBFAF8; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">feed<span style="font-style: normal; color: #A99BCB">.</span></h1><button onClick="{{goSearch}}" aria-label="Search people" style="width: 46px; height: 46px; border-radius: 23px; border: 1px solid #E6E0D8; background: #FBFAF8; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button></div>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -6px; width: 100%; overflow: hidden; flex-shrink: 0">
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 166.6667%; flex-shrink: 0; align-self: flex-start; transform: translateX({{tabsShift}}); transition: {{dragTransition}}">
 <sc-for list="{{feedTabs}}" as="t" hint-placeholder-count="5">
@@ -304,7 +308,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 <sc-if value="{{showShelf}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 10px; margin: 2px -16px 0">
-<p style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #1C1C1C">{{rollsTitle}}</span><span style="color: #6B6E66; font-size: 13px">{{newRollCount}}</span></p>
+<p style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px"><span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 22px; color: #1C1C1C">{{rollsTitle}}</span><span style="color: #6B6E66; font-size: 13px">{{newRollCount}}</span></p>
 <div style="display: flex; gap: 14px; overflow-x: auto; padding: 2px 16px 6px; scrollbar-width: none">
 <sc-if value="{{noRolls}}" hint-placeholder-val="{{ false }}">
 <div class="rise" style="flex-shrink: 0; width: 100%; display: flex; flex-direction: column; gap: 6px">
@@ -314,7 +318,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-for list="{{shelf}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.open}}" aria-label="Open {{c.name}} by {{c.by}}" style="flex-shrink: 0; width: 200px; background: none; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; filter: {{c.filter}}; opacity: {{c.op}}; transition: filter .5s, opacity .5s">
 <div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box"><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f1}}"></div><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f2}}"></div><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f3}}"></div><div class="frame filmtone" style="width: 25%; height: 46px; background-image: {{c.f4}}"></div></div>
-<span style="display: flex; align-items: center; gap: 6px; padding: 0 2px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 21px; line-height: 24px; color: #1C1C1C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span><sc-if value="{{c.isNew}}" hint-placeholder-val="{{ true }}"><span style="width: 7px; height: 7px; border-radius: 4px; background: #7A64C0; flex-shrink: 0"></span></sc-if></span>
+<span style="display: flex; align-items: center; gap: 6px; padding: 0 2px"><span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 21px; line-height: 24px; color: #1C1C1C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span><sc-if value="{{c.isNew}}" hint-placeholder-val="{{ true }}"><span style="width: 7px; height: 7px; border-radius: 4px; background: #7A64C0; flex-shrink: 0"></span></sc-if></span>
 <span style="color: #6B6E66; font-size: 12px; padding: 0 2px; margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">@{{c.by}} · {{c.meta}}</span>
 </button>
 </sc-for>
@@ -343,7 +347,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="transform: rotate(-7deg); margin: 16px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: driftback 46s linear infinite"><sc-for list="{{filmB}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
 </div>
 <div style="padding: 0 28px; margin-top: -6px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
 </div>
 </div>
 </sc-if>
@@ -355,7 +359,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="transform: rotate(-7deg); margin: 16px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: driftback 46s linear infinite"><sc-for list="{{filmB}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
 </div>
 <div style="padding: 0 28px; margin-top: -6px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
 </div>
 </div>
 <button onClick="{{goSearch}}" style="align-self: flex-start; margin: 14px 12px 0; background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px; padding: 13px 22px; font-weight: 600; font-size: 15px">Find friends</button>
@@ -380,7 +384,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </sc-for>
 <sc-if value="{{feedHasPosts}}" hint-placeholder-val="{{ false }}">
-<p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
 </sc-if>
 </sc-if>
 </div>
@@ -392,27 +396,27 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="display: flex; align-items: center; gap: 16px">
 <div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: {{meBg}}; flex-shrink: 0; transition: background .3s"></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<h1 style="margin: -6px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 42px; line-height: 46px; letter-spacing: -0.5px">{{meName}}<span style="font-style: normal; color: #A99BCB">.</span></h1>
+<h1 style="margin: -6px 0 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 42px; line-height: 46px; letter-spacing: -0.5px">{{meName}}<span style="font-style: normal; color: #A99BCB">.</span></h1>
 <button onClick="{{openAccounts}}" aria-label="Switch account" style="align-self: flex-start; background: none; border: 0; padding: 2px 0; color: #6B6E66; font-size: 14px; display: flex; align-items: center; gap: 4px">@{{meHandle}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><button onClick="{{goFollowers}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followerCount}}</span> followers</button><button onClick="{{goFollowing}}" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer"><span style="font-weight: 800; color: #1D1F1A">{{followingCount}}</span> following</button></p>
 </div>
-<button onClick="{{goSettings}}" aria-label="Settings" style="background: #FFFFFF; border: 0; border-radius: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; align-self: flex-start">
+<button onClick="{{goSettings}}" aria-label="Settings" style="background: none; border: 0; border-radius: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; align-self: flex-start">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3B7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
 </button>
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">film cameras and long walks. snap me if you see me</p>
 <div style="display: flex; align-items: center; gap: 12px"><span style="position: relative; width: 82px; height: 38px; flex-shrink: 0"><span style="position: absolute; top: 0; left: 0px; z-index: 3; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/01d7ca41d5fd0f0146d1dda51a94fb82) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 22px; z-index: 2; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/65f9fbcf915a7d61f82df034b1f4c0e6) center / cover no-repeat"></span><span style="position: absolute; top: 0; left: 44px; z-index: 1; width: 38px; height: 38px; box-sizing: border-box; border-radius: 11px; border: 2px solid #F5F2EE; background: #C9BEDF url(/_blob/b03f046b21b8dccb1877c7b295243718) center / cover no-repeat"></span></span><p style="margin: 0; color: #6B6E66; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">most razzied by <b style="color: #1C1C1C">@sam</b>, <b style="color: #1C1C1C">@maya</b> + 3</p></div>
-<div style="display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{sections}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
-<span style="position: relative; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; line-height: 30px">{{t.short}}<span style="font-style: normal; color: {{t.dot}}">.</span></span>
+<span style="position: relative; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 26px; line-height: 30px">{{t.short}}<span style="font-style: normal; color: {{t.dot}}">.</span></span>
 <span style="position: relative; font-size: 11px; font-weight: 700; margin-top: 3px; color: #9A9C94">{{t.count}}</span>
 <span style="position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #1C1C1C; transform: scaleX({{t.hl}}); transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
 </button>
 </sc-for>
 </div>
-<sc-if value="{{gridEmpty}}" hint-placeholder-val="{{ false }}"><p class="rise" style="margin: 0; padding: 70px 0 30px; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #6B6E66">yours to <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">fill</span><span style="font-style: normal; color: #A99BCB">.</span></p></sc-if>
+<sc-if value="{{gridEmpty}}" hint-placeholder-val="{{ false }}"><p class="rise" style="margin: 0; padding: 70px 0 30px; text-align: center; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 22px; color: #6B6E66">yours to <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">fill</span><span style="font-style: normal; color: #A99BCB">.</span></p></sc-if>
 <sc-if value="{{showGridSec}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}">
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="6">
@@ -425,13 +429,13 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{noMyRolls}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{firstRoll}}" class="rise" aria-label="Create your first roll" style="background: none; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 8px">
 <div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box"><div class="frame" style="width: 25%; height: 66px; background: #3A3632"></div><div class="frame" style="width: 25%; height: 66px; background: #3A3632"></div><div class="frame" style="width: 25%; height: 66px; background: #3A3632"></div><div class="frame" style="width: 25%; height: 66px; background: #3A3632"></div></div>
-<span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 24px; color: #1C1C1C; padding: 0 2px">create your first roll</span>
+<span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 24px; color: #1C1C1C; padding: 0 2px">create your first roll</span>
 </button>
 </sc-if>
 <sc-for list="{{myRollCards}}" as="rc" hint-placeholder-count="2">
 <button onClick="{{rc.open}}" class="rise" style="background: none; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 8px">
 <div class="strip" style="border-radius: 6px; overflow: hidden; width: 100%; box-sizing: border-box"><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f1}}"></div><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f2}}"></div><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f3}}"></div><div class="frame filmtone" style="width: 25%; height: 66px; background-image: {{rc.f4}}"></div></div>
-<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 24px; color: #1C1C1C">{{rc.name}}</span><span style="color: #6B6E66; font-size: 13px">{{rc.count}} photos</span></span>
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px"><span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 24px; color: #1C1C1C">{{rc.name}}</span><span style="color: #6B6E66; font-size: 13px">{{rc.count}} photos</span></span>
 <span style="color: #6B6E66; font-size: 13px; padding: 0 2px; margin-top: -6px">{{rc.meta}}</span>
 </button>
 </sc-for>
@@ -441,7 +445,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-if>
 
 <sc-if value="{{contactsOpen}}" hint-placeholder-val="{{ false }}"><div onClick="{{closeContacts}}" class="fadein" style="position: absolute; inset: 0; z-index: 85; background: rgba(20,20,20,.35)"></div><div class="sheet" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 86; background: #F5F2EE; border-radius: 26px 26px 0 0; padding: 22px 20px 34px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 34px; line-height: 38px; color: #1C1C1C">find friends<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 34px; line-height: 38px; color: #1C1C1C">find friends<span style="font-style: normal; color: #A99BCB">.</span></p>
 <sc-if value="{{contactsAsk}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; color: #6B6E66; font-size: 15px; line-height: 21px">Razzi checks your contacts for people who are already here. Your contacts are only used to find matches and are never shown to anyone.</p>
 <button onClick="{{linkContacts}}" style="background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px; padding: 14px; font-weight: 700; font-size: 15px">Link contacts</button>
@@ -452,6 +456,17 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-for list="{{contactMatches}}" as="m" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 12px; padding: 4px 0"><span style="width: 44px; height: 44px; border-radius: 12px; background: {{m.bg}}; flex-shrink: 0"></span><span style="flex: 1"><span style="display: block; font-weight: 800; font-size: 15px">{{m.name}}</span><span style="display: block; color: #6B6E66; font-size: 13px">@{{m.user}} · in your contacts</span></span><button onClick="{{m.toggle}}" style="border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; border: 1px solid {{m.border}}; background: {{m.bg2}}; color: {{m.fg}}">{{m.label}}</button></div></sc-for>
 <button onClick="{{closeContacts}}" style="margin-top: 6px; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 999px; padding: 14px; font-weight: 700; font-size: 15px">Done</button>
 </sc-if>
+</div></sc-if>
+<sc-if value="{{fontsOpen}}" hint-placeholder-val="{{ false }}"><div class="fadein" style="position:absolute;inset:0;z-index:80;background:#F5F2EE;display:flex;flex-direction:column;padding:56px 22px 30px;gap:14px;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font-family:var(--hf, 'Instrument Serif', Georgia, serif);font-style:var(--hs, italic);font-weight:var(--hw, 400);font-size:38px;line-height:42px;color:#1C1C1C">fonts<span style="font-style:normal;color:#A99BCB">.</span></h1><button onClick="{{closeFonts}}" aria-label="Close" style="width:40px;height:40px;border-radius:20px;border:1px solid #D6D0C8;background:none;font-size:18px">✕</button></div>
+<p style="margin:0;color:#6F6A63;font-size:14px">Tap one and the whole preview switches, so you can look around with it. Headings get smaller too.</p>
+<sc-for list="{{fontOpts}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.pick}}" style="background:#FFFFFF;border:2px solid {{f.ring}};border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left">
+<span style="font-family:{{f.family}};font-style:{{f.style}};font-weight:{{f.weight}};font-size:36px;line-height:38px;letter-spacing:{{f.ls}};color:#1C1C1C">inbox<span style="font-style:normal;color:#A99BCB">.</span> <span style="font-size:22px">all caught up</span></span>
+<span style="font-weight:800;color:#1C1C1C;font-size:14px">{{f.name}}</span>
+<span style="color:#6F6A63;font-size:13px">{{f.note}}</span>
+</button>
+</sc-for>
 </div></sc-if>
 <sc-if value="{{loadersOpen}}" hint-placeholder-val="{{ false }}"><div class="fadein" style="position:absolute;inset:0;z-index:80;background:#F5F2EE;display:flex;flex-direction:column;padding:56px 22px 30px;gap:18px;overflow:auto">
 <div style="display:flex;justify-content:space-between;align-items:center"><p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:38px;color:#1C1C1C">loading<span style="color:#B9A6E8">.</span></p><button onClick="{{closeLoaders}}" aria-label="Close" style="width:40px;height:40px;border-radius:20px;border:1px solid #D6D0C8;background:none;font-size:18px">✕</button></div>
@@ -500,7 +515,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowing}}">Following</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowers}}">Followers</button>
 <button onClick="{{goSaved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Saved posts</button>
-<button onClick="{{startTour}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Take the tour again</button><button onClick="{{openLoaders}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 52px">Loading styles (preview only)</button>
+<button onClick="{{startTour}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Take the tour again</button><button onClick="{{openFonts}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 52px">Heading font (preview only)</button><button onClick="{{openLoaders}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 52px">Loading styles (preview only)</button>
 <button onClick="{{goRemoved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Removed posts</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Blocked accounts</button>
 <button style="width: 100%; background: none; border: 0; padding: 14px; text-align: left; color: #B3261E; font-size: 15px; font-weight: 700; min-height: 52px">Sign out</button>
@@ -558,7 +573,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="display: flex; align-items: center; gap: 16px">
 <div style="align-self: stretch; aspect-ratio: 1; min-height: 76px; border-radius: 18px; background: {{u.bg}}; flex-shrink: 0"></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<h1 style="margin: -6px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 42px; line-height: 46px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px"><span>{{u.name}}<span style="font-style: normal; color: #A99BCB">.</span></span><sc-if value="{{u.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; color: #4B3B7A; background: #F3EEFC; border-radius: 6px; padding: 2px 6px">{{u.badge}}</span></sc-if></h1>
+<h1 style="margin: -6px 0 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 42px; line-height: 46px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px"><span>{{u.name}}<span style="font-style: normal; color: #A99BCB">.</span></span><sc-if value="{{u.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; color: #4B3B7A; background: #F3EEFC; border-radius: 6px; padding: 2px 6px">{{u.badge}}</span></sc-if></h1>
 <p style="margin: 0; color: #6B6E66; font-size: 14px">@{{u.id}}</p>
 <p style="margin: 4px 0 0; font-size: 14px; color: #6B6E66; display: flex; gap: 14px"><span><span style="font-weight: 800; color: #1D1F1A">{{u.followers}}</span> followers</span><span><span style="font-weight: 800; color: #1D1F1A">{{u.following}}</span> following</span></p>
 <div style="position: relative; display: flex; gap: 8px; margin-top: 8px">
@@ -576,11 +591,11 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 21px">{{u.bio}}</p>
-<div style="display: flex; align-items: flex-end; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; padding: 2px 2px 0; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{u.sections}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
-<span style="position: relative; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; line-height: 30px">{{t.short}}<span style="font-style: normal; color: {{t.dot}}">.</span></span>
+<span style="position: relative; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 26px; line-height: 30px">{{t.short}}<span style="font-style: normal; color: {{t.dot}}">.</span></span>
 <span style="position: relative; font-size: 11px; font-weight: 700; margin-top: 3px; color: #9A9C94">{{t.count}}</span>
 <span style="position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #1C1C1C; transform: scaleX({{t.hl}}); transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
 </button>
@@ -637,11 +652,15 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showChats}}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{flickDown}}" onPointerUp="{{flickChats}}" class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
-<h1 style="margin: 0 0 10px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 50px; line-height: 56px; letter-spacing: -1px; color: #1C1C1C">chats<span style="font-style: normal; color: #A99BCB">.</span></h1>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #ECE7E0; position: relative; border-radius: 14px; padding: 4px; margin-bottom: 6px">
-<span style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(29,31,26,.12); transform: translateX({{chatSegX}}); transition: transform .34s cubic-bezier(.2,.8,.2,1)"></span>
+<h1 style="margin: 0 0 10px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">chats<span style="font-style: normal; color: #A99BCB">.</span></h1>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 2px 2px 0; margin-bottom: 8px; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" style="background: transparent; position: relative; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 9px; font-size: 14px; font-weight: 700; min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px">{{t.label}}<sc-if value="{{t.count}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; box-sizing: border-box; background: #7A64C0; color: #FFFFFF; font-size: 11px; font-weight: 800; line-height: 18px">{{t.count}}</span></sc-if></button>
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
+<span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
+<span style="position: relative; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 26px; line-height: 30px">{{t.short}}<span style="font-style: normal; color: {{t.dot}}">.</span></span>
+<sc-if value="{{t.count}}" hint-placeholder-val="{{ false }}"><span style="position: relative; font-size: 11px; font-weight: 700; margin-top: 3px; color: #7A64C0">{{t.count}}</span></sc-if>
+<span style="position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #1C1C1C; transform: scaleX({{t.hl}}); transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
+</button>
 </sc-for>
 </div>
 <sc-for list="{{chatList}}" as="c" hint-placeholder-count="3">
@@ -652,7 +671,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </button>
 </sc-for>
 <sc-if value="{{chatsEmpty}}" hint-placeholder-val="{{ false }}">
-<p class="rise" style="margin: 0; padding: 14px 0 10px; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #6B6E66">{{chatsEmptyText}}<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p class="rise" style="margin: 0; padding: 14px 0 10px; text-align: center; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 22px; color: #6B6E66">{{chatsEmptyText}}<span style="font-style: normal; color: #A99BCB">.</span></p>
 <sc-if value="{{showContactsCard}}" hint-placeholder-val="{{ false }}"><button onClick="{{openContacts}}" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 0; border-radius: 18px; padding: 14px; text-align: left; font-family: inherit; color: #1D1F1A; margin-top: 4px"><span style="width: 42px; height: 42px; border-radius: 21px; background: #F3EEFC; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B55A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg></span><span style="flex: 1"><span style="display: block; font-weight: 800; font-size: 15px">Find friends from your contacts</span><span style="display: block; color: #6B6E66; font-size: 13px">{{contactsSub}}</span></span></button>
 </sc-if>
 </sc-if>
@@ -679,7 +698,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><p style="align-self: center; margin: 8px 0; color: #6B6E66; font-size: 13px; font-weight: 600">{{chatEmptyText}}</p></sc-if>
 <sc-for list="{{chatHistory}}" as="h" hint-placeholder-count="1">
 <div style="align-self: {{h.side}}; width: 74%; background: #FBFAF8; border: 1px solid #ECE7E0; border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
-<p style="margin: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 19px; color: #1C1C1C">{{h.title}}</span><span style="color: #6B6E66; font-size: 12px">{{h.when}}</span></p>
+<p style="margin: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 19px; color: #1C1C1C">{{h.title}}</span><span style="color: #6B6E66; font-size: 12px">{{h.when}}</span></p>
 <div style="height: 190px; border-radius: 15px; background: {{h.bg}}; background-image: {{h.img}}; background-size: cover; background-position: center; opacity: {{h.dim}}"></div>
 <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: {{h.statusBg}}; color: {{h.statusFg}}; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">{{h.status}}</span>
 </div>
@@ -689,7 +708,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-for>
 <sc-for list="{{chatRazzis}}" as="p" hint-placeholder-count="1">
 <div style="align-self: {{p.side}}; width: 74%; background: #FBFAF8; border: 1px solid #ECE7E0; border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
-<p style="margin: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 19px; color: #1C1C1C">{{p.title}}</span><span style="color: #6B6E66; font-size: 12px">{{p.when}}</span></p>
+<p style="margin: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 19px; color: #1C1C1C">{{p.title}}</span><span style="color: #6B6E66; font-size: 12px">{{p.when}}</span></p>
 <div style="height: 190px; border-radius: 15px; background: {{p.bg}}; background-image: {{p.img}}; background-size: cover; background-position: center; opacity: {{p.dim}}"></div>
 <div style="display: flex; gap: 6px"><button onClick="{{p.decline}}" style="flex: 1; background: transparent; color: #1D1F1A; border: 1px solid #D9D3CA; border-radius: 999px; padding: 10px; font-weight: 600; font-size: 14px; min-height: 42px">Decline</button><button onClick="{{p.approve}}" style="flex: 1.4; background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px; padding: 10px; font-weight: 600; font-size: 14px; min-height: 42px">Add to profile</button></div>
 </div>
@@ -706,7 +725,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div class="fadein" style="position: absolute; inset: 0; z-index: 8; background: #141414; display: flex; flex-direction: column">
 <div style="padding: 52px 20px 12px; display: flex; align-items: flex-start; gap: 12px">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 36px; line-height: 38px; color: #FFFFFF">{{rv.name}}<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 36px; line-height: 38px; color: #FFFFFF">{{rv.name}}<span style="font-style: normal; color: #A99BCB">.</span></p>
 <p style="margin: 0; color: rgba(255,255,255,.6); font-size: 13px">by @{{rv.by}} · {{rv.meta}}</p>
 </div>
 <button onClick="{{closeRoll}}" aria-label="Close roll" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -725,7 +744,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div class="fadein" style="position: absolute; inset: 0; z-index: 8; background: rgba(20,20,20,.45); display: flex; flex-direction: column; justify-content: flex-end">
 <div class="sheet scrollcol" style="background: #F5F2EE; border-radius: 26px 26px 0 0; padding: 16px 20px 30px; display: flex; flex-direction: column; gap: 12px; max-height: 88%; overflow-y: auto">
 <span style="align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #D6D0C8"></span>
-<div style="display: flex; align-items: center; justify-content: space-between"><p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 38px; color: #1C1C1C">new roll<span style="font-style: normal; color: #A99BCB">.</span></p><button onClick="{{closeNewRoll}}" aria-label="Cancel" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid #D9D3CA; background: transparent; color: #1C1C1C; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; color: #1C1C1C">new roll<span style="font-style: normal; color: #A99BCB">.</span></p><button onClick="{{closeNewRoll}}" aria-label="Cancel" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid #D9D3CA; background: transparent; color: #1C1C1C; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p style="margin: -6px 0 2px; color: #6B6E66; font-size: 14px; line-height: 20px">Turn any photos into an album, from film scans to your camera roll. It goes on your profile.</p>
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Name <span style="color: #9A9C94; font-weight: 400">optional</span></span><input value="{{nrName}}" onInput="{{set_nrName}}" placeholder="summer in seoul" style="background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: #1C1C1C; outline: none"></label>
 <div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px"><label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Date <span style="color: #9A9C94; font-weight: 400">optional</span></span><input value="{{nrDate}}" onInput="{{set_nrDate}}" placeholder="Jun 2026" style="background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: #1C1C1C; outline: none; min-width: 0; width: 100%; box-sizing: border-box"></label><label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 13px; font-weight: 600; color: #1C1C1C">Camera <span style="color: #9A9C94; font-weight: 400">optional</span></span><input value="{{nrCam}}" onInput="{{set_nrCam}}" placeholder="Contax T2" style="background: #FFFFFF; border: 1px solid #E2DDD5; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: #1C1C1C; outline: none; min-width: 0; width: 100%; box-sizing: border-box"></label></div>
@@ -744,10 +763,10 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div onClick="{{closeAccounts}}" class="fadein" style="position: absolute; inset: 0; z-index: 8; background: rgba(20,20,20,.35)"></div>
 <div class="sheet" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: #F5F2EE; border-radius: 26px 26px 0 0; padding: 14px 20px 34px; display: flex; flex-direction: column; gap: 6px">
 <span style="align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #D6D0C8; margin-bottom: 6px"></span>
-<p style="margin: 0 0 6px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; color: #1C1C1C">switch account<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0 0 6px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 30px; color: #1C1C1C">switch account<span style="font-style: normal; color: #A99BCB">.</span></p>
 <sc-for list="{{accounts}}" as="ac" hint-placeholder-count="2">
 <button onClick="{{ac.pick}}" style="display: flex; align-items: center; gap: 12px; background: {{ac.rowBg}}; border: 0; border-radius: 16px; padding: 10px 12px; text-align: left; min-height: 60px">
-<span style="width: 44px; height: 44px; border-radius: 13px; background: {{ac.bg}}; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #FFFFFF">{{ac.initial}}</span>
+<span style="width: 44px; height: 44px; border-radius: 13px; background: {{ac.bg}}; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 22px; color: #FFFFFF">{{ac.initial}}</span>
 <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 16px; color: #1C1C1C">{{ac.name}}</span><span style="color: #6B6E66; font-size: 13px">@{{ac.id}}{{ac.note}}</span></span>
 <sc-if value="{{ac.on}}" hint-placeholder-val="{{ false }}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #7A64C0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></sc-if>
 </button>
@@ -775,7 +794,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div class="rise" style="position: absolute; left: 14px; right: 14px; bottom: 102px; z-index: 9; background: #F5F2EE; border-radius: 24px; padding: 18px 18px 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px">
 <span aria-hidden="true" style="position: absolute; bottom: -7px; left: calc(-14px + 6px + (100% + 28px - 12px) * {{tourFrac}}); width: 16px; height: 16px; margin-left: -8px; background: #F5F2EE; transform: rotate(45deg); border-radius: 3px; transition: left .4s cubic-bezier(.2,.8,.2,1)"></span>
 <p style="margin: 0; color: #9A9C94; font-size: 11px; font-weight: 700; letter-spacing: .14em">{{tourCount}}</p>
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 32px; line-height: 34px; color: #1C1C1C">{{tourTitle}}<span style="font-style: normal; color: #A99BCB">.</span></p>
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; line-height: 34px; color: #1C1C1C">{{tourTitle}}<span style="font-style: normal; color: #A99BCB">.</span></p>
 <p style="margin: 0; color: #4A4C46; font-size: 15px; line-height: 21px">{{tourText}}</p>
 <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px">
 <button onClick="{{tourSkip}}" style="background: none; border: 0; padding: 8px 2px; color: #6B6E66; font-size: 15px; font-weight: 600; min-height: 44px">{{tourSkipLabel}}</button>
@@ -1006,7 +1025,7 @@ class Component extends DCLogic {
       contactsOpen: !!s.contactsOpen, contactsAsk: !s.contactsLinked, contactsLinked: !!s.contactsLinked,
       openContacts: () => this.setState({ contactsOpen: true }), closeContacts: () => this.setState({ contactsOpen: false }), linkContacts: () => this.setState({ contactsLinked: true }),
       contactMatches: [['maya', 'Maya', '#C9BEDF'], ['sam', 'Sam', '#E3C6D6'], ['leo', 'Leo', '#BDCBE0'], ['priya', 'Priya', '#E2D2C4']].map(([u, name, bg]) => { const on = (s.contactFollow || {})[u]; return { user: u, name, bg, label: on ? 'Following' : 'Follow', bg2: on ? 'transparent' : '#7A64C0', fg: on ? '#1D1F1A' : '#FFFFFF', border: on ? '#D6D0C8' : '#7A64C0', toggle: () => this.setState({ contactFollow: { ...(s.contactFollow || {}), [u]: !on } }) }; }),
-      chatSorts: [['recent', 'All'], ['unread', 'Unread']].map(([k, label]) => ({ label, count: k === 'unread' && !s.fresh ? String(Object.keys(s.chats).filter((id) => { const m = s.chats[id]; const last = m[m.length - 1]; return !s.chatRead[id] && (s.pending.some((p) => p.by === id) || (!!last && last.from !== 'me')); }).length) : '', bg: s.chatSort === k ? '#FFFFFF' : 'transparent', fg: s.chatSort === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ chatSort: k }) })),
+      chatSorts: [['recent', 'All'], ['unread', 'Unread']].map(([k, label]) => ({ label, count: k === 'unread' && !s.fresh ? String(Object.keys(s.chats).filter((id) => { const m = s.chats[id]; const last = m[m.length - 1]; return !s.chatRead[id] && (s.pending.some((p) => p.by === id) || (!!last && last.from !== 'me')); }).length) : '', short: k === 'recent' ? 'all' : 'unread', hl: s.chatSort === k ? 1 : 0, dot: s.chatSort === k ? '#A99BCB' : 'transparent', fg: s.chatSort === k ? '#1C1C1C' : '#9A9C94', pick: () => this.setState({ chatSort: k }) })),
       chatList: Object.keys(s.chats).map((id) => {
         const m = s.chats[id]; const last = m[m.length - 1]; const razzi = s.pending.some((p) => p.by === id);
         const unread = !s.chatRead[id] && (razzi || (!!last && last.from !== 'me'));
@@ -1029,7 +1048,7 @@ class Component extends DCLogic {
         const accts = [{ id: 'anne', name: 'Anne', bg: '#C9BEDF' }, { id: 'razzi', name: 'Razzi', bg: '#1C1C1C' }];
         const me = accts.find((a) => a.id === s.acct) || accts[0];
         const order = ['camera', 'inbox', 'feed', 'chats', 'profile']; const ti = order.indexOf(s.tab || 'camera');
-        const secs = ['of', 'by', 'rolls'];
+        const secs = ['of', 'rolls', 'by'];
         return {
           meName: me.name, meHandle: me.id, meBg: me.bg,
           tabFrac: (ti + 0.5) / 5, tabIndOp: ti === 0 ? 0 : 1,
@@ -1129,7 +1148,7 @@ class Component extends DCLogic {
       flickDown: (e) => { this.flickX = e.clientX; this.flickY = e.clientY; },
       ...(() => {
         const dir = (e) => { if (this.flickX == null) return 0; const dx = e.clientX - this.flickX, dy = e.clientY - this.flickY; this.flickX = null; return Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy) ? (dx < 0 ? 1 : -1) : 0; };
-        const order = ['of', 'by', 'rolls'];
+        const order = ['of', 'rolls', 'by'];
         return {
           flickProfile: (e) => { const d = dir(e); if (d) this.setState({ section: order[Math.max(0, Math.min(2, order.indexOf(s.section || 'of') + d))] }); },
           flickChats: (e) => { const d = dir(e); if (d) this.setState({ chatSort: d > 0 ? 'unread' : 'recent' }); },
@@ -1184,8 +1203,14 @@ class Component extends DCLogic {
       backCount: s.back.length, backHasMore: s.back.length > 1, backMore: s.backOpen ? 'Show less' : 'Show more (' + (s.back.length - 1) + ')',
       toggleBack: () => this.setState({ backOpen: !s.backOpen }),
       photoCount: s.profile.length, followerCount: s.followers, followingCount: s.following,
-      goSettings: () => this.go('settings'), loadersOpen: !!s.loadersOpen, openLoaders: () => this.setState({ loadersOpen: true }), closeLoaders: () => this.setState({ loadersOpen: false }), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
-      sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length], ['rolls', 'Rolls', s.myRolls.length]].map(([k, label, count]) => ({ label, short: { of: 'of me', by: 'by me', rolls: 'rolls' }[k], hl: s.section === k ? 1 : 0, dot: s.section === k ? '#A99BCB' : 'transparent', count: count || '', is_of: k === 'of', is_by: k === 'by', is_rolls: k === 'rolls', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#1C1C1C' : '#9A9C94', pick: () => this.setState({ section: k }) })),
+      goSettings: () => this.go('settings'), loadersOpen: !!s.loadersOpen, fontsOpen: !!s.fontsOpen, openFonts: () => this.setState({ fontsOpen: true }), closeFonts: () => this.setState({ fontsOpen: false }),
+      fontOpts: [
+        ['serif', 'A. Instrument Serif (now)', 'The current italic serif.', "'Instrument Serif', Georgia, serif", 'italic', 400, '-1px'],
+        ['grotesk', 'B. Space Grotesk', 'Clean and a bit techy. Simple, a little edge.', "'Space Grotesk', sans-serif", 'normal', 600, '-1.5px'],
+        ['tight', 'C. Inter Tight', 'Bold and tight, like a fashion or music app.', "'Inter Tight', sans-serif", 'normal', 800, '-1.5px'],
+        ['archivo', 'D. Archivo', 'Sturdy and clear, slightly retro print feel.', "'Archivo', sans-serif", 'normal', 700, '-1.5px'],
+      ].map(([k, name, note, family, style, weight, ls]) => ({ name, note, family, style, weight, ls, ring: (s.headFont || 'serif') === k ? '#7A64C0' : 'transparent', pick: () => { if (k === 'serif') delete document.body.dataset.hf; else document.body.dataset.hf = k; this.setState({ headFont: k }); } })), openLoaders: () => this.setState({ loadersOpen: true }), closeLoaders: () => this.setState({ loadersOpen: false }), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
+      sections: [['of', 'Photos of me', s.profile.length], ['rolls', 'Rolls', s.myRolls.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, short: { of: 'of me', by: 'by me', rolls: 'rolls' }[k], hl: s.section === k ? 1 : 0, dot: s.section === k ? '#A99BCB' : 'transparent', count: count || '', is_of: k === 'of', is_by: k === 'by', is_rolls: k === 'rolls', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#1C1C1C' : '#9A9C94', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
       grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, vid: x.vid || 0, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, n: String(Math.floor(i / 2) + 1) + (i % 2 ? 'A' : ''), open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, vid: g.vid || 0, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
       gridCols: 'repeat(' + s.layout + ', minmax(0, 1fr))', gridGap: s.layout === 3 ? '6px' : '10px',

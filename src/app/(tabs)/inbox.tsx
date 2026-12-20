@@ -93,7 +93,7 @@ export default function Inbox() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <PageTitle title="inbox" />
     <View style={{ flex: 1 }}>
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}>
       <ErrorText error={error} />
 
       <ShowMore
@@ -184,6 +184,7 @@ export default function Inbox() {
             person={d.photographer.id === myId ? d.subject : d.photographer}
             note={`${declineText(d, myId)} · ${new Date(d.decidedAt).toLocaleDateString()}`}
             plain
+            wrapNote
           />
         )}
       />

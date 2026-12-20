@@ -28,7 +28,11 @@ export default function Chats() {
 
   useFocusEffect(load);
 
-  const swipe = useSwipe(() => setSort('unread'), () => setSort('recent'));
+  // Swipe between All and Unread; keep going past either end to reach the next tab.
+  const swipe = useSwipe(
+    () => (sort === 'unread' ? router.navigate('/(tabs)/profile') : setSort('unread')),
+    () => (sort === 'recent' ? router.navigate('/(tabs)/feed') : setSort('recent')),
+  );
   const shown = sort === 'unread' ? (chats ?? []).filter((c) => c.unread) : chats ?? [];
 
   return (
@@ -49,7 +53,7 @@ export default function Chats() {
       />
     </View>
     <View style={{ flex: 1 }}>
-    <FlatList
+    <FlatList showsVerticalScrollIndicator={false}
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 4 }}
       data={shown}

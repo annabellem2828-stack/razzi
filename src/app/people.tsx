@@ -58,7 +58,7 @@ export default function People() {
   const open = (p: Profile) => router.push(`/user/${p.username}`);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardDismissMode="on-drag">
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardDismissMode="on-drag">
       <Stack.Screen options={{ title: showFollowers ? 'Followers' : 'Following' }} />
       <Field
         placeholder="Search"

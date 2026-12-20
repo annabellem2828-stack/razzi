@@ -55,7 +55,7 @@ export default function ContactsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{ title: '' }} />
-      <FlatList
+      <FlatList showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 20, gap: 10 }}
         data={state === 'done' ? people : []}
         keyExtractor={(p) => p.id}

@@ -64,7 +64,7 @@ export default function EditProfile() {
   const shown = pickedUri ?? (removePicture ? null : currentUrl);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
       <View style={s.pictureRow}>
         <Pressable accessibilityRole="button" accessibilityLabel="Choose profile picture" onPress={pick} style={s.avatar}>
           {shown ? <Image transition={180} source={{ uri: shown }} style={StyleSheet.absoluteFill} /> : null}

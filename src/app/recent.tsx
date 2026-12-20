@@ -1,4 +1,5 @@
 import { Asset, usePermissions } from 'expo-media-library';
+import { usePullRefresh } from '../lib/usePullRefresh';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -26,6 +27,7 @@ export default function Recent() {
       setError((e as Error).message);
     }
   }, []);
+  const pull = usePullRefresh(load);
 
   useFocusEffect(
     useCallback(() => {
@@ -73,8 +75,9 @@ export default function Recent() {
         numColumns={3}
         columnWrapperStyle={{ gap: 8 }}
         contentContainerStyle={{ gap: 8 }}
-        refreshing={photos === null}
-        onRefresh={load}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <Body muted>
             {photos === null ? 'Looking…' : 'No photos from the last 5 minutes. Take one with your camera, then come back.'}

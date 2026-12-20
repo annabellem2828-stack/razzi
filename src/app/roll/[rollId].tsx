@@ -70,7 +70,7 @@ export default function RollViewer() {
         </Pressable>
       </SafeAreaView>
       {error ? <Text style={[s.meta, { padding: 20 }]}>{error}</Text> : null}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 60 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 60 }}>
         <Animated.View
           style={{
             opacity: unroll.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 1] }),

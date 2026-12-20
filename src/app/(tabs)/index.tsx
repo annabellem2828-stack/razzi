@@ -47,7 +47,7 @@ export default function CameraScreen() {
   useFocusEffect(
     useCallback(() => {
       veil.setValue(1);
-      Animated.timing(veil, { toValue: 0, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.timing(veil, { toValue: 0, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     }, [veil]),
   );
 
@@ -77,7 +77,7 @@ export default function CameraScreen() {
     return () => clearInterval(t);
   }, [recStart]);
 
-  if (!permission) return <Screen safeTop>{null}</Screen>;
+  if (!permission) return <View style={{ flex: 1, backgroundColor: '#141414' }} />;
 
   if (!permission.granted) {
     return (

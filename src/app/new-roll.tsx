@@ -53,7 +53,7 @@ export default function NewRoll() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={s.page} keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={s.page} keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
       <Text style={s.title}>
         make a roll<Text style={s.dot}>.</Text>
       </Text>

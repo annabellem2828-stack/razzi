@@ -14,6 +14,7 @@ export function PersonRow({
   onPress,
   plain,
   noteStrong,
+  wrapNote,
   children,
 }: {
   person: Profile;
@@ -23,6 +24,8 @@ export function PersonRow({
   plain?: boolean;
   /** Darker, bolder note: for unread chats. */
   noteStrong?: boolean;
+  /** Let the note wrap onto more lines instead of cutting it off with "...". */
+  wrapNote?: boolean;
   children?: ReactNode;
 }) {
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function PersonRow({
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.name}>{person.display_name || person.username}</Text>
-        <Text style={[s.muted, noteStrong && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>
+        <Text style={[s.muted, noteStrong && { color: colors.text, fontWeight: '700' }]} numberOfLines={wrapNote ? undefined : 1}>
           {note ?? `@${person.username}`}
         </Text>
       </View>

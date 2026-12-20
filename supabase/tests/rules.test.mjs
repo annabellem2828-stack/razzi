@@ -283,6 +283,11 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   ok('C sees it in rolls_feed, unopened', await as(C, `select name, opened, photo_count from rolls_feed()`), [{ name: 'seoul', opened: false, photo_count: 1 }]);
   ok('C opens it', await as(C, `insert into roll_opens(user_id,roll_id) values ($1,$2) returning roll_id`, [C, roll]));
   ok('rolls_feed shows it opened', await as(C, `select opened from rolls_feed()`), [{ opened: true }]);
+  ok('A adds a muted video to the roll', await as(A, `insert into roll_photos(roll_id,storage_path,media_type,poster_path) values ($1,$2,'video',$3) returning media_type`, [roll, `${A}/rolls/v1.mp4`, `${A}/rolls/v1.mp4.jpg`]), [{ media_type: 'video' }]);
+  fails('a roll video needs a poster', await as(A, `insert into roll_photos(roll_id,storage_path,media_type) values ($1,$2,'video')`, [roll, `${A}/rolls/v2.mp4`]));
+  fails('a roll video poster must sit in your rolls folder', await as(A, `insert into roll_photos(roll_id,storage_path,media_type,poster_path) values ($1,$2,'video',$3)`, [roll, `${A}/rolls/v3.mp4`, `${A}/v3.jpg`]));
+  ok('rolls_feed covers use the video poster', await as(C, `select cover_paths from rolls_feed()`), [{ cover_paths: [`${A}/rolls/r1.jpg`, `${A}/rolls/v1.mp4.jpg`] }]);
+  await as(A, `delete from roll_photos where storage_path=$1`, [`${A}/rolls/v1.mp4`]);
   ok('A sees own roll photo file rule', await as(C, `select count(*)::int n from roll_photos where roll_id=$1`, [roll]), [{ n: 1 }]);
   const between = async (x, y) => (await db.query(`select count(*)::int n from photo_subjects s join photos p on p.id=s.photo_id where (p.photographer_id=$1 and s.subject_id=$2) or (p.photographer_id=$2 and s.subject_id=$1)`, [x, y])).rows[0].n;
   const blockedAB = (await db.query(`select blocked_between($1,$2) b`, [A, B])).rows[0].b;

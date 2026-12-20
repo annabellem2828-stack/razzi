@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import { usePullRefresh } from '../lib/usePullRefresh';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -18,6 +19,7 @@ export default function Saved() {
   const load = useCallback(() => {
     getSavedPosts(myId).then(setPhotos, (e) => setError(e.message));
   }, [myId]);
+  const pull = usePullRefresh(load);
 
   useFocusEffect(load);
 
@@ -42,8 +44,8 @@ export default function Saved() {
         }}
         columns={3}
         caption={(p) => `@${p.subject.username} by @${p.photographer.username}`}
-        refreshing={photos === null}
-        onRefresh={load}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         onLongPress={unsave}
         empty="Nothing saved yet. Tap the bookmark on a post in your Feed to save it here. Only you can see this."
         header={<ErrorText error={error} />}

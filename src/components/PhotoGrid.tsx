@@ -49,6 +49,7 @@ export function PhotoGrid({
       ListHeaderComponent={header}
       refreshing={refreshing}
       onRefresh={onRefresh}
+      showsVerticalScrollIndicator={false}
       ListEmptyComponent={typeof empty === 'string' ? <Text style={s.empty}>{empty}</Text> : empty}
       columnWrapperStyle={columns > 1 ? { gap } : undefined}
       contentContainerStyle={{ gap, paddingTop: topPad, paddingBottom: 24, flexGrow: 1 }}

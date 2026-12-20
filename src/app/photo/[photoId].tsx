@@ -149,7 +149,7 @@ export default function PhotoScreen() {
     }
   }
 
-  if (photo === undefined) return <ScrollView style={s.screen}>{error ? <ErrorText error={error} /> : null}</ScrollView>;
+  if (photo === undefined) return <ScrollView showsVerticalScrollIndicator={false} style={s.screen}>{error ? <ErrorText error={error} /> : null}</ScrollView>;
   if (photo === null) {
     return (
       <View style={[s.screen, { padding: 16 }]}>
@@ -159,7 +159,7 @@ export default function PhotoScreen() {
   }
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={{ padding: 16, gap: 10 }}>
+    <ScrollView showsVerticalScrollIndicator={false} style={s.screen} contentContainerStyle={{ padding: 16, gap: 10 }}>
       <Stack.Screen
         options={{
           headerRight:

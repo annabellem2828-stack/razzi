@@ -22,7 +22,7 @@ export default function Likes() {
   return (
     <>
       <Stack.Screen options={{ title }} />
-      <FlatList
+      <FlatList showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.bg }}
         contentContainerStyle={{ padding: 16 }}
         data={people ?? []}

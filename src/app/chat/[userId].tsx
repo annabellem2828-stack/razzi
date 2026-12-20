@@ -154,7 +154,7 @@ export default function Chat() {
           </Text>
         </View>
       ) : null}
-      <FlatList
+      <FlatList showsVerticalScrollIndicator={false}
         keyboardDismissMode="interactive"
         ref={list}
         style={{ flex: 1 }}

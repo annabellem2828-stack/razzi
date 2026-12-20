@@ -9,7 +9,7 @@ export default function LegalScreen() {
   const { doc } = useLocalSearchParams<{ doc: string }>();
   const d = LEGAL_DOCS[(doc as LegalKey) in LEGAL_DOCS ? (doc as LegalKey) : 'terms'];
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 10 }}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 10 }}>
       <Stack.Screen options={{ title: d.title }} />
       <Text style={s.updated}>Last updated {d.updated}</Text>
       <Text style={s.p}>{d.intro}</Text>

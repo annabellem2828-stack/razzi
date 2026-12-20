@@ -1,4 +1,5 @@
 import { useFocusEffect } from 'expo-router';
+import { usePullRefresh } from '../lib/usePullRefresh';
 import { useCallback, useState } from 'react';
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
@@ -17,6 +18,7 @@ export default function Removed() {
   const load = useCallback(() => {
     getRemovedPosts(myId).then(setPhotos, (e) => setError(e.message));
   }, [myId]);
+  const pull = usePullRefresh(load);
 
   useFocusEffect(load);
 
@@ -41,8 +43,8 @@ export default function Removed() {
         photos={photos ?? []}
         onPress={putBack}
         columns={3}
-        refreshing={photos === null}
-        onRefresh={load}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         empty="Nothing here. Photos you remove from your profile wait here, and only you can see them."
         header={<ErrorText error={error} />}
       />

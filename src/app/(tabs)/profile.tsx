@@ -1,5 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { usePullRefresh } from '../../lib/usePullRefresh';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { PhotoGrid } from '../../components/PhotoGrid';
@@ -48,12 +49,29 @@ export default function MyProfile() {
       setError((e as Error).message);
     }
   }, [myId, section]);
+  const pull = usePullRefresh(load);
 
   const order: Section[] = ['of', 'by', 'rolls'];
+  // A swipe that starts up in the header (above the tabs) moves between the app's tabs;
+  // anywhere else it moves between of me, rolls and by me.
+  const touchInHeader = useRef(false);
+  const startedInHeader = useRef(false);
+  const touchOnTabs = useRef(false);
   const swipe = useSwipe(
-    () => setSection((cur) => order[Math.min(order.indexOf(cur) + 1, order.length - 1)]),
-    () => setSection((cur) => order[Math.max(order.indexOf(cur) - 1, 0)]),
+    () => {
+      if (startedInHeader.current) return; // Me is the last tab
+      setSection((cur) => order[Math.min(order.indexOf(cur) + 1, order.length - 1)]);
+    },
+    () => {
+      if (startedInHeader.current) return router.navigate('/(tabs)/chats');
+      setSection((cur) => order[Math.max(order.indexOf(cur) - 1, 0)]);
+    },
   );
+  const onTouchStart: typeof swipe.onTouchStart = (e) => {
+    startedInHeader.current = touchInHeader.current;
+    touchInHeader.current = false;
+    swipe.onTouchStart(e);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -82,7 +100,7 @@ export default function MyProfile() {
 
   return (
     <Screen safeTop>
-      <View style={{ flex: 1 }} {...swipe}>
+      <View style={{ flex: 1 }} {...swipe} onTouchStart={onTouchStart}>
       <PhotoGrid
         photos={photos ?? []}
         onPress={(p) => {
@@ -92,12 +110,17 @@ export default function MyProfile() {
         columns={profile?.profile_layout ?? 3}
         topPad={34}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
-        refreshing={photos === null}
-        onRefresh={load}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         onLongPress={confirmRemove}
         empty={section === 'rolls' || photos === null ? '' : <YoursToFill />}
         header={
           profile ? (
+            <View
+              onTouchStart={() => {
+                touchInHeader.current = !touchOnTabs.current;
+                touchOnTabs.current = false;
+              }}>
             <ProfileHeader
               profile={profile}
               reloadKey={photos}
@@ -116,6 +139,7 @@ export default function MyProfile() {
               {(stats) => (
                 <>
                   <ErrorText error={error} />
+                  <View onTouchStart={() => (touchOnTabs.current = true)}>
                   <ProfileTabs<Section>
                     options={[
                       { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of },
@@ -125,6 +149,7 @@ export default function MyProfile() {
                     value={section}
                     onChange={setSection}
                   />
+                  </View>
                   {section === 'rolls' ? (
                     <View style={{ gap: 18, marginTop: 4 }}>
                       {rolls.length ? rolls.map((r) => <RollCard key={r.id} roll={r} />) : <FirstRollCard />}
@@ -133,6 +158,7 @@ export default function MyProfile() {
                 </>
               )}
             </ProfileHeader>
+            </View>
           ) : undefined
         }
       />

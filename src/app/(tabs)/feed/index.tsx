@@ -1,5 +1,6 @@
 import { router, useFocusEffect, useNavigation } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePullRefresh } from '../../../lib/usePullRefresh';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -99,15 +100,23 @@ export default function Feed() {
       Animated.timing(labelX, { toValue: -dir * slotWRef.current, duration: 220, easing: ease, useNativeDriver: true }),
     ]).start(() => {
       const at = PAGES.findIndex((p) => p.value === filterRef.current);
+      // Reset the labels only once the new page has rendered, so the old names never flash bold.
+      pendingIn.current = dir * w;
       setFilter(PAGES[(at + dir + PAGES.length) % PAGES.length].value);
       setHighlight(0);
-      labelX.setValue(0);
-      dragX.setValue(dir * w);
-      Animated.timing(dragX, { toValue: 0, duration: 220, easing: ease, useNativeDriver: true }).start(() => {
-        paging.current = false;
-      });
     });
   }).current;
+  const pendingIn = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const from = pendingIn.current;
+    if (from === null) return;
+    pendingIn.current = null;
+    labelX.setValue(0);
+    dragX.setValue(from);
+    Animated.timing(dragX, { toValue: 0, duration: 220, easing: ease, useNativeDriver: true }).start(() => {
+      paging.current = false;
+    });
+  }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tapping the Feed tab while you're already on the feed takes you back to Friends.
   // (If a profile is open, the first tap just closes it and leaves you on your page.)
@@ -172,6 +181,7 @@ export default function Feed() {
       setError((e as Error).message);
     }
   }, [myId]);
+  const pull = usePullRefresh(load);
 
   useFocusEffect(
     useCallback(() => {
@@ -260,8 +270,9 @@ export default function Feed() {
       <FlatList
         data={data}
         keyExtractor={(p) => `${p.photoId}:${p.subject.id}`}
-        refreshing={items === null}
-        onRefresh={load}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{ gap: 24, paddingTop: 18, paddingBottom: 24 }}
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}

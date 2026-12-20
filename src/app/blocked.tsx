@@ -27,7 +27,7 @@ export default function Blocked() {
   }
 
   return (
-    <FlatList
+    <FlatList showsVerticalScrollIndicator={false}
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={{ padding: 16 }}
       data={people ?? []}

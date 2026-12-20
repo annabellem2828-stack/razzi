@@ -60,7 +60,7 @@ export default function Settings() {
   const layout = profile?.profile_layout ?? 3;
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }}>
       <ErrorText error={error} />
       <SectionLabel>Profile layout</SectionLabel>
       <View style={s.group}>
