@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&family=Sora:wght@500;600&family=Manrope:wght@600;700;800&family=Outfit:wght@500;600&family=DM+Sans:opsz,wght@9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@600;700&family=Familjen+Grotesk:wght@500;600;700&family=Unbounded:wght@500;600&display=swap">
 <style>
 .scrollcol > * { flex-shrink: 0; }
+body[data-tabs="1"] .scrollcol { padding-bottom: 104px !important; }
 body{margin:0;background:#F5F2EE}
 @keyframes obTilt{from{opacity:0;transform:rotate(-9deg) translateY(24px) scale(.94)}to{opacity:1;transform:rotate(-2.5deg)}}
 @keyframes obTag{0%,35%{opacity:0;transform:translateY(10px)}60%,100%{opacity:1;transform:none}}
@@ -147,7 +148,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-if>
 
 <sc-if value="{{showCamera}}" hint-placeholder-val="{{ true }}">
-<div onPointerDown="{{flickDown}}" onPointerUp="{{flickCamera}}" class="darkin" style="flex: 1; min-height: 0; background: #141414; display: flex; flex-direction: column; padding: 52px 0 8px">
+<div onPointerDown="{{flickDown}}" onPointerUp="{{flickCamera}}" class="darkin" style="flex: 1; min-height: 0; background: #141414; display: flex; flex-direction: column; padding: 52px 0 84px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px">
 <button onClick="{{openNewRoll}}" aria-label="Add a roll" style="height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font-size: 13px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="10" height="16" rx="2"/><path d="M15 8h4v8h-4"/><path d="M8 4V2.5M12 4V2.5"/></svg>roll</button>
 <p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; color: #FFFFFF">razzi<span style="font-style: normal; color: #A99BCB">.</span></p>
@@ -253,7 +254,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showInbox}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; padding: 60px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
-<h1 style="margin: 0 0 4px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">inbox<span style="font-style: normal; color: #A99BCB">.</span></h1>
+<h1 style="margin: 0 0 4px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; line-height: 36px; letter-spacing: -1px; color: #1C1C1C">inbox<span style="font-style: normal; color: #A99BCB">.</span></h1>
 <sc-if value="{{hasReqs}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">FOLLOW REQUESTS · {{reqCount}}</p>
 <sc-for list="{{reqsShown}}" as="q" hint-placeholder-count="1">
@@ -326,8 +327,8 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showFeed}}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{swipeStart}}" onPointerMove="{{swipeMove}}" onPointerUp="{{swipeEnd}}" onPointerCancel="{{swipeEnd}}" onPointerLeave="{{swipeEnd}}" class="scrollcol" style="min-height: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; flex: 1; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; user-select: none">
-<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">feed<span style="font-style: normal; color: #A99BCB">.</span></h1><button onClick="{{goSearch}}" aria-label="Search people" style="width: 46px; height: 46px; border-radius: 23px; border: 1px solid #E6E0D8; background: #FBFAF8; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -6px; width: 100%; overflow: hidden; flex-shrink: 0">
+<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; line-height: 36px; letter-spacing: -1px; color: #1C1C1C">feed<span style="font-style: normal; color: #A99BCB">.</span></h1><button onClick="{{goSearch}}" aria-label="Search people" style="width: 46px; height: 46px; border-radius: 23px; border: 1px solid #E6E0D8; background: #FBFAF8; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -16px; width: 100%; overflow: hidden; flex-shrink: 0">
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 166.6667%; flex-shrink: 0; align-self: flex-start; transform: translateX({{tabsShift}}); transition: {{dragTransition}}">
 <sc-for list="{{feedTabs}}" as="t" hint-placeholder-count="5">
 <button onClick="{{t.pick}}" style="background: none; border: 0; color: {{t.fg}}; padding: 8px 0; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; font-size: {{t.size}}; font-weight: {{t.weight}}; min-height: 40px; font-family: inherit; white-space: nowrap; transition: {{labelTransition}}">{{t.label}}</button>
@@ -396,7 +397,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-for list="{{feed}}" as="x" hint-placeholder-count="2">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <p style="margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap"><button onClick="{{x.openWho}}" style="background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; font-weight: 800; font-size: 16px; color: #1D1F1A">@{{x.who}}</button><span style="color: #6B6E66; font-size: 14px">by</span><button onClick="{{x.openBy}}" style="background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; font-size: 14px; color: #4B3B7A; font-weight: 700">@{{x.by}}</button><span style="color: #6B6E66; font-size: 14px">· {{x.when}}</span></p>
-<div style="position: relative; height: 360px; border-radius: 14px; background: {{x.bg}}; background-image: {{x.img}}; background-size: cover; background-position: center"><sc-if value="{{x.video}}" hint-placeholder-val="{{ false }}"><video src="{{x.vsrc}}" poster="" autoplay muted loop playsinline aria-label="Video" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 14px"></video><span style="position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px">{{x.dur}}</span></sc-if></div>
+<div style="position: relative; height: 290px; border-radius: 14px; background: {{x.bg}}; background-image: {{x.img}}; background-size: cover; background-position: center"><sc-if value="{{x.video}}" hint-placeholder-val="{{ false }}"><video src="{{x.vsrc}}" poster="" autoplay muted loop playsinline aria-label="Video" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 14px"></video><span style="position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px">{{x.dur}}</span></sc-if></div>
 <div style="display: flex; align-items: center; gap: 4px">
 <button onPointerDown="{{x.pressStart}}" onPointerUp="{{x.pressEnd}}" onPointerLeave="{{x.pressCancel}}" onContextMenu="{{x.showLikes}}" aria-label="{{x.likeLabel}}. Hold to see who liked it" aria-pressed="{{x.likedAria}}" style="display: flex; align-items: center; background: none; border: 0; padding: 6px 8px 6px 0; min-height: 44px; min-width: 44px; touch-action: manipulation; user-select: none; -webkit-user-select: none">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="{{x.heartFill}}" stroke="{{x.heartStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.5 3 5 6.4 5c2 0 3.4 1.1 4.1 2.4h3C14.2 6.1 15.6 5 17.6 5 21 5 22.7 8.5 21.2 11.4 19 15.6 12 20 12 20z"></path></svg>
@@ -681,7 +682,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 
 <sc-if value="{{showChats}}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{flickDown}}" onPointerUp="{{flickChats}}" class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
-<h1 style="margin: 0 0 10px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">chats<span style="font-style: normal; color: #A99BCB">.</span></h1>
+<h1 style="margin: 0 0 10px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; line-height: 36px; letter-spacing: -1px; color: #1C1C1C">chats<span style="font-style: normal; color: #A99BCB">.</span></h1>
 <div style="display: flex; align-items: flex-end; gap: 26px; padding: 2px 2px 0; margin-bottom: 8px; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
@@ -818,8 +819,8 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-if>
 
 <sc-if value="{{tourOn}}" hint-placeholder-val="{{ false }}">
-<div class="fadein" style="position: absolute; left: 0; right: 0; top: 0; bottom: 90px; z-index: 8; background: rgba(20,20,20,.38)"></div>
-<div class="rise" style="position: absolute; left: 14px; right: 14px; {{tourPos}}; z-index: 9; background: #F5F2EE; border-radius: 24px; padding: 18px 18px 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px">
+<div class="fadein" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 8; background: rgba(20,20,20,.38)"></div>
+<div class="rise" style="position: absolute; left: 14px; right: 14px; {{tourPos}}; z-index: 10; background: #F5F2EE; border-radius: 24px; padding: 18px 18px 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{tourUp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -7px; left: {{tourUpX}}; width: 16px; height: 16px; margin-left: -8px; background: #F5F2EE; transform: rotate(45deg); border-radius: 3px"></span></sc-if><span aria-hidden="true" style="display: {{tourDownShow}}; position: absolute; bottom: -7px; left: calc(-14px + 6px + (100% + 28px - 12px) * {{tourFrac}}); width: 16px; height: 16px; margin-left: -8px; background: #F5F2EE; transform: rotate(45deg); border-radius: 3px; transition: left .4s cubic-bezier(.2,.8,.2,1)"></span>
 <p style="margin: 0; color: #9A9C94; font-size: 11px; font-weight: 700; letter-spacing: .14em">{{tourCount}}</p>
 <p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 32px; line-height: 34px; color: #1C1C1C">{{tourTitle}}<span style="font-style: normal; color: #A99BCB">.</span></p>
@@ -832,11 +833,11 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-if>
 
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
-<nav style="position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 8px 6px 26px; background: {{tabBarBg}}; transition: background .26s ease">
-<span aria-hidden="true" style="position: absolute; bottom: 24px; left: calc(6px + (100% - 12px) * {{tabFrac}}); width: 18px; height: 4px; margin-left: -9px; border-radius: 2px; background: #7A64C0; opacity: {{tabIndOp}}; transition: left .42s cubic-bezier(.2,.8,.2,1), opacity .2s"></span>
+<nav style="position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 9; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 4px 6px; border-radius: 999px; background: {{tabBarBg}}; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 8px 28px rgba(0,0,0,.16), inset 0 0 0 1px {{tabBarRim}}; transition: background .26s ease">
+<span aria-hidden="true" style="position: absolute; bottom: 5px; left: calc(6px + (100% - 12px) * {{tabFrac}}); width: 18px; height: 4px; margin-left: -9px; border-radius: 2px; background: #7A64C0; opacity: {{tabIndOp}}; transition: left .42s cubic-bezier(.2,.8,.2,1), opacity .2s"></span>
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
-<button onClick="{{t.go}}" aria-label="{{t.label}}" style="background: none; border: 0; color: {{t.color}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 0; min-height: 56px">
-<sc-if value="{{t.is_camera}}" hint-placeholder-val="{{ false }}"><span style="width: 54px; height: 54px; border-radius: 27px; background: #1C1C1C; border: 3px solid {{t.camRing}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></sc-if>
+<button onClick="{{t.go}}" aria-label="{{t.label}}" style="background: none; border: 0; color: {{t.color}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 0; min-height: 52px">
+<sc-if value="{{t.is_camera}}" hint-placeholder-val="{{ false }}"><span style="width: 46px; height: 46px; border-radius: 23px; background: #1C1C1C; border: 2.5px solid {{t.camRing}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></sc-if>
 <sc-if value="{{t.not_camera}}" hint-placeholder-val="{{ true }}"><span style="position: relative; width: 24px; height: 24px; display: block">
 <sc-if value="{{t.is_inbox}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{t.fill}}" stroke="{{t.color}}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5" fill="none"/></svg></sc-if>
 <sc-if value="{{t.inboxCount}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -7px; right: -11px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #7A64C0; color: #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{t.badge}}</span></sc-if>
@@ -1013,7 +1014,7 @@ class Component extends DCLogic {
       goTag: () => this.setState({ screen: 'send' }),
       backToReview: () => this.setState({ screen: 'review' }),
       showFriends: s.screen === 'friends', showInbox: s.screen === 'inbox', showFeed: s.screen === 'feed', showProfile: s.screen === 'profile',
-      tabBarBg: (s.tab || 'camera') === 'camera' && s.screen === 'camera' ? '#141414' : '#F5F2EE', showTabs: ['camera', 'feed', 'inbox', 'chats', 'profile', 'user', 'search', 'photo'].includes(s.screen),
+      ...(() => { try { document.body.dataset.tabs = ['camera', 'feed', 'inbox', 'chats', 'profile', 'user', 'search', 'photo'].includes(s.screen) ? '1' : '0'; } catch (e) {} return {}; })(), tabBarBg: (s.tab || 'camera') === 'camera' && s.screen === 'camera' ? 'rgba(38,38,38,.72)' : 'rgba(255,255,255,.72)', tabBarRim: (s.tab || 'camera') === 'camera' && s.screen === 'camera' ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)', showTabs: ['camera', 'feed', 'inbox', 'chats', 'profile', 'user', 'search', 'photo'].includes(s.screen),
       showSearch: s.screen === 'search',
       showPhoto: s.screen === 'photo',
       ph: (() => { const pv = s.photoView && s.photoView.list ? s.photoView : { list: [{ bg: '#C9BEDF', who: 'maya', by: 'leo' }], i: 0 }; const v = pv.list[pv.i] || pv.list[0]; const nm = (id) => id === 'anne' ? 'Anne' : (profiles[id] ? profiles[id].name : id);
@@ -1104,7 +1105,7 @@ class Component extends DCLogic {
             const i = s.tourStep; const on = i !== null && i !== undefined && i < T.length;
             const step = on ? T[i] : T[0]; const last = on && i === T.length - 1;
             return {
-              tourOn: on, tourUp: on && i === 1, tourUpX: '30px', tourDownShow: on && i === 1 ? 'none' : 'block', tourPos: on && i === 1 ? 'top: 112px' : 'bottom: 102px', tourTitle: step[1], tourText: step[2], tourCount: on ? (i + 1) + ' OF ' + T.length : '',
+              tourOn: on, tourUp: on && i === 1, tourUpX: '30px', tourDownShow: on && i === 1 ? 'none' : 'block', tourPos: on && i === 1 ? 'top: 112px' : 'bottom: 92px', tourTitle: step[1], tourText: step[2], tourCount: on ? (i + 1) + ' OF ' + T.length : '',
               tourFrac: (order.indexOf(step[0]) + 0.5) / 5, tourNextLabel: last ? 'Find friends' : 'Next', tourSkipLabel: last ? 'Done' : 'Skip',
               tourNext: () => { if (last) { this.setState({ tourStep: null }); this.go('feed'); setTimeout(() => this.setState({ screen: 'search' }), 0); return; } this.go(T[i + 1][0]); this.setState({ tourStep: i + 1 }); },
               tourSkip: () => { this.go('camera'); this.setState({ tourStep: null }); },
