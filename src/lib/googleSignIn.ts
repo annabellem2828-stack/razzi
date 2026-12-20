@@ -3,13 +3,15 @@ import { supabase } from './supabase';
 
 /** Razzi's iOS OAuth client in Google Cloud (not a secret). */
 export const GOOGLE_IOS_CLIENT_ID = '263487552501-he5bff3das6hr2k8aluckdnu6p3r0gl2.apps.googleusercontent.com';
+/** Razzi's web OAuth client, the one Supabase checks sign-in tokens against (not a secret). */
+export const GOOGLE_WEB_CLIENT_ID = '263487552501-efkvi6mscti7gm11jfsm0t6iso66r37l.apps.googleusercontent.com';
 
 let configured = false;
 
 /** Signs in (or up) with Google. Returns false if the person closed the Google sheet. */
 export async function signInWithGoogle(): Promise<boolean> {
   if (!configured) {
-    GoogleSignin.configure({ iosClientId: GOOGLE_IOS_CLIENT_ID });
+    GoogleSignin.configure({ iosClientId: GOOGLE_IOS_CLIENT_ID, webClientId: GOOGLE_WEB_CLIENT_ID });
     configured = true;
   }
   let idToken: string | null;
