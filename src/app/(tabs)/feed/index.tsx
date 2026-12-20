@@ -261,30 +261,25 @@ export default function Feed() {
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
-        ListHeaderComponent={filter === 'razzin' ? undefined : <RollsShelf rolls={rolls} />}
+        ListHeaderComponent={
+          // A page with nothing on it shows just "all caught up", without the rolls shelf.
+          data.length === 0 ? undefined : filter === 'razzin' ? (
+            <RollsShelf rolls={[]} emptyTitle="no featured rolls" />
+          ) : (
+            <RollsShelf rolls={rolls} />
+          )
+        }
         ListEmptyComponent={
           items !== null && filter !== 'razzin' && followingCount === 0 ? (
-            <View style={s.quiet}>
-              <Text style={s.quietTitle}>
-                it’s quiet <Text style={s.quietMark}>here</Text>
-                <Text style={s.quietDot}>.</Text>
-              </Text>
-              <Body muted>Follow a few friends and their razzis will show up here.</Body>
-              <Pressable onPress={() => router.push('/search')} style={({ pressed }) => [s.quietButton, { transform: [{ scale: pressed ? 0.97 : 1 }] }]} accessibilityRole="button">
+            <View>
+              <CaughtUp compact />
+              <Pressable onPress={() => router.push('/search')} style={({ pressed }) => [s.quietButton, { alignSelf: 'flex-start', marginLeft: 8, marginTop: 14, transform: [{ scale: pressed ? 0.97 : 1 }] }]} accessibilityRole="button">
                 <Text style={s.quietButtonText}>Find friends</Text>
               </Pressable>
             </View>
           ) : items === null ? (
             <View style={{ paddingTop: 40 }}>
               <FilmReel />
-            </View>
-          ) : filter === 'razzin' ? (
-            <View style={s.quiet}>
-              <Text style={s.quietTitle}>
-                nothing here <Text style={s.quietMark}>yet</Text>
-                <Text style={s.quietDot}>.</Text>
-              </Text>
-              <Body muted>Razzis of creators and brands you don’t follow will show up here.</Body>
             </View>
           ) : (
             <CaughtUp />

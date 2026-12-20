@@ -47,13 +47,13 @@ function Strip({ offset, duration, reverse }: { offset: number; duration: number
 }
 
 /** The empty inbox: drifting film strips that blend into the page, and "all caught up." */
-export function CaughtUp() {
+export function CaughtUp({ compact }: { compact?: boolean }) {
   return (
     <View style={s.wrap}>
-      <View style={s.art}>
+      <View style={[s.art, compact && { height: 210 }]}>
         <Strip offset={0} duration={38000} />
         <Strip offset={3} duration={46000} reverse />
-        <Strip offset={5} duration={42000} />
+        {compact ? null : <Strip offset={5} duration={42000} />}
         {/* soft edges so the strips melt into the page */}
         <LinearGradient pointerEvents="none" colors={[colors.bg, colors.bg + '00', colors.bg + '00', colors.bg]} locations={[0, 0.25, 0.7, 1]} style={StyleSheet.absoluteFill} />
         <LinearGradient pointerEvents="none" start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} colors={[colors.bg, colors.bg + '00', colors.bg + '00', colors.bg]} locations={[0, 0.2, 0.8, 1]} style={StyleSheet.absoluteFill} />

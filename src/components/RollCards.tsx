@@ -109,13 +109,13 @@ const SAMPLE = [
 ];
 
 /** "rolls this week": new rolls from people you follow, side by side. Opened ones go grey at the back. */
-export function RollsShelf({ rolls }: { rolls: Roll[] | null }) {
+export function RollsShelf({ rolls, emptyTitle = 'no new rolls' }: { rolls: Roll[] | null; emptyTitle?: string }) {
   if (rolls === null) return null;
   const fresh = rolls.filter((r) => !r.opened).length;
   return (
     <View style={{ gap: 10, marginHorizontal: -16 }}>
       <View style={[s.nameRow, { justifyContent: 'flex-start', paddingHorizontal: 18 }]}>
-        <Text style={[s.name, { fontSize: 22 }]}>{rolls.length ? 'rolls this week' : 'no new rolls'}</Text>
+        <Text style={[s.name, { fontSize: 22 }]}>{rolls.length ? 'rolls this week' : emptyTitle}</Text>
         {fresh ? <Text style={s.muted}>{fresh} new</Text> : null}
       </View>
       {rolls.length ? (
