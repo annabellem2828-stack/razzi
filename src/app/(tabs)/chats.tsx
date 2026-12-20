@@ -9,6 +9,7 @@ import { Body, colors, ErrorText, PageTitle } from '../../components/ui';
 import { listChats } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ChatSummary } from '../../lib/types';
+import { useSwipe } from '../../lib/useSwipe';
 
 type Sort = 'recent' | 'unread';
 
@@ -25,32 +26,33 @@ export default function Chats() {
 
   useFocusEffect(load);
 
+  const swipe = useSwipe(() => setSort('unread'), () => setSort('recent'));
   const shown = sort === 'unread' ? (chats ?? []).filter((c) => c.unread) : chats ?? [];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <PageTitle title="chats" />
+    <View style={{ flex: 1 }} {...swipe}>
+    {/* Sits above the list, so it never fades out as you scroll. */}
+    <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 6, gap: 8 }}>
+      <ErrorText error={error} />
+      <Segmented
+        options={[
+          { value: 'recent', label: 'All' },
+          { value: 'unread', label: 'Unread' },
+        ]}
+        value={sort}
+        onChange={setSort}
+      />
+    </View>
     <View style={{ flex: 1 }}>
     <FlatList
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 4 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 4 }}
       data={shown}
       keyExtractor={(c) => c.other.id}
       refreshing={false}
       onRefresh={load}
-      ListHeaderComponent={
-        <View style={{ gap: 8, marginBottom: 4 }}>
-          <ErrorText error={error} />
-          <Segmented
-            options={[
-              { value: 'recent', label: 'All' },
-              { value: 'unread', label: 'Unread' },
-            ]}
-            value={sort}
-            onChange={setSort}
-          />
-        </View>
-      }
       ListEmptyComponent={
         <Body muted>{chats === null
             ? 'Loading…'
@@ -75,6 +77,7 @@ export default function Chats() {
       )}
     />
     <FadeTop />
+    </View>
     </View>
     </View>
   );

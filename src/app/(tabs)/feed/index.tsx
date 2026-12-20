@@ -33,6 +33,7 @@ import type { ProfilePhoto } from '../../../lib/types';
 import { PlayMark } from '../../../components/Video';
 import { RazziMedia } from '../../../components/FilmLook';
 import { FadeTop } from '../../../components/FadeTop';
+import { CaughtUp } from '../../../components/CaughtUp';
 import { RollsShelf } from '../../../components/RollCards';
 import { Icon } from '../../../components/Icon';
 import { haptics } from '../../../lib/haptics';
@@ -204,6 +205,11 @@ export default function Feed() {
     }
   }
 
+  const data =
+    filter === 'razzin'
+      ? (razzin ?? [])
+      : (items ?? []).filter((p) => filter === 'following' || friends.has(p.subject.id) || friends.has(p.photographer.id));
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <PageTitle
@@ -246,17 +252,11 @@ export default function Feed() {
           transform: [{ translateX: dragX }],
         }}>
       <FlatList
-        data={
-          filter === 'razzin'
-            ? (razzin ?? [])
-            : (items ?? []).filter(
-                (p) => filter === 'following' || friends.has(p.subject.id) || friends.has(p.photographer.id),
-              )
-        }
+        data={data}
         keyExtractor={(p) => `${p.photoId}:${p.subject.id}`}
         refreshing={items === null}
         onRefresh={load}
-        contentContainerStyle={{ gap: 24, paddingBottom: 24 }}
+        contentContainerStyle={{ gap: 24, paddingTop: 18, paddingBottom: 24 }}
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
@@ -273,15 +273,22 @@ export default function Feed() {
                 <Text style={s.quietButtonText}>Find friends</Text>
               </Pressable>
             </View>
+          ) : items === null ? (
+            <Body muted>Loading…</Body>
+          ) : filter === 'razzin' ? (
+            <View style={s.quiet}>
+              <Text style={s.quietTitle}>
+                nothing here <Text style={s.quietMark}>yet</Text>
+                <Text style={s.quietDot}>.</Text>
+              </Text>
+              <Body muted>Razzis of creators and brands you don’t follow will show up here.</Body>
+            </View>
           ) : (
-          <Body muted>{items === null
-              ? 'Loading…'
-              : filter === 'razzin'
-                ? 'Nothing on Razzin yet. Razzis of creators and brands you don’t follow show up here.'
-                : filter === 'friends'
-                ? 'Nothing from friends yet. Friends are people you follow who follow you back.'
-                : 'Quiet in here. Follow people and snap them to get things going.'}</Body>
+            <CaughtUp />
           )
+        }
+        ListFooterComponent={
+          filter !== 'razzin' && data.length > 0 ? <CaughtUp /> : undefined
         }
         renderItem={({ item }) => {
           if (filter === 'razzin') {

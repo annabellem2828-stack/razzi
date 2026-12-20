@@ -25,7 +25,8 @@ export function PhotoGrid({
   caption?: (p: ProfilePhoto) => string;
   onPress?: (p: ProfilePhoto) => void;
   onLongPress?: (p: ProfilePhoto) => void;
-  empty: string;
+  /** Text, or a whole element, shown when there are no photos. */
+  empty: string | React.ReactElement;
   header?: React.ReactElement;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -45,9 +46,9 @@ export function PhotoGrid({
       ListHeaderComponent={header}
       refreshing={refreshing}
       onRefresh={onRefresh}
-      ListEmptyComponent={<Text style={s.empty}>{empty}</Text>}
+      ListEmptyComponent={typeof empty === 'string' ? <Text style={s.empty}>{empty}</Text> : empty}
       columnWrapperStyle={columns > 1 ? { gap } : undefined}
-      contentContainerStyle={{ gap, paddingBottom: 24 }}
+      contentContainerStyle={{ gap, paddingTop: 12, paddingBottom: 24 }}
       renderItem={({ item }) => (
         <Pressable
           onPress={onPress ? () => onPress(item) : undefined}

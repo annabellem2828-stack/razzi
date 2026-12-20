@@ -38,6 +38,12 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 .rise{animation:rise .5s ease both}
 .sheet{animation:sheet .38s cubic-bezier(.2,.8,.2,1) both}
 .fadein{animation:fadein .3s ease both}
+@keyframes reel{to{transform:rotate(360deg)}}
+@keyframes feedstrip{from{transform:translateX(0)}to{transform:translateX(-46px)}}
+@keyframes develop{0%{filter:brightness(.15) sepia(1)}60%{filter:brightness(1) sepia(.4)}100%{filter:brightness(.15) sepia(1)}}
+.ld-reel{animation:reel 1.4s linear infinite}
+.ld-strip{animation:feedstrip .6s linear infinite}
+.ld-dev{animation:develop 2.2s ease-in-out infinite}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F2EE; color: #1D1F1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
@@ -402,7 +408,22 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </sc-if>
 
-<sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{loadersOpen}}" hint-placeholder-val="{{ false }}"><div class="fadein" style="position:absolute;inset:0;z-index:80;background:#F5F2EE;display:flex;flex-direction:column;padding:56px 22px 30px;gap:18px;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:38px;color:#1C1C1C">loading<span style="color:#B9A6E8">.</span></p><button onClick="{{closeLoaders}}" aria-label="Close" style="width:40px;height:40px;border-radius:20px;border:1px solid #D6D0C8;background:none;font-size:18px">✕</button></div>
+<p style="margin:0;color:#6F6A63;font-size:14px">Three ideas for the loading symbol. Pick one, or mix.</p>
+
+<div style="background:#FFFFFF;border-radius:20px;padding:22px;display:flex;align-items:center;gap:20px">
+<svg class="ld-reel" width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#1C1C1C"/><circle cx="23" cy="23" r="4" fill="#F5F2EE"/><circle cx="23" cy="10" r="5" fill="#F5F2EE"/><circle cx="35.4" cy="19" r="5" fill="#F5F2EE"/><circle cx="30.6" cy="33.5" r="5" fill="#F5F2EE"/><circle cx="15.4" cy="33.5" r="5" fill="#F5F2EE"/><circle cx="10.6" cy="19" r="5" fill="#F5F2EE"/><circle cx="23" cy="23" r="2" fill="#B9A6E8"/></svg>
+<div><p style="margin:0;font-weight:800;color:#1C1C1C">A. Film reel</p><p style="margin:2px 0 0;color:#6F6A63;font-size:13px">A small black reel that spins, with a lilac centre.</p></div></div>
+
+<div style="background:#FFFFFF;border-radius:20px;padding:22px;display:flex;align-items:center;gap:20px">
+<div style="width:92px;height:50px;border-radius:8px;overflow:hidden;background:#1F1D1B;position:relative;flex-shrink:0"><div style="position:absolute;left:0;right:0;top:4px;height:5px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(245,242,238,.8) 5px 10px)"></div><div style="position:absolute;left:0;right:0;bottom:4px;height:5px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(245,242,238,.8) 5px 10px)"></div><div class="ld-strip" style="position:absolute;top:10px;left:0;display:flex;gap:8px"><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div><div style="flex-shrink:0;width:38px;height:30px;border-radius:3px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;filter:sepia(.6) saturate(1.4)"></div></div></div>
+<div><p style="margin:0;font-weight:800;color:#1C1C1C">B. Film winding</p><p style="margin:2px 0 0;color:#6F6A63;font-size:13px">A strip of frames winding through, like advancing a roll.</p></div></div>
+
+<div style="background:#FFFFFF;border-radius:20px;padding:22px;display:flex;align-items:center;gap:20px">
+<div class="ld-dev" style="width:46px;height:56px;border-radius:6px;background:url(/_blob/efd314dba584793d9f856bef7a808f38) center/cover;flex-shrink:0"></div>
+<div><p style="margin:0;font-weight:800;color:#1C1C1C">C. Developing</p><p style="margin:2px 0 0;color:#6F6A63;font-size:13px">A frame that slowly develops from dark, with <i style="font-family:'Instrument Serif',serif;font-size:16px">developing…</i> under it on longer waits.</p></div></div>
+</div></sc-if><sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
 <div class="scrollcol" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: flex-start"><button onClick="{{goProfile}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 style="margin: 0; font-size: 28px; font-weight: 800">Settings</h1></div>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .06em">PROFILE LAYOUT</p>
@@ -433,7 +454,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowing}}">Following</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px" onClick="{{goFollowers}}">Followers</button>
 <button onClick="{{goSaved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Saved posts</button>
-<button onClick="{{startTour}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Take the tour again</button>
+<button onClick="{{startTour}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Take the tour again</button><button onClick="{{openLoaders}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #6B55A8; font-size: 15px; font-weight: 700; min-height: 52px">Loading styles (preview only)</button>
 <button onClick="{{goRemoved}}" style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Removed posts</button>
 <button style="width: 100%; background: none; border: 0; border-bottom: 1px solid #E2DDD5; padding: 14px; text-align: left; color: #1D1F1A; font-size: 15px; font-weight: 700; min-height: 52px">Blocked accounts</button>
 <button style="width: 100%; background: none; border: 0; padding: 14px; text-align: left; color: #B3261E; font-size: 15px; font-weight: 700; min-height: 52px">Sign out</button>
@@ -1095,7 +1116,7 @@ class Component extends DCLogic {
       backCount: s.back.length, backHasMore: s.back.length > 1, backMore: s.backOpen ? 'Show less' : 'Show more (' + (s.back.length - 1) + ')',
       toggleBack: () => this.setState({ backOpen: !s.backOpen }),
       photoCount: s.profile.length, followerCount: s.followers, followingCount: s.following,
-      goSettings: () => this.go('settings'), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
+      goSettings: () => this.go('settings'), loadersOpen: !!s.loadersOpen, openLoaders: () => this.setState({ loadersOpen: true }), closeLoaders: () => this.setState({ loadersOpen: false }), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
       sections: [['of', 'Photos of me', s.profile.length], ['by', 'Taken by me', taken.length], ['rolls', 'Rolls', s.myRolls.length]].filter(([k, l, c]) => k !== 'rolls' || c > 0).map(([k, label, count]) => ({ label, short: { of: 'of me', by: 'by me', rolls: 'rolls' }[k], hl: s.section === k ? 1 : 0, dot: s.section === k ? '#A99BCB' : 'transparent', count: count || '', is_of: k === 'of', is_by: k === 'by', is_rolls: k === 'rolls', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#1C1C1C' : '#9A9C94', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
       grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, vid: x.vid || 0, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, n: String(Math.floor(i / 2) + 1) + (i % 2 ? 'A' : ''), open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, vid: g.vid || 0, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),

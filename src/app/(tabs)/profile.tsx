@@ -6,7 +6,10 @@ import { PhotoGrid } from '../../components/PhotoGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { AccountSheet } from '../../components/AccountSheet';
 import { ProfileTabs } from '../../components/ProfileTabs';
-import { RollCard } from '../../components/RollCards';
+import { FirstRollCard, RollCard } from '../../components/RollCards';
+import { YoursToFill } from '../../components/YoursToFill';
+import { FadeTop } from '../../components/FadeTop';
+import { useSwipe } from '../../lib/useSwipe';
 import { colors, ErrorText, Screen } from '../../components/ui';
 import { setPhotoList } from '../../lib/photoNav';
 import { decidePhoto, getProfilePhotos, getRolls, getTakenBy, type Roll } from '../../lib/api';
@@ -46,10 +49,11 @@ export default function MyProfile() {
     }
   }, [myId, section]);
 
-  // No rolls, no Rolls tab.
-  useEffect(() => {
-    if (section === 'rolls' && photos !== null && rolls.length === 0) setSection('of');
-  }, [section, rolls.length, photos]);
+  const order: Section[] = ['of', 'by', 'rolls'];
+  const swipe = useSwipe(
+    () => setSection((cur) => order[Math.min(order.indexOf(cur) + 1, order.length - 1)]),
+    () => setSection((cur) => order[Math.max(order.indexOf(cur) - 1, 0)]),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -77,7 +81,8 @@ export default function MyProfile() {
   }
 
   return (
-    <Screen>
+    <Screen safeTop>
+      <View style={{ flex: 1 }} {...swipe}>
       <PhotoGrid
         photos={photos ?? []}
         onPress={(p) => {
@@ -89,13 +94,7 @@ export default function MyProfile() {
         refreshing={photos === null}
         onRefresh={load}
         onLongPress={confirmRemove}
-        empty={
-          section === 'rolls'
-            ? ''
-            : section === 'of'
-              ? 'No photos yet. Your profile fills up when people snap you and you approve them.'
-              : 'Nothing yet. Snap someone you follow and it shows here once they approve it.'
-        }
+        empty={section === 'rolls' || photos === null ? '' : <YoursToFill />}
         header={
           profile ? (
             <ProfileHeader
@@ -120,16 +119,14 @@ export default function MyProfile() {
                     options={[
                       { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of },
                       { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken },
-                      ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length }] : []),
+                      { value: 'rolls', label: 'Rolls', short: 'rolls', count: rolls.length },
                     ]}
                     value={section}
                     onChange={setSection}
                   />
                   {section === 'rolls' ? (
                     <View style={{ gap: 18, marginTop: 4 }}>
-                      {rolls.map((r) => (
-                        <RollCard key={r.id} roll={r} />
-                      ))}
+                      {rolls.length ? rolls.map((r) => <RollCard key={r.id} roll={r} />) : <FirstRollCard />}
                     </View>
                   ) : null}
                 </>
@@ -138,6 +135,8 @@ export default function MyProfile() {
           ) : undefined
         }
       />
+      <FadeTop />
+      </View>
       <AccountSheet visible={accountsOpen} currentId={myId} onClose={() => setAccountsOpen(false)} />
     </Screen>
   );

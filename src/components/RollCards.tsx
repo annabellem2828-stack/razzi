@@ -81,6 +81,24 @@ const s = StyleSheet.create({
   newDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#7A64C0', alignSelf: 'center' },
 });
 
+/** On your own profile before you've made a roll: a blank roll that opens "make a roll". */
+export function FirstRollCard() {
+  return (
+    <Pressable
+      onPress={() => router.push('/new-roll')}
+      accessibilityRole="button"
+      accessibilityLabel="Create your first roll"
+      style={({ pressed }) => [{ gap: 6, opacity: pressed ? 0.85 : 1 }]}>
+      <FilmStrip covers={[]} frameHeight={66} />
+      <View style={s.nameRow}>
+        <Text style={s.name} numberOfLines={1}>
+          create your first roll
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 /** Shown in the feed when there are no rolls this week: a faded strip of sample photos. */
 const SAMPLE = [
   require('../../assets/welcome/snow.jpg'),

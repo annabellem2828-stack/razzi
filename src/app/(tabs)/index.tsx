@@ -12,6 +12,7 @@ import { MAX_VIDEO_SECONDS } from '../../lib/upload';
 import { getRecentPhotos } from '../../lib/freshness';
 import { Icon } from '../../components/Icon';
 import { haptics } from '../../lib/haptics';
+import { useSwipe } from '../../lib/useSwipe';
 
 /** The home screen: the Razzi camera. */
 export default function CameraScreen() {
@@ -40,6 +41,13 @@ export default function CameraScreen() {
       useNativeDriver: false,
     }).start();
   }, [mode, modeAnim]);
+
+  // Swipe anywhere on the camera to switch between photo and video.
+  const swipeRef = useRef<(m: 'photo' | 'video') => void>(() => {});
+  const swipe = useSwipe(
+    () => swipeRef.current('video'),
+    () => swipeRef.current('photo'),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -145,10 +153,13 @@ export default function CameraScreen() {
   }
 
   const recording = recStart != null;
+  swipeRef.current = (m) => {
+    if (!recording) chooseMode(m);
+  };
   const elapsed = recording ? Math.min(now - recStart, MAX_VIDEO_SECONDS * 1000) : 0;
 
   return (
-    <SafeAreaView style={s.page} edges={['top']}>
+    <SafeAreaView style={s.page} edges={['top']} {...swipe}>
       <View style={s.header}>
         <Pressable
           onPress={() => {

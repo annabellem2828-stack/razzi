@@ -145,7 +145,7 @@ export default function TabLayout() {
         options={{ title: 'Feed', headerShown: false, tabBarIcon: icon('home-outline', 'home') }}
       />
       <Tabs.Screen name="chats" options={{ title: 'Chats', headerShown: false, tabBarIcon: icon('chatbubble-outline', 'chatbubble') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('person-outline', 'person') }} />
+      <Tabs.Screen name="profile" options={{ title: 'Me', headerShown: false, tabBarIcon: icon('person-outline', 'person') }} />
     </Tabs>
   );
 }
