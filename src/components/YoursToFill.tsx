@@ -15,8 +15,8 @@ export function YoursToFill() {
 }
 
 const s = StyleSheet.create({
-  wrap: { paddingTop: 36, alignItems: 'center' },
-  title: { fontFamily: fonts.serifItalic, fontSize: 42, lineHeight: 46, color: colors.text },
+  wrap: { paddingTop: 90, paddingBottom: 40, alignItems: 'center' },
+  title: { fontFamily: fonts.serifItalic, fontSize: 22, lineHeight: 26, color: colors.muted },
   mark: { backgroundColor: '#DDD3F3' },
   dot: { fontFamily: fonts.serif, color: '#A99BCB' },
 });

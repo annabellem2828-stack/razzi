@@ -6,14 +6,18 @@ import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 
 import { backArrow } from '../components/BackArrow';
-import { colors, headerTitleStyle, Loading } from '../components/ui';
+import { colors, headerTitleStyle } from '../components/ui';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 import { AuthProvider, useAuth } from '../lib/auth';
 
 function RootStack() {
   const { loading, session, profile } = useAuth();
-  if (loading) return <Loading />;
+  // The splash screen (the Razzi logo) stays up until we know who's signed in, so there's no extra loader.
+  useEffect(() => {
+    if (!loading) void SplashScreen.hideAsync().catch(() => {});
+  }, [loading]);
+  if (loading) return null;
 
   const signedIn = !!session;
   const ready = signedIn && !!profile;
@@ -62,9 +66,6 @@ function RootStack() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
   const fontsReady = fontsLoaded || !!fontError;
-  useEffect(() => {
-    if (fontsReady) void SplashScreen.hideAsync().catch(() => {});
-  }, [fontsReady]);
   if (!fontsReady) return null;
   return (
     <AuthProvider>

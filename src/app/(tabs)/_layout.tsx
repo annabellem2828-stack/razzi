@@ -107,16 +107,21 @@ function TabBar(props: BottomTabBarProps) {
       Animated.timing(show, { toValue: index === 0 ? 0 : 1, duration: 200, useNativeDriver: true }),
     ]).start();
   }, [index, x, show]);
+  // On the camera the bar fades to black, so it reads as one piece with the viewfinder.
+  const dark = useRef(new Animated.Value(index === 0 ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(dark, { toValue: index === 0 ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [index, dark]);
   const slot = width / props.state.routes.length;
   return (
-    <View>
+    <Animated.View style={{ backgroundColor: dark.interpolate({ inputRange: [0, 1], outputRange: [colors.bg, '#141414'] }) }}>
       <BottomTabBar {...props} />
       <Animated.View
         pointerEvents="none"
         style={[tab.indicator, { opacity: show, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - 9) }] }]}
       />
       <Tour slot={slot} />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -131,7 +136,7 @@ export default function TabLayout() {
         headerTintColor: colors.text,
         headerTitleStyle,
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopWidth: 0, elevation: 0, height: 88, paddingTop: 8 },
+        tabBarStyle: { backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: 88, paddingTop: 8 },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarShowLabel: false,

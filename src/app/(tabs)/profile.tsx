@@ -90,6 +90,7 @@ export default function MyProfile() {
           router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
         }}
         columns={profile?.profile_layout ?? 3}
+        topPad={34}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={photos === null}
         onRefresh={load}

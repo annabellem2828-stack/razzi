@@ -18,6 +18,7 @@ export function PhotoGrid({
   header,
   refreshing,
   onRefresh,
+  topPad = 12,
 }: {
   photos: ProfilePhoto[];
   columns?: ProfileLayout;
@@ -30,6 +31,8 @@ export function PhotoGrid({
   header?: React.ReactElement;
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Space above the header, so it clears a fade at the top. */
+  topPad?: number;
 }) {
   const { width } = useWindowDimensions();
   const gap = columns === 3 ? 6 : 10;
@@ -48,7 +51,7 @@ export function PhotoGrid({
       onRefresh={onRefresh}
       ListEmptyComponent={typeof empty === 'string' ? <Text style={s.empty}>{empty}</Text> : empty}
       columnWrapperStyle={columns > 1 ? { gap } : undefined}
-      contentContainerStyle={{ gap, paddingTop: 12, paddingBottom: 24 }}
+      contentContainerStyle={{ gap, paddingTop: topPad, paddingBottom: 24 }}
       renderItem={({ item }) => (
         <Pressable
           onPress={onPress ? () => onPress(item) : undefined}

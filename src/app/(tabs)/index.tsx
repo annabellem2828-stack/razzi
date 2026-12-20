@@ -199,13 +199,11 @@ export default function CameraScreen() {
           mode={mode === 'video' ? 'video' : 'picture'}
           flash={flash ? 'on' : 'off'}
           enableTorch={flash && mode === 'video'}
+          // The main 1x lens, not the ultra-wide 0.5x one some iPhones start on.
+          selectedLens="AVCaptureDeviceTypeBuiltInWideAngleCamera"
         />
         {/* Thirds grid and corner marks, like a real viewfinder. */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <View style={[s.gridV, { left: '33.33%' }]} />
-          <View style={[s.gridV, { left: '66.66%' }]} />
-          <View style={[s.gridH, { top: '33.33%' }]} />
-          <View style={[s.gridH, { top: '66.66%' }]} />
           <View style={[s.corner, { top: 18, left: 18, borderTopWidth: 2, borderLeftWidth: 2 }]} />
           <View style={[s.corner, { top: 18, right: 18, borderTopWidth: 2, borderRightWidth: 2 }]} />
           <View style={[s.corner, { bottom: 18, left: 18, borderBottomWidth: 2, borderLeftWidth: 2 }]} />
@@ -232,18 +230,16 @@ export default function CameraScreen() {
               const w = e.nativeEvent.layout.width;
               setModeW((prev) => (prev[m] === w ? prev : { ...prev, [m]: w }));
             }}>
-            <Animated.Text
+            <Animated.View
+              accessibilityRole="button"
+              accessibilityLabel={m === 'photo' ? 'Photo' : 'Video'}
+              accessibilityState={{ selected: mode === m }}
               style={[
-                s.modeText,
-                {
-                  color: modeAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: i === 0 ? ['#FFFFFF', 'rgba(255,255,255,0.45)'] : ['rgba(255,255,255,0.45)', '#FFFFFF'],
-                  }),
-                },
+                s.modeIcon,
+                { opacity: modeAnim.interpolate({ inputRange: [0, 1], outputRange: i === 0 ? [1, 0.45] : [0.45, 1] }) },
               ]}>
-              {m}
-            </Animated.Text>
+              <Icon name={m === 'photo' ? 'camera-outline' : 'videocam-outline'} size={26} color="#FFFFFF" />
+            </Animated.View>
           </Pressable>
         ))}
         {modeW.photo > 0 && modeW.video > 0 ? (
@@ -267,7 +263,7 @@ export default function CameraScreen() {
       </View>
       {/* Always takes the same space, so the viewfinder never jumps when switching modes. */}
       <Animated.Text style={[s.hint, { opacity: recording ? 0 : modeAnim }]} numberOfLines={1}>
-        Tap to record, tap again to stop (up to {MAX_VIDEO_SECONDS} seconds)
+        Up to {MAX_VIDEO_SECONDS} seconds
       </Animated.Text>
 
       <View style={s.bottomRow}>
@@ -335,8 +331,6 @@ const s = StyleSheet.create({
   roundOn: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
   flip: { width: 52, height: 52, borderRadius: 26 },
   viewfinder: { flex: 1, marginHorizontal: 16, borderRadius: 30, overflow: 'hidden', backgroundColor: '#222' },
-  gridV: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.3)' },
-  gridH: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.3)' },
   corner: { position: 'absolute', width: 26, height: 26, borderColor: '#FFFFFF', borderRadius: 4 },
   recPill: {
     position: 'absolute',
@@ -365,7 +359,7 @@ const s = StyleSheet.create({
     gap: 5,
   },
   rollText: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 19, color: '#FFFFFF' },
-  modeText: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 22, color: 'rgba(255,255,255,0.45)' },
+  modeIcon: { width: 36, height: 30, alignItems: 'center', justifyContent: 'center' },
   hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 4, height: 18 },
   bottomRow: {
     flexDirection: 'row',
