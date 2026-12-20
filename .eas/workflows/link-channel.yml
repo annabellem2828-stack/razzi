@@ -1,0 +1,11 @@
+name: Link channel
+
+# One-off fix: the production channel had no branch linked, so phones never saw updates.
+jobs:
+  link:
+    name: Point production channel at production branch
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Link
+        run: npx eas-cli@latest channel:edit production --branch production --non-interactive
