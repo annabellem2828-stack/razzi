@@ -16,7 +16,7 @@ import { Image } from 'expo-image';
 
 import { AccountBadge } from '../../../components/AccountBadge';
 import { Caption } from '../../../components/Caption';
-import { Body, colors, ErrorText, PageTitle, Screen } from '../../../components/ui';
+import { Body, colors, ErrorText, fonts, PageTitle, Screen } from '../../../components/ui';
 import {
   getEngagement,
   getFeed,
@@ -409,7 +409,7 @@ const s = StyleSheet.create({
   quietMark: { backgroundColor: '#DDD3F3' },
   quietDot: { fontFamily: 'SpaceGrotesk_600SemiBold', color: '#A99BCB' },
   quietButton: { marginTop: 4, backgroundColor: '#7A64C0', borderRadius: 999, paddingVertical: 13, paddingHorizontal: 22 },
-  quietButtonText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  quietButtonText: { color: '#fff', fontFamily: fonts.serif, fontSize: 16, letterSpacing: -0.3 },
   search: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FBFAF8', borderWidth: 1, borderColor: '#E6E0D8', alignItems: 'center', justifyContent: 'center' },
   who: { color: colors.text, fontWeight: '800', fontSize: 16 },
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },
@@ -420,8 +420,8 @@ const s = StyleSheet.create({
   pagerClip: { overflow: 'hidden', marginBottom: 12 },
   pager: { flexDirection: 'row' },
   pagerTab: { alignItems: 'center', justifyContent: 'center', minHeight: 40 },
-  pagerOn: { color: colors.text, fontWeight: '800', fontSize: 18 },
-  pagerOff: { color: '#A9ABB2', fontWeight: '600', fontSize: 14 },
+  pagerOn: { color: colors.text, fontFamily: fonts.serif, fontSize: 19, letterSpacing: -0.5 },
+  pagerOff: { color: '#A9ABB2', fontFamily: fonts.serif, fontSize: 15, letterSpacing: -0.3 },
   tile: { flex: 1, gap: 4, marginBottom: 6 },
   tileImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: 16, backgroundColor: colors.card },
   tileWho: { color: colors.text, fontWeight: '800', fontSize: 13, flexShrink: 1 },

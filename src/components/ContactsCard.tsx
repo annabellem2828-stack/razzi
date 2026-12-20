@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from './Icon';
-import { colors } from './ui';
+import { colors, fonts } from './ui';
 
 /** "Find friends from your contacts": opens the contacts screen. */
 export function ContactsCard() {
@@ -25,6 +25,6 @@ export function ContactsCard() {
 const s = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, padding: 14 },
   icon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  title: { fontWeight: '800', fontSize: 15, color: colors.text },
+  title: { fontFamily: fonts.serif, fontSize: 16, letterSpacing: -0.3, color: colors.text },
   sub: { color: colors.muted, fontSize: 13, marginTop: 1 },
 });

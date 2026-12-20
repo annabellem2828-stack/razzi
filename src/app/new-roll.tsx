@@ -3,21 +3,24 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '../components/Icon';
 import { Button, colors, ErrorText, Field, fonts } from '../components/ui';
 import { createRoll } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { haptics } from '../lib/haptics';
-import { uploadRollPhoto } from '../lib/upload';
+import { uploadRollMedia, type RollItem, type UploadedRollItem } from '../lib/upload';
+import { PlayMark } from '../components/Video';
 
 const MAX = 36;
 
-/** Make a roll: pick any photos (film scans, camera roll, anything) and give it a name, date and camera if you like. */
+/** Make a roll: pick any photos or short videos (film scans, camera roll, anything) and give it a name, date and camera if you like. */
 export default function NewRoll() {
   const myId = useMyId();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [uris, setUris] = useState<string[]>([]);
+  const [uris, setUris] = useState<RollItem[]>([]);
   const [name, setName] = useState('');
   const [shotDate, setShotDate] = useState('');
   const [camera, setCamera] = useState('');
@@ -26,19 +29,20 @@ export default function NewRoll() {
   const tile = (width - 40 - 12) / 3;
 
   async function pick() {
-    const res = await launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: MAX - uris.length, orderedSelection: true, quality: 1 });
+    // Videos are welcome too; they play muted in the roll.
+    const res = await launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], videoMaxDuration: 60, allowsMultipleSelection: true, selectionLimit: MAX - uris.length, orderedSelection: true, quality: 1 });
     if (res.canceled) return;
-    setUris((old) => [...old, ...res.assets.map((a) => a.uri)].slice(0, MAX));
+    setUris((old) => [...old, ...res.assets.map((a): RollItem => ({ uri: a.uri, mediaType: a.type === 'video' ? 'video' : 'image' }))].slice(0, MAX));
   }
 
   async function create() {
     if (!uris.length) return;
     setError(null);
     try {
-      const paths: string[] = [];
-      for (const [i, uri] of uris.entries()) {
+      const paths: UploadedRollItem[] = [];
+      for (const [i, item] of uris.entries()) {
         setProgress(`Uploading ${i + 1} of ${uris.length}…`);
-        paths.push(await uploadRollPhoto(myId, uri));
+        paths.push(await uploadRollMedia(myId, item));
       }
       setProgress('Making your roll…');
       await createRoll(myId, { name, shotDate, camera }, paths);
@@ -54,14 +58,20 @@ export default function NewRoll() {
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={s.page} keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
-      <Text style={s.title}>
-        make a roll<Text style={s.dot}>.</Text>
-      </Text>
-      <Text style={s.sub}>Turn any photos into an album, from film scans to your camera roll. It goes on your profile.</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: insets.top + 8 }}>
+        <Text style={s.title}>
+          new roll<Text style={s.dot}>.</Text>
+        </Text>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Cancel" hitSlop={8} style={s.close}>
+          <Icon name="close" size={20} color={colors.text} />
+        </Pressable>
+      </View>
+      <Text style={s.sub}>Turn any photos or videos into an album. It lives on your profile and in friends’ feeds.</Text>
       <View style={s.grid}>
         {uris.map((u, i) => (
-          <Pressable key={u + i} onPress={() => setUris((old) => old.filter((_, j) => j !== i))} accessibilityLabel={`Remove photo ${i + 1}`} style={[s.tile, { width: tile, height: tile }]}>
-            <Image source={{ uri: u }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Pressable key={u.uri + i} onPress={() => setUris((old) => old.filter((_, j) => j !== i))} accessibilityLabel={`Remove photo ${i + 1}`} style={[s.tile, { width: tile, height: tile }]}>
+            <Image source={{ uri: u.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            {u.mediaType === 'video' ? <PlayMark /> : null}
             <View style={s.num}>
               <Text style={s.numText}>{i + 1}</Text>
             </View>
@@ -70,11 +80,11 @@ export default function NewRoll() {
         {uris.length < MAX ? (
           <Pressable onPress={pick} accessibilityRole="button" style={[s.tile, s.add, { width: tile, height: tile }]}>
             <Icon name="add" size={26} color={colors.text} />
-            <Text style={s.addText}>{uris.length ? 'Add more' : 'Choose photos'}</Text>
+            <Text style={s.addText}>{uris.length ? 'Add more' : 'Photos or videos'}</Text>
           </Pressable>
         ) : null}
       </View>
-      {uris.length ? <Text style={s.hint}>Tap a photo to take it out. Up to {MAX} photos.</Text> : null}
+      {uris.length ? <Text style={s.hint}>Tap one to take it out. Up to {MAX}. Videos play without sound.</Text> : null}
       <Label text="Name" />
       <Field value={name} onChangeText={setName} placeholder="summer in seoul" maxLength={60} autoCapitalize="none" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -117,4 +127,5 @@ const s = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 12 },
   label: { color: colors.text, fontSize: 13, fontWeight: '600', marginTop: 8 },
   optional: { color: '#9A9C94', fontWeight: '400' },
+  close: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: '#D9D3CA', alignItems: 'center', justifyContent: 'center' },
 });

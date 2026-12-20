@@ -80,3 +80,13 @@ const s = StyleSheet.create({
   markSmall: { top: 6, right: 6, width: 22, height: 22, borderRadius: 11 },
   markLarge: { alignSelf: 'center', top: '50%', marginTop: -26, width: 52, height: 52, borderRadius: 26 },
 });
+
+/** A roll video: always silent, loops on its own, no sound button. */
+export function SilentClip({ uri, style }: { uri: string; style?: StyleProp<ViewStyle> }) {
+  const player = useVideoPlayer(uri, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
+  return <VideoView player={player} style={style} contentFit="cover" nativeControls={false} />;
+}

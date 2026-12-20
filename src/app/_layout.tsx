@@ -58,7 +58,7 @@ function RootStack() {
         <Stack.Screen name="saved" options={{ title: 'Saved posts', headerShadowVisible: false }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
         <Stack.Screen name="roll/[rollId]" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
-        <Stack.Screen name="new-roll" options={{ title: 'New roll', presentation: 'modal' }} />
+        <Stack.Screen name="new-roll" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       </Stack.Protected>
     </Stack>
   );

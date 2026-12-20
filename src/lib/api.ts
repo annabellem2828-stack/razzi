@@ -684,7 +684,7 @@ export type Roll = {
   covers: string[];
 };
 
-export type RollPhoto = { id: string; url: string };
+export type RollPhoto = { id: string; url: string; mediaType: 'image' | 'video'; posterUrl: string | null };
 
 async function signPaths(paths: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
@@ -700,7 +700,7 @@ export async function getRolls(ownerId: string): Promise<Roll[]> {
   const rows = check(
     await supabase
       .from('rolls')
-      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(storage_path, position, created_at)`)
+      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(storage_path, poster_path, position, created_at)`)
       .eq('owner_id', ownerId)
       .order('created_at', { ascending: false }),
   ) as any[];
@@ -709,7 +709,7 @@ export async function getRolls(ownerId: string): Promise<Roll[]> {
     [...r.roll_photos]
       .sort((a: any, b: any) => a.position - b.position || a.created_at.localeCompare(b.created_at))
       .slice(0, 4)
-      .map((p: any) => p.storage_path as string);
+      .map((p: any) => (p.poster_path ?? p.storage_path) as string);
   const urls = await signPaths(withPhotos.flatMap(firstFour));
   return withPhotos.map((r) => ({
     id: r.id,
@@ -754,16 +754,18 @@ export async function getRoll(rollId: string): Promise<{ roll: Omit<Roll, 'cover
   const r = check(
     await supabase
       .from('rolls')
-      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(id, storage_path, position, created_at)`)
+      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(id, storage_path, poster_path, media_type, position, created_at)`)
       .eq('id', rollId)
       .maybeSingle(),
   ) as any;
   if (!r) return null;
   const sorted = [...(r.roll_photos ?? [])].sort((a: any, b: any) => a.position - b.position || a.created_at.localeCompare(b.created_at));
-  const urls = await signPaths(sorted.map((p: any) => p.storage_path));
+  const urls = await signPaths(sorted.flatMap((p: any) => [p.storage_path, p.poster_path].filter(Boolean)));
   return {
     roll: { id: r.id, owner: r.owner, name: r.name, shotDate: r.shot_date, camera: r.camera, createdAt: r.created_at },
-    photos: sorted.map((p: any) => ({ id: p.id, url: urls.get(p.storage_path) ?? '' })).filter((p) => p.url),
+    photos: sorted
+      .map((p: any) => ({ id: p.id, url: urls.get(p.storage_path) ?? '', mediaType: p.media_type ?? 'image', posterUrl: p.poster_path ? (urls.get(p.poster_path) ?? null) : null }))
+      .filter((p) => p.url),
   };
 }
 
@@ -776,7 +778,7 @@ export async function markRollOpened(myId: string, rollId: string) {
 export async function createRoll(
   myId: string,
   details: { name: string; shotDate: string; camera: string },
-  storagePaths: string[],
+  items: { path: string; posterPath: string | null; mediaType: 'image' | 'video' }[],
 ): Promise<string> {
   const clean = (v: string) => v.trim() || null;
   const roll = check(
@@ -786,14 +788,18 @@ export async function createRoll(
       .select('id')
       .single(),
   ) as { id: string };
-  check(await supabase.from('roll_photos').insert(storagePaths.map((storage_path, position) => ({ roll_id: roll.id, storage_path, position }))));
+  check(
+    await supabase
+      .from('roll_photos')
+      .insert(items.map((it, position) => ({ roll_id: roll.id, storage_path: it.path, poster_path: it.posterPath, media_type: it.mediaType, position }))),
+  );
   return roll.id;
 }
 
 export async function deleteRoll(rollId: string) {
-  const photos = (check(await supabase.from('roll_photos').select('storage_path').eq('roll_id', rollId)) ?? []) as { storage_path: string }[];
+  const photos = (check(await supabase.from('roll_photos').select('storage_path, poster_path').eq('roll_id', rollId)) ?? []) as { storage_path: string; poster_path: string | null }[];
   check(await supabase.from('rolls').delete().eq('id', rollId));
-  if (photos.length) await supabase.storage.from(PHOTO_BUCKET).remove(photos.map((p) => p.storage_path));
+  if (photos.length) await supabase.storage.from(PHOTO_BUCKET).remove(photos.flatMap((p) => [p.storage_path, p.poster_path].filter((x): x is string => !!x)));
 }
 
 // ---------------------------------------------------------------- contacts

@@ -119,3 +119,24 @@ export async function uploadRollPhoto(myId: string, uri: string): Promise<string
   if (error) throw new Error(error.message);
   return path;
 }
+
+export type RollItem = { uri: string; mediaType: 'image' | 'video' };
+export type UploadedRollItem = { path: string; posterPath: string | null; mediaType: 'image' | 'video' };
+
+/** Uploads a roll video (it plays muted) and a still from its start for covers. */
+export async function uploadRollMedia(myId: string, item: RollItem): Promise<UploadedRollItem> {
+  if (item.mediaType === 'image') return { path: await uploadRollPhoto(myId, item.uri), posterPath: null, mediaType: 'image' };
+  const isMov = /\.mov$/i.test(item.uri);
+  const path = `${myId}/rolls/${randomUUID()}.${isMov ? 'mov' : 'mp4'}`;
+  const posterPath = `${path}.jpg`;
+  const bucket = supabase.storage.from(PHOTO_BUCKET);
+  const bytes = await new File(item.uri).arrayBuffer();
+  const up = await bucket.upload(path, bytes, { contentType: isMov ? 'video/quicktime' : 'video/mp4' });
+  if (up.error) throw new Error(up.error.message);
+  const upPoster = await bucket.upload(posterPath, await videoPoster(item.uri), { contentType: 'image/jpeg' });
+  if (upPoster.error) {
+    await bucket.remove([path]);
+    throw new Error(upPoster.error.message);
+  }
+  return { path, posterPath, mediaType: 'video' };
+}
