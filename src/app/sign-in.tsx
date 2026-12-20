@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import {
   useWindowDimensions,
   KeyboardAvoidingView,
@@ -19,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../components/ui';
 import { ApproveVisual, RollsVisual, SnapVisual } from '../components/OnboardVisuals';
 import { supabase } from '../lib/supabase';
+import { appleSignInAvailable, signInWithApple } from '../lib/appleSignIn';
 import { Icon } from '../components/Icon';
 import { FilmReel } from '../components/FilmReel';
 
@@ -107,6 +109,10 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [appleOk, setAppleOk] = useState(false);
+  useEffect(() => {
+    appleSignInAvailable().then(setAppleOk).catch(() => {});
+  }, []);
 
   const go = (s: Step) => {
     setError(null);
@@ -139,6 +145,36 @@ export default function SignIn() {
       // With email confirmation on, there's no session yet: ask for the code.
       if (!data.session) go('verify');
     });
+
+  const apple = () =>
+    run(async () => {
+      await signInWithApple();
+    });
+
+  const appleButton = appleOk ? (
+    <>
+      <AppleAuthentication.AppleAuthenticationButton
+        buttonType={step === 'signup' ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+        buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+        cornerRadius={999}
+        style={s.appleButton}
+        onPress={() => void apple()}
+      />
+      {step === 'signup' ? (
+        <Text style={s.appleTerms}>
+          By continuing with Apple you agree to the{' '}
+          <Text style={s.inlineLink} onPress={() => router.push('/legal/terms')}>Terms</Text>,{' '}
+          <Text style={s.inlineLink} onPress={() => router.push('/legal/rules')}>Community Rules</Text> and{' '}
+          <Text style={s.inlineLink} onPress={() => router.push('/legal/privacy')}>Privacy Policy</Text>.
+        </Text>
+      ) : null}
+      <View style={s.orRow}>
+        <View style={s.orLine} />
+        <Text style={s.orText}>or with email</Text>
+        <View style={s.orLine} />
+      </View>
+    </>
+  ) : null;
 
   const logIn = () =>
     run(async () => {
@@ -253,6 +289,7 @@ export default function SignIn() {
                 <Text style={s.dot}>.</Text>
               </Text>
               <Text style={s.formLede}>let’s get you seen.</Text>
+              {appleButton}
               <Input label="First name" placeholder="What do your friends call you?" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={40} textContentType="givenName" />
               <Input label="Last name" placeholder="Your last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={40} textContentType="familyName" />
               <Input
@@ -289,6 +326,7 @@ export default function SignIn() {
             <>
               <Text style={s.formTitle}>Welcome back.</Text>
               <Text style={s.formLede}>let’s see who caught you.</Text>
+              {appleButton}
               <Input label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" />
               <Input label="Password" placeholder="Your password" value={password} onChangeText={setPassword} secureTextEntry textContentType="password" />
               <Big label="Log in" onPress={logIn} busy={busy} disabled={!email.includes('@') || password.length === 0} />
@@ -423,6 +461,11 @@ const s = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 13 },
   inline: { textAlign: 'center', fontSize: 15, color: INK, marginTop: 18 },
   inlineLink: { color: INK, fontWeight: '600', textDecorationLine: 'underline' },
+  appleButton: { height: 54, width: '100%', marginTop: 4 },
+  appleTerms: { fontSize: 12, lineHeight: 17, color: '#8A847C', textAlign: 'center', marginTop: 8 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 14 },
+  orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: '#CFC8BE' },
+  orText: { fontSize: 13, color: '#8A847C' },
   agreeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 6 },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: INK, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   boxOn: { backgroundColor: INK },

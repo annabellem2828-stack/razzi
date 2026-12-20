@@ -7,12 +7,14 @@ import { FilmReel } from '../components/FilmReel';
 import { PersonRow } from '../components/PersonRow';
 import { Button, colors, ErrorText, fonts } from '../components/ui';
 import { follow, matchContacts, unfollow, type SearchResult } from '../lib/api';
-import { useMyId } from '../lib/auth';
+import { useAuth, useMyId } from '../lib/auth';
+import { shareInvite } from '../lib/invite';
 import { haptics } from '../lib/haptics';
 
 /** Find friends from your contacts, matched by email without uploading the addresses. */
 export default function ContactsScreen() {
   const myId = useMyId();
+  const { profile } = useAuth();
   const [state, setState] = useState<'ask' | 'loading' | 'denied' | 'done'>('ask');
   const [people, setPeople] = useState<SearchResult[]>([]);
   const [following, setFollowing] = useState<Record<string, boolean>>({});
@@ -83,11 +85,14 @@ export default function ContactsScreen() {
                 <FilmReel />
               </View>
             ) : (
+              <>
               <Text style={s.body}>
                 {people.length
                   ? `${people.length} ${people.length === 1 ? 'person' : 'people'} from your contacts ${people.length === 1 ? 'is' : 'are'} on Razzi`
                   : 'None of your contacts are on Razzi yet. Invite them!'}
               </Text>
+              <Button label="Invite friends" onPress={() => void shareInvite(profile?.username)} />
+              </>
             )}
           </View>
         }

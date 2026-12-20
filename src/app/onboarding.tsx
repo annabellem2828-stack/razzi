@@ -2,7 +2,7 @@ import { File } from 'expo-file-system';
 import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { launchImageLibraryAsync } from 'expo-image-picker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Body, Button, colors, ErrorText, Field } from '../components/ui';
@@ -22,6 +22,10 @@ export default function Onboarding() {
   const fullName = [meta.first_name, meta.last_name].map((n) => (n ?? '').trim()).filter(Boolean).join(' ').slice(0, 40);
   const [username, setUsername] = useState(meta.username ?? '');
   const [name, setName] = useState(fullName);
+  // Apple sign-in adds the name a moment after the session starts: fill it in when it arrives.
+  useEffect(() => {
+    if (fullName) setName((n) => n || fullName);
+  }, [fullName]);
   const [bio, setBio] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [pickedUri, setPickedUri] = useState<string | null>(null);

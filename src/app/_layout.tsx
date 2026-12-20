@@ -10,6 +10,7 @@ import { colors, headerTitleStyle } from '../components/ui';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 import { AuthProvider, useAuth } from '../lib/auth';
+import { usePush } from '../lib/push';
 
 function RootStack() {
   const { loading, session, profile } = useAuth();
@@ -17,10 +18,10 @@ function RootStack() {
   useEffect(() => {
     if (!loading) void SplashScreen.hideAsync().catch(() => {});
   }, [loading]);
-  if (loading) return null;
-
   const signedIn = !!session;
   const ready = signedIn && !!profile;
+  usePush(ready ? session!.user.id : null);
+  if (loading) return null;
 
   return (
     <Stack

@@ -11,7 +11,8 @@
       "bundleIdentifier": "app.razzi.ios",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -39,11 +40,12 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Razzi lets you send a friend a photo you took in the last 5 minutes.",
-          "savePhotosPermission": false,
+          "photosPermission": "Razzi lets you pick photos to send a friend or add to a roll.",
+          "savePhotosPermission": "Razzi saves photos and videos you choose to your library.",
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": [
-            "photo"
+            "photo",
+            "video"
           ]
         }
       ],
@@ -64,13 +66,26 @@
         {
           "contactsPermission": "Razzi checks your contacts to find friends who are already on Razzi. Your contacts are never stored or shown to anyone."
         }
-      ]
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#6E57AA"
+        }
+      ],
+      "expo-apple-authentication"
     ],
     "scheme": "razzi",
     "extra": {
       "eas": {
         "projectId": "f266de1f-7161-417b-89de-04172eb2a7ec"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/f266de1f-7161-417b-89de-04172eb2a7ec"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }

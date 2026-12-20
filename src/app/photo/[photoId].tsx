@@ -25,6 +25,7 @@ import type { ProfilePhoto } from '../../lib/types';
 import { RazziMedia } from '../../components/FilmLook';
 import { Icon } from '../../components/Icon';
 import { haptics } from '../../lib/haptics';
+import { saveToPhotos } from '../../lib/saveToPhotos';
 
 /**
  * One photo from a profile, on its own: who's in it, who took it, likes, comments
@@ -95,9 +96,28 @@ export default function PhotoScreen() {
     }),
   ).current;
 
-  /** On your own profile: take this photo off it (asks first). */
+  async function save() {
+    if (!photo) return;
+    const isVideo = photo.mediaType === 'video';
+    const url = isVideo ? photo.videoUrl : photo.imageUrl;
+    if (!url) return;
+    try {
+      const ok = await saveToPhotos(url, isVideo ? 'video' : 'image');
+      if (ok) {
+        haptics.success();
+        Alert.alert('Saved to Photos');
+      } else {
+        Alert.alert('Photos access is off', 'Turn it on for Razzi in Settings to save.');
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  /** Save to Photos for the person in it or who took it; remove from your own profile. */
   function openMenu() {
     if (!photo) return;
+    const mine = photo.subject.id === myId;
     const confirmRemove = () =>
       Alert.alert('Remove from your profile?', `This photo by @${photo.photographer.username} will move to Removed posts in Settings, where you can put it back.`, [
         { text: 'Cancel', style: 'cancel' },
@@ -114,13 +134,21 @@ export default function PhotoScreen() {
           },
         },
       ]);
+    const options = mine ? ['Save to Photos', 'Remove from my profile', 'Cancel'] : ['Save to Photos', 'Cancel'];
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
-        { options: ['Remove from my profile', 'Cancel'], destructiveButtonIndex: 0, cancelButtonIndex: 1 },
-        (i) => i === 0 && confirmRemove(),
+        { options, destructiveButtonIndex: mine ? 1 : undefined, cancelButtonIndex: options.length - 1 },
+        (i) => {
+          if (i === 0) save();
+          else if (mine && i === 1) confirmRemove();
+        },
       );
     } else {
-      confirmRemove();
+      Alert.alert('Options', undefined, [
+        { text: 'Save to Photos', onPress: save },
+        ...(mine ? [{ text: 'Remove from my profile', style: 'destructive' as const, onPress: confirmRemove }] : []),
+        { text: 'Cancel', style: 'cancel' as const },
+      ]);
     }
   }
 
@@ -163,7 +191,7 @@ export default function PhotoScreen() {
       <Stack.Screen
         options={{
           headerRight:
-            photo.subject.id === myId
+            photo.subject.id === myId || photo.photographer.id === myId
               ? () => (
                   <Pressable onPress={openMenu} accessibilityRole="button" accessibilityLabel="More options" hitSlop={10}>
                     <Icon name="ellipsis-horizontal" size={22} color={colors.text} />

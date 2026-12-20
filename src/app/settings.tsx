@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { SectionLabel } from '../components/PersonRow';
+import { shareInvite } from '../lib/invite';
 import { colors, ErrorText } from '../components/ui';
 import { deleteAccount, updateProfile } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
@@ -126,6 +127,9 @@ export default function Settings() {
       <View style={s.group}>
         <Pressable style={s.row} onPress={() => router.push('/edit-profile')}>
           <Text style={s.title}>Edit profile</Text>
+        </Pressable>
+        <Pressable style={[s.row, s.divider]} onPress={() => void shareInvite(profile?.username)}>
+          <Text style={s.title}>Invite friends</Text>
         </Pressable>
         <Pressable style={[s.row, s.divider]} onPress={() => router.push('/people?show=following')}>
           <Text style={s.title}>Following</Text>

@@ -320,5 +320,18 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   fails('signed-out visitors cannot call functions', r);
 }
 ok('signed-in users can still call functions', await as(A, `select count(*)::int n from search_profiles('b')`));
+// Push tokens
+const tok = 'ExponentPushToken[abc123]';
+ok('A registers push token', await as(A, `select register_push_token($1)`, [tok]));
+ok('A sees own token', await as(A, `select user_id from push_tokens`), [{ user_id: A }]);
+fails('B cannot see A token', await as(B, `select * from push_tokens`));
+fails('bad token rejected', await as(A, `select register_push_token('nope')`));
+fails('cannot insert token directly', await as(B, `insert into push_tokens(token,user_id) values ('ExponentPushToken[x]',$1)`, [A]));
+ok('token moves to B when B signs in on that phone', await as(B, `select register_push_token($1)`, [tok]));
+ok('B now owns it', await as(B, `select user_id from push_tokens`), [{ user_id: B }]);
+fails('A no longer sees it', await as(A, `select * from push_tokens`));
+fails('users cannot call send_push', await as(A, `select send_push($1,'hi','x','/')`, [B]));
+ok('B deletes own token', await as(B, `delete from push_tokens where token=$1 returning token`, [tok]), [{ token: tok }]);
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

@@ -1,3 +1,4 @@
+import { unregisterPush } from './push';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 
@@ -73,6 +74,7 @@ export async function logOut() {
   const { data } = await supabase.auth.getSession();
   const me = data.session?.user.id;
   if (me) await forgetAccount(me);
+  await unregisterPush().catch(() => {});
   await supabase.auth.signOut();
   const next = (await listAccounts())[0];
   if (next) {
