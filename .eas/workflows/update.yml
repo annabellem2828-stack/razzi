@@ -1,0 +1,12 @@
+name: Send update
+
+# Sends the current code on main to TestFlight/App Store installs as an instant update
+# (JavaScript and design changes only; new native features still need a build).
+jobs:
+  update:
+    name: Publish update to production
+    type: update
+    params:
+      branch: production
+      platform: ios
+      message: Fix log-in flash, stuck camera fade, rolls swipe

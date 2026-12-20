@@ -2,8 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// The project URL and publishable key are public (the database rules protect the data).
+// The fallbacks keep instant updates working, since those are bundled without the build's env.
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://ojthltqnqwjnmfgmuouh.supabase.co';
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_urnoiK_qoHlNdVKaRDbAlA_85EmmuGP';
 
 if (!url || !anonKey) {
   throw new Error(
