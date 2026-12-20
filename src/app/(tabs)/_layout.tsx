@@ -60,7 +60,6 @@ const tab = StyleSheet.create({
     height: TAB_PILL.height,
     borderRadius: 999,
     overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth,
   },
   shadow: {
     position: 'absolute',
@@ -141,7 +140,7 @@ function TabBar(props: BottomTabBarProps) {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_PILL.height + bottom }}>
       <View pointerEvents="none" style={[tab.shadow, { bottom, backgroundColor: colors.bg }]} />
-      <View style={[tab.pill, { bottom, borderColor: onCamera ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)' }]}>
+      <View style={[tab.pill, { bottom }]}>
         <BlurView intensity={40} tint={onCamera ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.62)' }]} />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(30,30,30,0.78)', opacity: dark }]} />

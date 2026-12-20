@@ -113,13 +113,13 @@ export function RollsShelf({ rolls, emptyTitle = 'no new rolls' }: { rolls: Roll
   if (rolls === null) return null;
   const fresh = rolls.filter((r) => !r.opened).length;
   return (
-    <View style={{ gap: 10, marginHorizontal: -16 }}>
-      <View style={[s.nameRow, { justifyContent: 'flex-start', paddingHorizontal: 18 }]}>
+    <View style={{ gap: 10, marginHorizontal: -20 }}>
+      <View style={[s.nameRow, { justifyContent: 'flex-start', paddingHorizontal: 20 }]}>
         <Text style={[s.name, { fontSize: 19 }]}>{rolls.length ? 'rolls this week' : emptyTitle}</Text>
         {fresh ? <Text style={s.muted}>{fresh} new</Text> : null}
       </View>
       {rolls.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}>
           {rolls.map((r) => (
             <View key={r.id} style={{ width: 156, opacity: r.opened ? 0.5 : 1 }}>
               <RollCard roll={r} compact />
@@ -127,7 +127,7 @@ export function RollsShelf({ rolls, emptyTitle = 'no new rolls' }: { rolls: Roll
           ))}
         </ScrollView>
       ) : (
-        <View style={{ paddingHorizontal: 16, opacity: 0.55 }}>
+        <View style={{ paddingHorizontal: 20, opacity: 0.55 }}>
           <FilmStrip covers={SAMPLE} count={5} frameHeight={38} />
         </View>
       )}

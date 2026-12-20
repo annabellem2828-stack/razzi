@@ -274,7 +274,9 @@ export default function Feed() {
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ gap: 24, paddingTop: 10, paddingBottom: TAB_SPACE }}
+        // The list runs edge to edge (so the film graphic and rolls can too); its content keeps the page margin.
+        style={{ marginHorizontal: -20 }}
+        contentContainerStyle={{ gap: 24, paddingTop: 10, paddingBottom: TAB_SPACE, paddingHorizontal: 20 }}
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
