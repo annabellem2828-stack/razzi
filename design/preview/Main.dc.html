@@ -978,7 +978,7 @@ class Component extends DCLogic {
     return {
       showWelcome: s.screen === 'welcome', showOnboard: s.screen === 'onboard', showSignup: s.screen === 'signup', showSetup: s.screen === 'setup',
       ob: [
-        { num: '01', pre: 'Friends ', hl: 'snap', post: ' you', body: 'Only friends can post you. Never yourself.' },
+        { num: '01', pre: 'Friends ', hl: 'snap', post: ' you', body: 'Your profile, built by your friends.' },
         { num: '02', pre: 'You ', hl: 'decide', post: '', body: 'Nothing shows on your profile until you approve it.' },
         { num: '03', pre: 'Make a ', hl: 'roll', post: '', body: 'Turn film scans or phone pics into an album.' },
       ].map((o, i) => ({ ...o, img: ['url(/_blob/efd314dba584793d9f856bef7a808f38)', 'url(/_blob/5e5c40828dcd07a557e73cbd54b5a928)', 'url(/_blob/b03f046b21b8dccb1877c7b295243718)'][i], who: ['jules', 'nico', 'summer roll'][i], by: ['theo', 'ava', 'mia'][i], alt: ['Someone skiing down a snowy run', 'Someone leaning on a horse at a ranch', 'A photo from a film roll'][i], whoTxt: i === 2 ? 'summer roll' : '@' + ['jules', 'nico'][i], isRoll: i === 2, s1: i === 0, s2: i === 1, capLeft: '12px', cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
