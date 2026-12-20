@@ -9,4 +9,4 @@ jobs:
     params:
       branch: production
       platform: ios
-      message: Fix log-in flash, stuck camera fade, rolls swipe
+      message: Latest changes from main

@@ -2,12 +2,12 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts } from './ui';
 
-/** An empty profile section: "yours to fill." in the same style as "all caught up." */
+/** An empty profile section: "to be filled." in the same style as "all caught up." */
 export function YoursToFill() {
   return (
     <View style={s.wrap}>
       <Text style={s.title}>
-        yours to <Text style={s.mark}>fill</Text>
+        to be <Text style={s.mark}>filled</Text>
         <Text style={s.dot}>.</Text>
       </Text>
     </View>
