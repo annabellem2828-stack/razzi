@@ -142,9 +142,9 @@ export default function MyProfile() {
                   <View onTouchStart={() => (touchOnTabs.current = true)}>
                   <ProfileTabs<Section>
                     options={[
-                      { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of },
-                      { value: 'rolls', label: 'Rolls', short: 'rolls', count: rolls.length },
-                      { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken },
+                      { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of, icon: 'scan-outline' },
+                      { value: 'rolls', label: 'Rolls', short: 'rolls', count: rolls.length, icon: 'film-outline' as const },
+                      { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken, icon: 'camera-outline' },
                     ]}
                     value={section}
                     onChange={setSection}

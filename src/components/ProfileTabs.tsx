@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { haptics } from '../lib/haptics';
+import { Icon, type IconName } from './Icon';
 import { colors, fonts } from './ui';
 
 /**
@@ -15,7 +16,7 @@ export function ProfileTabs<T extends string>({
   spread,
   accentCount,
 }: {
-  options: { value: T; label: string; short: string; count?: number | null }[];
+  options: { value: T; label: string; short: string; count?: number | null; icon?: IconName }[];
   value: T;
   onChange: (v: T) => void;
   /** Spread the tabs across the full width (first left, last right). */
@@ -23,6 +24,25 @@ export function ProfileTabs<T extends string>({
   /** Show counts in lilac, like an unread count. */
   accentCount?: boolean;
 }) {
+  if (options.every((o) => o.icon)) {
+    return (
+      <View style={[s.row, { gap: 0 }]} accessibilityRole="tablist">
+        {options.map((o) => (
+          <IconTab
+            key={o.value}
+            on={o.value === value}
+            label={o.label}
+            icon={o.icon!}
+            count={o.count}
+            onPress={() => {
+              if (o.value !== value) haptics.select();
+              onChange(o.value);
+            }}
+          />
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={[s.row, spread && { justifyContent: 'space-between' }]} accessibilityRole="tablist">
       {options.map((o) => (
@@ -40,6 +60,27 @@ export function ProfileTabs<T extends string>({
         />
       ))}
     </View>
+  );
+}
+
+/** An icon with its count; a dark line grows under the chosen one. */
+function IconTab({ on, label, icon, count, onPress }: { on: boolean; label: string; icon: IconName; count?: number | null; onPress: () => void }) {
+  const grow = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(grow, { toValue: on ? 1 : 0, duration: 380, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+  }, [on, grow]);
+  const color = on ? colors.text : '#9A9C94';
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={count ? `${label}, ${count}` : label}
+      style={s.iconTab}>
+      <Icon name={icon} size={23} color={color} />
+      {count ? <Text style={s.iconCount}>{count}</Text> : null}
+      <Animated.View style={[s.iconLine, { transform: [{ scaleX: grow }] }]} />
+    </Pressable>
   );
 }
 
@@ -77,5 +118,8 @@ const s = StyleSheet.create({
   word: { fontFamily: fonts.serifItalic, fontSize: 24, lineHeight: 32, letterSpacing: -0.6, paddingBottom: 8 },
   dot: { fontFamily: fonts.serif },
   count: { color: '#9A9C94', fontSize: 11, fontWeight: '700', marginTop: 4 },
+  iconTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingTop: 8, paddingBottom: 12 },
+  iconCount: { color: '#9A9C94', fontSize: 13, fontWeight: '700' },
+  iconLine: { position: 'absolute', left: '22%', right: '22%', bottom: -1, height: 2, borderRadius: 1, backgroundColor: colors.text },
   underline: { position: 'absolute', left: 0, bottom: -1, height: 2, backgroundColor: colors.text },
 });

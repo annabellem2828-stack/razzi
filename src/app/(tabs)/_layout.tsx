@@ -113,14 +113,15 @@ function TabBar(props: BottomTabBarProps) {
     Animated.timing(dark, { toValue: index === 0 ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [index, dark]);
   const slot = width / props.state.routes.length;
+  const [barHeight, setBarHeight] = useState(0);
   return (
-    <Animated.View style={{ backgroundColor: dark.interpolate({ inputRange: [0, 1], outputRange: [colors.bg, '#141414'] }) }}>
+    <Animated.View onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)} style={{ backgroundColor: dark.interpolate({ inputRange: [0, 1], outputRange: [colors.bg, '#141414'] }) }}>
       <BottomTabBar {...props} />
       <Animated.View
         pointerEvents="none"
         style={[tab.indicator, { opacity: show, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - 9) }] }]}
       />
-      <Tour slot={slot} />
+      <Tour slot={slot} barHeight={barHeight} />
     </Animated.View>
   );
 }

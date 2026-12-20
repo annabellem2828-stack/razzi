@@ -209,9 +209,9 @@ export default function UserProfile() {
                   <View onTouchStart={() => (touchOnTabs.current = true)}>
                   <ProfileTabs<Section>
                     options={[
-                      { value: 'of', label: 'Photos of them', short: 'of them', count: stats?.photos_of },
-                      ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length }] : []),
-                      { value: 'by', label: 'Taken by them', short: 'by them', count: stats?.photos_taken },
+                      { value: 'of', label: 'Photos of them', short: 'of them', count: stats?.photos_of, icon: 'scan-outline' },
+                      ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length, icon: 'film-outline' as const }] : []),
+                      { value: 'by', label: 'Taken by them', short: 'by them', count: stats?.photos_taken, icon: 'camera-outline' },
                     ]}
                     value={section}
                     onChange={setSection}

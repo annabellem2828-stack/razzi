@@ -75,7 +75,7 @@ export default function Onboarding() {
   return (
     <ScrollView showsVerticalScrollIndicator={false}
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={{ padding: 16, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20, gap: 8 }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets>
@@ -100,7 +100,10 @@ export default function Onboarding() {
       ) : null}
       <Text style={s.label}>Name shown on your profile</Text>
       <Field placeholder="Your name" autoCapitalize="words" value={name} onChangeText={setName} maxLength={40} />
-      <Text style={s.label}>Bio</Text>
+      <View style={s.labelRow}>
+        <Text style={s.label}>Bio</Text>
+        <Text style={s.counter}>{bio.length}/160</Text>
+      </View>
       <Field
         placeholder="A line about you"
         autoCapitalize="sentences"
@@ -110,9 +113,8 @@ export default function Onboarding() {
         multiline
         submitBehavior="blurAndSubmit"
       />
-      <Text style={s.counter}>{bio.length}/160</Text>
       <Text style={s.label}>Who can see your profile?</Text>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 6 }}>
         {(
           [
             { value: false, title: 'Public', body: 'Anyone can follow you and see the photos you approve.' },
@@ -151,11 +153,11 @@ export default function Onboarding() {
 }
 
 const s = StyleSheet.create({
-  pictureWrap: { alignItems: 'center', gap: 10, marginVertical: 8 },
+  pictureWrap: { alignItems: 'center', gap: 6, marginVertical: 2 },
   avatar: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     overflow: 'hidden',
     backgroundColor: colors.primary,
     alignItems: 'center',
@@ -163,9 +165,10 @@ const s = StyleSheet.create({
   },
   avatarHint: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   change: { color: colors.accent, fontWeight: '700', fontSize: 15 },
-  label: { color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 4 },
+  label: { color: colors.text, fontWeight: '700', fontSize: 13, marginTop: 2 },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   counter: { color: colors.muted, fontSize: 12, textAlign: 'right' },
-  choice: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: colors.card },
+  choice: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.card },
   choiceOn: { backgroundColor: colors.accentSoft },
   choiceTitle: { color: colors.text, fontWeight: '700', fontSize: 16 },
   choiceBody: { color: colors.muted, fontSize: 13, lineHeight: 18 },

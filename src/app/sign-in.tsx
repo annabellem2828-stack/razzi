@@ -160,19 +160,21 @@ export default function SignIn() {
 
   const appleButton = (
     <>
-      {appleOk ? (
-      <AppleAuthentication.AppleAuthenticationButton
-        buttonType={step === 'signup' ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-        buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-        cornerRadius={999}
-        style={s.appleButton}
-        onPress={() => void apple()}
-      />
-      ) : null}
-      <Pressable style={s.googleButton} onPress={() => void google()} accessibilityRole="button">
-        <Ionicons name="logo-google" size={18} color={INK} />
-        <Text style={s.googleText}>{step === 'signup' ? 'Sign up with Google' : 'Sign in with Google'}</Text>
-      </Pressable>
+      <View style={s.socialRow}>
+        {appleOk ? (
+          <AppleAuthentication.AppleAuthenticationButton
+            buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+            buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+            cornerRadius={999}
+            style={s.appleButton}
+            onPress={() => void apple()}
+          />
+        ) : null}
+        <Pressable style={s.googleButton} onPress={() => void google()} accessibilityRole="button" accessibilityLabel="Sign in with Google">
+          <Ionicons name="logo-google" size={16} color={INK} />
+          <Text style={s.googleText}>Google</Text>
+        </Pressable>
+      </View>
       {step === 'signup' ? (
         <Text style={s.appleTerms}>
           By continuing with Apple or Google you agree to the{' '}
@@ -247,7 +249,7 @@ export default function SignIn() {
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Back">
-              <Icon name="arrow-back" size={24} color={INK} />
+              <Icon name="chevron-back" size={24} color={INK} />
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Step ${step + 1} of 3`}>
               {SLIDES.map((_, i) => (
@@ -285,14 +287,14 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView style={[s.fill, { backgroundColor: CREAM }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SafeAreaView style={s.fill}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.pad, { gap: 14, paddingBottom: 40 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.pad, { gap: 10, paddingTop: 8, paddingBottom: 24 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
           <Pressable
             onPress={() => go(step === 'signup' ? 2 : step === 'verify' ? 'login' : 'welcome')}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Back"
             style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
-            <Icon name="arrow-back" size={24} color={INK} />
+            <Icon name="chevron-back" size={24} color={INK} />
           </Pressable>
 
           {step === 'signup' ? (
@@ -303,8 +305,14 @@ export default function SignIn() {
               </Text>
               <Text style={s.formLede}>let’s get you seen.</Text>
               {appleButton}
-              <Input label="First name" placeholder="What do your friends call you?" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={40} textContentType="givenName" />
-              <Input label="Last name" placeholder="Your last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={40} textContentType="familyName" />
+              <View style={s.nameRow}>
+                <View style={{ flex: 1 }}>
+                  <Input label="First name" placeholder="First" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={40} textContentType="givenName" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Input label="Last name" placeholder="Last" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={40} textContentType="familyName" />
+                </View>
+              </View>
               <Input
                 label="Username"
                 prefix="@"
@@ -412,7 +420,7 @@ function Inline({ text, link, onPress }: { text: string; link: string; onPress: 
 
 function Input({ label, prefix, hint, ...props }: TextInputProps & { label: string; prefix?: string; hint?: string }) {
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 4 }}>
       <Text style={s.label}>{label}</Text>
       <View style={s.inputBox}>
         {prefix ? <Text style={s.prefix}>{prefix}</Text> : null}
@@ -443,7 +451,7 @@ const s = StyleSheet.create({
   wallPhoto: { borderRadius: 12, backgroundColor: '#2A2724' },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90 },
   photo: { position: 'absolute', borderRadius: 10, backgroundColor: '#3A332D', shadowColor: '#28201A', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
-  big: { backgroundColor: INK, borderRadius: 18, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
+  big: { backgroundColor: INK, borderRadius: 18, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   bigText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
   bigArrow: { position: 'absolute', right: 22 },
   quiet: { color: INK, fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
@@ -456,9 +464,9 @@ const s = StyleSheet.create({
   obTitle: { fontFamily: SERIF, fontSize: 32, lineHeight: 36, letterSpacing: -1, color: INK, marginTop: 2 },
   obHl: { backgroundColor: '#DDD3F3' },
   obBody: { fontSize: 16, lineHeight: 23, color: '#5E5A55', marginTop: 10 },
-  formTitle: { fontFamily: SERIF, fontSize: 38, lineHeight: 42, letterSpacing: -1.2, color: INK },
-  formLede: { fontFamily: SERIF_ITALIC, fontSize: 26, color: LILAC, marginTop: 2, marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: '600', color: INK },
+  formTitle: { fontFamily: SERIF, fontSize: 30, lineHeight: 34, letterSpacing: -1, color: INK },
+  formLede: { fontFamily: SERIF_ITALIC, fontSize: 18, color: LILAC, marginTop: -4, marginBottom: 4 },
+  label: { fontSize: 12, fontWeight: '600', color: INK },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -467,23 +475,25 @@ const s = StyleSheet.create({
     borderColor: '#E2DDD5',
     borderRadius: 14,
     paddingHorizontal: 14,
-    minHeight: 50,
+    minHeight: 44,
   },
   prefix: { color: '#8A857F', fontSize: 16 },
-  input: { flex: 1, fontSize: 16, color: INK, paddingVertical: 14 },
+  input: { flex: 1, fontSize: 16, color: INK, paddingVertical: 11 },
   hint: { color: colors.muted, fontSize: 13 },
   inline: { textAlign: 'center', fontSize: 15, color: INK, marginTop: 18 },
   inlineLink: { color: INK, fontWeight: '600', textDecorationLine: 'underline' },
-  appleButton: { height: 54, width: '100%', marginTop: 4 },
-  googleButton: { height: 54, borderRadius: 999, borderWidth: 1.5, borderColor: INK, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 },
-  googleText: { fontSize: 19, fontWeight: '600', color: INK },
-  appleTerms: { fontSize: 12, lineHeight: 17, color: '#8A847C', textAlign: 'center', marginTop: 8 },
-  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 14 },
+  socialRow: { flexDirection: 'row', gap: 8 },
+  nameRow: { flexDirection: 'row', gap: 8 },
+  appleButton: { height: 46, flex: 1 },
+  googleButton: { height: 46, flex: 1, borderRadius: 999, borderWidth: 1.5, borderColor: INK, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  googleText: { fontSize: 16, fontWeight: '600', color: INK },
+  appleTerms: { fontSize: 11, lineHeight: 15, color: '#8A847C', textAlign: 'center', marginTop: 2 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
   orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: '#CFC8BE' },
-  orText: { fontSize: 13, color: '#8A847C' },
-  agreeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 6 },
+  orText: { fontSize: 12, color: '#8A847C' },
+  agreeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 2 },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: INK, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   boxOn: { backgroundColor: INK },
-  agreeText: { flex: 1, fontSize: 14, lineHeight: 20, color: INK },
+  agreeText: { flex: 1, fontSize: 13, lineHeight: 18, color: INK },
   error: { color: colors.danger, fontSize: 14 },
 });

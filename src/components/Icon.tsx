@@ -14,6 +14,8 @@ const SF: Record<string, SFSymbol> = {
   film: 'film',
   'film-outline': 'film',
   'arrow-back': 'chevron.left',
+  'chevron-back': 'chevron.left',
+  'scan-outline': 'person.crop.square',
   'arrow-forward': 'arrow.right',
   bookmark: 'bookmark.fill',
   'bookmark-outline': 'bookmark',

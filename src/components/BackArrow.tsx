@@ -9,7 +9,7 @@ export function backArrow({ canGoBack }: { canGoBack?: boolean }) {
   if (!canGoBack) return null;
   return (
     <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}>
-      <Icon name="arrow-back" size={24} color={colors.text} />
+      <Icon name="chevron-back" size={24} color={colors.text} />
     </Pressable>
   );
 }

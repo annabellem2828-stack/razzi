@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMyId } from '../lib/auth';
 import { haptics } from '../lib/haptics';
 import { finishTour, isTourQueued, onTourQueued } from '../lib/tour';
 import { colors, fonts } from './ui';
 
-type Step = { tab: number; route: string; title: string; body: string };
+/** `up`: the card sits at the top of the screen and points at the roll button instead of a tab. */
+type Step = { tab: number; route: string; title: string; body: string; up?: boolean };
 
 const STEPS: Step[] = [
   {
@@ -20,6 +22,7 @@ const STEPS: Step[] = [
     tab: 0,
     route: '/(tabs)',
     title: 'make a roll',
+    up: true,
     body: 'Tap roll at the top left to turn any photos into an album, from film scans to your camera roll. It goes on your profile.',
   },
   {
@@ -52,7 +55,9 @@ const STEPS: Step[] = [
  * The walkthrough card, drawn just above the tab bar with a little pointer at
  * the tab it talks about. Each step opens its tab behind the card.
  */
-export function Tour({ slot }: { slot: number }) {
+export function Tour({ slot, barHeight }: { slot: number; barHeight: number }) {
+  const { height: screenH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const myId = useMyId();
   const [step, setStep] = useState<number | null>(null);
   const fade = useRef(new Animated.Value(0)).current;
@@ -98,8 +103,11 @@ export function Tour({ slot }: { slot: number }) {
     if (findFriends) router.push('/search' as never);
   }
 
+  // The roll button sits in the camera header: 10pt below the safe area, 36pt tall, centred about 50pt from the left.
+  const upTop = insets.top + 58 - (screenH - barHeight);
+
   return (
-    <View pointerEvents="box-none" style={s.wrap}>
+    <View pointerEvents="box-none" style={[s.wrap, cur.up && { bottom: undefined, top: upTop, paddingBottom: 0, paddingTop: 6 }]}>
       <Animated.View
         style={[s.card, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
         <View style={s.topRow}>
@@ -140,9 +148,13 @@ export function Tour({ slot }: { slot: number }) {
           )}
         </View>
       </Animated.View>
+      {cur.up ? (
+        <Animated.View style={[s.pointer, { bottom: undefined, top: 0, opacity: fade, transform: [{ translateX: 41 }, { rotate: '45deg' }] }]} />
+      ) : (
       <Animated.View
         style={[s.pointer, { transform: [{ translateX: Animated.add(Animated.multiply(pointer, slot), slot / 2 - 9) }, { rotate: '45deg' }] }]}
       />
+      )}
     </View>
   );
 }
