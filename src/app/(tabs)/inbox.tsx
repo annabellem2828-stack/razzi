@@ -122,8 +122,15 @@ export default function Inbox() {
         )}
       />
 
-      <SectionLabel>Photos of you</SectionLabel>
-      {photos && photos.length === 0 ? <CaughtUp /> : null}
+      {/* The big graphic only when there's nothing at all; otherwise just the small words. */}
+      {photos && photos.length === 0 && !requests.length && !followBack.length && !declines.length ? (
+        <CaughtUp />
+      ) : (
+        <>
+          <SectionLabel>Photos of you</SectionLabel>
+          {photos && photos.length === 0 ? <CaughtUp small /> : null}
+        </>
+      )}
       {photos === null ? <View style={{ paddingTop: 30 }}><FilmReel /></View> : null}
       <View style={{ gap: 16 }}>
         {(photos ?? []).map((item) => (

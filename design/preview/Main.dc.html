@@ -38,6 +38,9 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 .rise{animation:rise .5s ease both}
 .sheet{animation:sheet .38s cubic-bezier(.2,.8,.2,1) both}
 .fadein{animation:fadein .3s ease both}
+@keyframes darkin{from{background-color:#F5F2EE}to{background-color:#141414}}
+.darkin{animation:darkin .45s ease both}
+.darkin > *{animation:fadein .4s ease both .15s}
 @keyframes reel{to{transform:rotate(360deg)}}
 @keyframes feedstrip{from{transform:translateX(0)}to{transform:translateX(-46px)}}
 @keyframes develop{0%{filter:brightness(.15) sepia(1)}60%{filter:brightness(1) sepia(.4)}100%{filter:brightness(.15) sepia(1)}}
@@ -112,7 +115,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-if>
 
 <sc-if value="{{showCamera}}" hint-placeholder-val="{{ true }}">
-<div onPointerDown="{{flickDown}}" onPointerUp="{{flickCamera}}" style="flex: 1; min-height: 0; background: #141414; display: flex; flex-direction: column; padding: 52px 0 8px">
+<div onPointerDown="{{flickDown}}" onPointerUp="{{flickCamera}}" class="darkin" style="flex: 1; min-height: 0; background: #141414; display: flex; flex-direction: column; padding: 52px 0 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px">
 <button onClick="{{openNewRoll}}" aria-label="Add a roll" style="height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font-size: 13px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="10" height="16" rx="2"/><path d="M15 8h4v8h-4"/><path d="M8 4V2.5M12 4V2.5"/></svg>roll</button>
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 32px; color: #FFFFFF">razzi<span style="font-style: normal; color: #A99BCB">.</span></p>
@@ -262,6 +265,8 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{notesHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleNotes}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{notesMore}}</button></sc-if>
 </sc-if>
 <p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">PHOTOS OF YOU</p>
+<sc-if value="{{inboxSmall}}" hint-placeholder-val="{{ false }}"><p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
+</sc-if>
 <sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}">
 <div class="rise" style="position: relative; margin: 4px -20px 0; padding-bottom: 6px; overflow: hidden">
 <div style="-webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); opacity: .92; padding: 26px 0 10px">
@@ -333,10 +338,9 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 <sc-if value="{{razzinEmpty}}" hint-placeholder-val="{{ false }}">
 <div class="rise" style="position: relative; margin: 10px -16px 0; padding-bottom: 6px; overflow: hidden">
-<div style="-webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); opacity: .92; padding: 26px 0 10px">
+<div style="-webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 70% 62% at 50% 50%, #000 40%, transparent 100%); opacity: .92; padding: 22px 0 8px">
 <div style="transform: rotate(-7deg); margin: 0px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 38s linear infinite"><sc-for list="{{filmA}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
-<div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: driftback 46s linear infinite"><sc-for list="{{filmB}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
-<div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 42s linear infinite"><sc-for list="{{filmC}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
+<div style="transform: rotate(-7deg); margin: 16px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: driftback 46s linear infinite"><sc-for list="{{filmB}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
 </div>
 <div style="padding: 0 28px; margin-top: -6px">
 <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
@@ -376,16 +380,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </sc-for>
 <sc-if value="{{feedHasPosts}}" hint-placeholder-val="{{ false }}">
-<div class="rise" style="position: relative; margin: 10px -16px 0; padding-bottom: 6px; overflow: hidden">
-<div style="-webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, transparent 100%); opacity: .92; padding: 26px 0 10px">
-<div style="transform: rotate(-7deg); margin: 0px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 38s linear infinite"><sc-for list="{{filmA}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
-<div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: driftback 46s linear infinite"><sc-for list="{{filmB}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
-<div style="transform: rotate(-7deg); margin: 22px -60px 0; overflow: hidden"><div class="strip" style="width: max-content; animation: drift 42s linear infinite"><sc-for list="{{filmC}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><div class="frame warm" style="width: 104px; height: 74px; background-image: {{f.img}}"></div><span style="font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 1px; color: #E8A25A">&#9656; {{f.n}}</span></div></sc-for></div></div>
-</div>
-<div style="padding: 0 28px; margin-top: -6px">
-<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 42px; line-height: 44px; color: #1C1C1C">all caught <span style="background: linear-gradient(transparent 58%, #DDD3F3 58%, #DDD3F3 92%, transparent 92%); padding: 0 2px">up</span><span style="font-style: normal; color: #A99BCB">.</span></p>
-</div>
-</div>
+<p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
 </sc-if>
 </sc-if>
 </div>
@@ -445,6 +440,19 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </div>
 </sc-if>
 
+<sc-if value="{{contactsOpen}}" hint-placeholder-val="{{ false }}"><div onClick="{{closeContacts}}" class="fadein" style="position: absolute; inset: 0; z-index: 85; background: rgba(20,20,20,.35)"></div><div class="sheet" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 86; background: #F5F2EE; border-radius: 26px 26px 0 0; padding: 22px 20px 34px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 34px; line-height: 38px; color: #1C1C1C">find friends<span style="font-style: normal; color: #A99BCB">.</span></p>
+<sc-if value="{{contactsAsk}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; color: #6B6E66; font-size: 15px; line-height: 21px">Razzi checks your contacts for people who are already here. Your contacts are only used to find matches and are never shown to anyone.</p>
+<button onClick="{{linkContacts}}" style="background: #7A64C0; color: #FFFFFF; border: 0; border-radius: 999px; padding: 14px; font-weight: 700; font-size: 15px">Link contacts</button>
+<button onClick="{{closeContacts}}" style="background: none; border: 0; color: #6B6E66; font-weight: 600; font-size: 14px; padding: 6px">Not now</button>
+</sc-if>
+<sc-if value="{{contactsLinked}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #6B6E66; font-size: 14px">4 people from your contacts are on Razzi</p>
+<sc-for list="{{contactMatches}}" as="m" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 12px; padding: 4px 0"><span style="width: 44px; height: 44px; border-radius: 12px; background: {{m.bg}}; flex-shrink: 0"></span><span style="flex: 1"><span style="display: block; font-weight: 800; font-size: 15px">{{m.name}}</span><span style="display: block; color: #6B6E66; font-size: 13px">@{{m.user}} · in your contacts</span></span><button onClick="{{m.toggle}}" style="border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; border: 1px solid {{m.border}}; background: {{m.bg2}}; color: {{m.fg}}">{{m.label}}</button></div></sc-for>
+<button onClick="{{closeContacts}}" style="margin-top: 6px; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 999px; padding: 14px; font-weight: 700; font-size: 15px">Done</button>
+</sc-if>
+</div></sc-if>
 <sc-if value="{{loadersOpen}}" hint-placeholder-val="{{ false }}"><div class="fadein" style="position:absolute;inset:0;z-index:80;background:#F5F2EE;display:flex;flex-direction:column;padding:56px 22px 30px;gap:18px;overflow:auto">
 <div style="display:flex;justify-content:space-between;align-items:center"><p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:38px;color:#1C1C1C">loading<span style="color:#B9A6E8">.</span></p><button onClick="{{closeLoaders}}" aria-label="Close" style="width:40px;height:40px;border-radius:20px;border:1px solid #D6D0C8;background:none;font-size:18px">✕</button></div>
 <p style="margin:0;color:#6F6A63;font-size:14px">Three ideas for the loading symbol. Pick one, or mix.</p>
@@ -592,6 +600,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <button onClick="{{goFeed}}" aria-label="Back" style="background: none; border: 0; color: #1D1F1A; font-size: 16px; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <input value="{{searchQ}}" onInput="{{setSearchQ}}" placeholder="Search names or @usernames" style="flex: 1; border: 0; background: #FFFFFF; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-family: inherit; color: #1D1F1A; outline: none">
 </div>
+<button onClick="{{openContacts}}" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 0; border-radius: 18px; padding: 14px; text-align: left; font-family: inherit; color: #1D1F1A; margin-top: 4px"><span style="width: 42px; height: 42px; border-radius: 21px; background: #F3EEFC; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B55A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg></span><span style="flex: 1"><span style="display: block; font-weight: 800; font-size: 15px">Find friends from your contacts</span><span style="display: block; color: #6B6E66; font-size: 13px">{{contactsSub}}</span></span></button>
 <p style="margin: 6px 0 2px; color: #6B6E66; font-size: 13px; font-weight: 700">{{searchLabel}}</p>
 <sc-for list="{{searchResults}}" as="r" hint-placeholder-count="4">
 <button onClick="{{r.open}}" style="display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 8px 0; text-align: left; color: #1D1F1A; min-height: 60px; font-family: inherit">
@@ -632,7 +641,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #ECE7E0; position: relative; border-radius: 14px; padding: 4px; margin-bottom: 6px">
 <span style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(29,31,26,.12); transform: translateX({{chatSegX}}); transition: transform .34s cubic-bezier(.2,.8,.2,1)"></span>
 <sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.pick}}" style="background: transparent; position: relative; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 9px; font-size: 14px; font-weight: 700; min-height: 38px">{{t.label}}</button>
+<button onClick="{{t.pick}}" style="background: transparent; position: relative; color: {{t.fg}}; border: 0; border-radius: 11px; padding: 9px; font-size: 14px; font-weight: 700; min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px">{{t.label}}<sc-if value="{{t.count}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; box-sizing: border-box; background: #7A64C0; color: #FFFFFF; font-size: 11px; font-weight: 800; line-height: 18px">{{t.count}}</span></sc-if></button>
 </sc-for>
 </div>
 <sc-for list="{{chatList}}" as="c" hint-placeholder-count="3">
@@ -642,6 +651,11 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span style="color: #6B6E66; font-size: 12px">{{c.when}}</span><span style="width: 10px; height: 10px; border-radius: 5px; background: {{c.dot}}"></span></span>
 </button>
 </sc-for>
+<sc-if value="{{chatsEmpty}}" hint-placeholder-val="{{ false }}">
+<p class="rise" style="margin: 0; padding: 14px 0 10px; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 22px; color: #6B6E66">{{chatsEmptyText}}<span style="font-style: normal; color: #A99BCB">.</span></p>
+<sc-if value="{{showContactsCard}}" hint-placeholder-val="{{ false }}"><button onClick="{{openContacts}}" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 0; border-radius: 18px; padding: 14px; text-align: left; font-family: inherit; color: #1D1F1A; margin-top: 4px"><span style="width: 42px; height: 42px; border-radius: 21px; background: #F3EEFC; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B55A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg></span><span style="flex: 1"><span style="display: block; font-weight: 800; font-size: 15px">Find friends from your contacts</span><span style="display: block; color: #6B6E66; font-size: 13px">{{contactsSub}}</span></span></button>
+</sc-if>
+</sc-if>
 </div>
 </sc-if>
 
@@ -986,14 +1000,20 @@ class Component extends DCLogic {
       openChatWithUser: () => this.setState({ screen: 'chat', chatWith: viewed.id, chatDraft: '', chatInfo: false, followMenu: false, chatRead: { ...s.chatRead, [viewed.id]: true } }),
       chatInfo: !!s.chatInfo, chatInfoBg: s.chatInfo ? '#E4DAF7' : '#F3EEFC', toggleChatInfo: () => this.setState({ chatInfo: !s.chatInfo }),
       openChatUser: () => this.setState({ screen: 'user', viewUser: chatUser.id, back2: 'chat' }),
-      chatSorts: [['recent', 'All'], ['unread', 'Unread']].map(([k, label]) => ({ label, bg: s.chatSort === k ? '#FFFFFF' : 'transparent', fg: s.chatSort === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ chatSort: k }) })),
+      chatsEmpty: s.fresh || Object.keys(s.chats).filter((id) => { if (s.chatSort !== 'unread') return true; const m = s.chats[id]; const last = m[m.length - 1]; return !s.chatRead[id] && (s.pending.some((p) => p.by === id) || (!!last && last.from !== 'me')); }).length === 0,
+      chatsEmptyText: s.fresh || s.chatSort !== 'unread' ? 'no chats yet' : 'no unread chats', showContactsCard: !!s.fresh,
+      contactsSub: s.contactsLinked ? 'Linked · see who\u2019s here' : 'See who you know on Razzi',
+      contactsOpen: !!s.contactsOpen, contactsAsk: !s.contactsLinked, contactsLinked: !!s.contactsLinked,
+      openContacts: () => this.setState({ contactsOpen: true }), closeContacts: () => this.setState({ contactsOpen: false }), linkContacts: () => this.setState({ contactsLinked: true }),
+      contactMatches: [['maya', 'Maya', '#C9BEDF'], ['sam', 'Sam', '#E3C6D6'], ['leo', 'Leo', '#BDCBE0'], ['priya', 'Priya', '#E2D2C4']].map(([u, name, bg]) => { const on = (s.contactFollow || {})[u]; return { user: u, name, bg, label: on ? 'Following' : 'Follow', bg2: on ? 'transparent' : '#7A64C0', fg: on ? '#1D1F1A' : '#FFFFFF', border: on ? '#D6D0C8' : '#7A64C0', toggle: () => this.setState({ contactFollow: { ...(s.contactFollow || {}), [u]: !on } }) }; }),
+      chatSorts: [['recent', 'All'], ['unread', 'Unread']].map(([k, label]) => ({ label, count: k === 'unread' && !s.fresh ? String(Object.keys(s.chats).filter((id) => { const m = s.chats[id]; const last = m[m.length - 1]; return !s.chatRead[id] && (s.pending.some((p) => p.by === id) || (!!last && last.from !== 'me')); }).length) : '', bg: s.chatSort === k ? '#FFFFFF' : 'transparent', fg: s.chatSort === k ? '#3F3170' : '#6B6E66', pick: () => this.setState({ chatSort: k }) })),
       chatList: Object.keys(s.chats).map((id) => {
         const m = s.chats[id]; const last = m[m.length - 1]; const razzi = s.pending.some((p) => p.by === id);
         const unread = !s.chatRead[id] && (razzi || (!!last && last.from !== 'me'));
         const text = razzi ? 'Razzied you · tap to approve' : !last ? 'You\u2019re now friends. Say hi!' : (last.from === 'me' ? 'You: ' : '') + last.text;
         return { name: profiles[id].name, bg: profiles[id].bg, last: text, unread, when: last ? (last.when || 'now') : s.friendSince[id] || 'now', lastColor: unread ? '#1D1F1A' : '#6B6E66', lastWeight: unread ? 700 : 400, dot: unread ? '#6B55A8' : 'transparent',
           open: () => this.setState({ screen: 'chat', chatWith: id, chatDraft: '', chatInfo: false, chatRead: { ...s.chatRead, [id]: true } }) };
-      }).filter((c) => s.chatSort !== 'unread' || c.unread),
+      }).filter((c) => !s.fresh && (s.chatSort !== 'unread' || c.unread)),
       chatEmpty: (s.chats[s.chatWith] || []).length === 0 && !s.pending.some((p) => p.by === s.chatWith) && !s.profile.some((p) => p.by === s.chatWith) && !s.notices.some((n) => n.who === s.chatWith) && !(s.decided || []).some((d) => d.by === s.chatWith), chatEmptyText: s.chats[s.chatWith] ? 'You and ' + chatUser.name + ' are friends now. Say hi!' : 'Say hi to ' + chatUser.name + '.',
       chatRazzis: s.pending.filter((p) => p.by === s.chatWith).map((p) => ({ ...p, side: 'flex-start', dim: 1, title: (realName[p.by] || p.by).toLowerCase() + ' razzied you', when: p.when, approve: () => decide(p.id, true), decline: () => decide(p.id, false) })),
       ...(() => {
@@ -1103,7 +1123,7 @@ class Component extends DCLogic {
       removedPosts: s.removed.map((g) => ({ bg: g.bg, label: 'by @' + g.by, restore: () => this.setState({ removed: s.removed.filter((x) => x.id !== g.id), profile: [g, ...s.profile] }) })),
       showSaved: s.screen === 'saved', goSaved: () => this.go('saved'), savedEmpty: s.saved.length === 0,
       savedPosts: s.feed.filter((x) => s.saved.includes(x.id)).map((x) => ({ ...x, label: '@' + x.who + ' by @' + x.by, unsave: () => this.setState({ saved: s.saved.filter((y) => y !== x.id) }) })),
-      inboxEmpty: s.pending.length === 0,
+      inboxEmpty: !!s.fresh || (s.pending.length === 0 && s.reqs.length === 0 && s.back.length === 0 && s.notices.length === 0), inboxSmall: !s.fresh && s.pending.length === 0 && (s.reqs.length > 0 || s.back.length > 0 || s.notices.length > 0),
       feedTabs: (() => { const order = [['razzin', 'Razzin'], ['following', 'Following'], ['friends', 'Friends']]; const at = order.findIndex(([k]) => k === (s.feedFilter || 'friends')); const hl = s.labelSlot || 0; return [-2, -1, 0, 1, 2].map((k) => { const [key, label] = order[(at + k + 6) % 3]; const on = k === hl; return { label, fg: on ? '#1D1F1A' : '#A9ABB2', size: on ? '18px' : '14px', weight: on ? 800 : 600, pick: () => { if (this.justDragged || k === 0) return; this.goPage(k > 0 ? 1 : -1); } }; }); })(),
       showRazzin: s.feedFilter === 'razzin', feedHasPosts: s.feedFilter !== 'razzin' && !s.fresh, showShelf: !s.fresh, razzinEmpty: s.feedFilter === 'razzin' && !!s.fresh, showFollowFeed: s.feedFilter !== 'razzin' && !s.fresh, feedQuiet: s.feedFilter !== 'razzin' && !!s.fresh,
       flickDown: (e) => { this.flickX = e.clientX; this.flickY = e.clientY; },

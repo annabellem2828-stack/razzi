@@ -51,7 +51,7 @@ export function PhotoGrid({
       onRefresh={onRefresh}
       ListEmptyComponent={typeof empty === 'string' ? <Text style={s.empty}>{empty}</Text> : empty}
       columnWrapperStyle={columns > 1 ? { gap } : undefined}
-      contentContainerStyle={{ gap, paddingTop: topPad, paddingBottom: 24 }}
+      contentContainerStyle={{ gap, paddingTop: topPad, paddingBottom: 24, flexGrow: 1 }}
       renderItem={({ item }) => (
         <Pressable
           onPress={onPress ? () => onPress(item) : undefined}

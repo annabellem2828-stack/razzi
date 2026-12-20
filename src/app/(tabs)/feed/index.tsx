@@ -75,6 +75,7 @@ export default function Feed() {
   const slotW = (width - 32) / 3;
   const slotWRef = useRef(slotW);
   slotWRef.current = slotW;
+  const inShelf = useRef(false); // the current touch started in the rolls shelf
   const filterRef = useRef(filter);
   filterRef.current = filter;
   const widthRef = useRef(width);
@@ -135,7 +136,7 @@ export default function Feed() {
   const pan = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_, g) =>
-        !paging.current && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        !paging.current && !inShelf.current && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
       onPanResponderMove: (_, g) => {
         dragX.setValue(g.dx);
         labelX.setValue((g.dx * slotWRef.current) / widthRef.current);
@@ -228,7 +229,11 @@ export default function Feed() {
     <Screen>
       <ErrorText error={error} />
       {/* Drag anywhere here, on the page names or the photos, to switch pages. */}
-      <View style={{ flex: 1 }} {...pan.panHandlers}>
+      <View
+        style={{ flex: 1 }}
+        {...pan.panHandlers}
+        onTouchEnd={() => setTimeout(() => (inShelf.current = false), 0)}
+        onTouchCancel={() => setTimeout(() => (inShelf.current = false), 0)}>
       <View style={s.pagerClip}>
         <Animated.View
           accessibilityRole="tablist"
@@ -262,32 +267,36 @@ export default function Feed() {
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
         ListHeaderComponent={
-          // A page with nothing on it shows just "all caught up", without the rolls shelf.
-          data.length === 0 ? undefined : filter === 'razzin' ? (
-            <RollsShelf rolls={[]} emptyTitle="no featured rolls" />
-          ) : (
-            <RollsShelf rolls={rolls} />
-          )
+          // Swiping inside the rolls shelf scrolls the rolls, not the feed pages.
+          <View onTouchStart={() => (inShelf.current = true)}>
+            {filter === 'razzin' ? (
+              data.length ? <RollsShelf rolls={[]} emptyTitle="no featured rolls" /> : null
+            ) : data.length || rolls?.length ? (
+              <RollsShelf rolls={rolls} />
+            ) : null}
+          </View>
         }
         ListEmptyComponent={
-          items !== null && filter !== 'razzin' && followingCount === 0 ? (
-            <View>
-              <CaughtUp compact />
-              <Pressable onPress={() => router.push('/search')} style={({ pressed }) => [s.quietButton, { alignSelf: 'flex-start', marginLeft: 8, marginTop: 14, transform: [{ scale: pressed ? 0.97 : 1 }] }]} accessibilityRole="button">
-                <Text style={s.quietButtonText}>Find friends</Text>
-              </Pressable>
-            </View>
-          ) : items === null ? (
+          items === null ? (
             <View style={{ paddingTop: 40 }}>
               <FilmReel />
             </View>
+          ) : filter !== 'razzin' && rolls?.length ? (
+            // Nothing new, but there are rolls this week above: just the words.
+            <CaughtUp small />
           ) : (
-            <CaughtUp compact />
+            // Nothing at all: the graphic.
+            <View>
+              <CaughtUp compact />
+              {filter !== 'razzin' && followingCount === 0 ? (
+                <Pressable onPress={() => router.push('/search')} style={({ pressed }) => [s.quietButton, { alignSelf: 'flex-start', marginLeft: 8, marginTop: 14, transform: [{ scale: pressed ? 0.97 : 1 }] }]} accessibilityRole="button">
+                  <Text style={s.quietButtonText}>Find friends</Text>
+                </Pressable>
+              ) : null}
+            </View>
           )
         }
-        ListFooterComponent={
-          filter !== 'razzin' && data.length > 0 ? <CaughtUp /> : undefined
-        }
+        ListFooterComponent={data.length > 0 ? <CaughtUp small /> : undefined}
         renderItem={({ item }) => {
           if (filter === 'razzin') {
             return (

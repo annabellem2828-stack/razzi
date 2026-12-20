@@ -47,7 +47,15 @@ function Strip({ offset, duration, reverse }: { offset: number; duration: number
 }
 
 /** The empty inbox: drifting film strips that blend into the page, and "all caught up." */
-export function CaughtUp({ compact }: { compact?: boolean }) {
+export function CaughtUp({ compact, small }: { compact?: boolean; small?: boolean }) {
+  // Just the words, small: for when there's still something on the page.
+  if (small) {
+    return (
+      <Text style={s.small}>
+        all caught up<Text style={s.dot}>.</Text>
+      </Text>
+    );
+  }
   return (
     <View style={s.wrap}>
       <View style={[s.art, compact && { height: 210 }]}>
@@ -75,5 +83,6 @@ const s = StyleSheet.create({
   num: { fontFamily: 'Menlo', fontSize: 9, letterSpacing: 1, color: '#E8A25A' },
   title: { paddingHorizontal: 28, marginTop: -6, fontFamily: fonts.serifItalic, fontSize: 42, lineHeight: 46, color: colors.text },
   mark: { backgroundColor: '#DDD3F3' },
+  small: { textAlign: 'center', fontFamily: fonts.serifItalic, fontSize: 20, color: colors.muted, paddingVertical: 18 },
   dot: { fontFamily: fonts.serif, color: '#A99BCB' },
 });

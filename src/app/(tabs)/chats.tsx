@@ -62,7 +62,7 @@ export default function Chats() {
             <FilmReel />
           </View>
         ) : (
-        <View style={{ gap: 18, paddingTop: 40 }}>
+        <View style={{ gap: 18, paddingTop: 6 }}>
           <Text style={{ textAlign: 'center', fontFamily: fonts.serifItalic, fontSize: 22, color: colors.muted }}>
             {sort === 'unread' && chats.length ? 'no unread chats' : 'no chats yet'}
             <Text style={{ fontFamily: fonts.serif, color: '#A99BCB' }}>.</Text>
