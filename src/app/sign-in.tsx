@@ -21,6 +21,8 @@ import { colors, fonts } from '../components/ui';
 import { ApproveVisual, RollsVisual, SnapVisual } from '../components/OnboardVisuals';
 import { supabase } from '../lib/supabase';
 import { appleSignInAvailable, signInWithApple } from '../lib/appleSignIn';
+import { signInWithGoogle } from '../lib/googleSignIn';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Icon } from '../components/Icon';
 import { FilmReel } from '../components/FilmReel';
 
@@ -151,8 +153,14 @@ export default function SignIn() {
       await signInWithApple();
     });
 
-  const appleButton = appleOk ? (
+  const google = () =>
+    run(async () => {
+      await signInWithGoogle();
+    });
+
+  const appleButton = (
     <>
+      {appleOk ? (
       <AppleAuthentication.AppleAuthenticationButton
         buttonType={step === 'signup' ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
         buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
@@ -160,9 +168,14 @@ export default function SignIn() {
         style={s.appleButton}
         onPress={() => void apple()}
       />
+      ) : null}
+      <Pressable style={s.googleButton} onPress={() => void google()} accessibilityRole="button">
+        <Ionicons name="logo-google" size={18} color={INK} />
+        <Text style={s.googleText}>{step === 'signup' ? 'Sign up with Google' : 'Sign in with Google'}</Text>
+      </Pressable>
       {step === 'signup' ? (
         <Text style={s.appleTerms}>
-          By continuing with Apple you agree to the{' '}
+          By continuing with Apple or Google you agree to the{' '}
           <Text style={s.inlineLink} onPress={() => router.push('/legal/terms')}>Terms</Text>,{' '}
           <Text style={s.inlineLink} onPress={() => router.push('/legal/rules')}>Community Rules</Text> and{' '}
           <Text style={s.inlineLink} onPress={() => router.push('/legal/privacy')}>Privacy Policy</Text>.
@@ -174,7 +187,7 @@ export default function SignIn() {
         <View style={s.orLine} />
       </View>
     </>
-  ) : null;
+  );
 
   const logIn = () =>
     run(async () => {
@@ -462,6 +475,8 @@ const s = StyleSheet.create({
   inline: { textAlign: 'center', fontSize: 15, color: INK, marginTop: 18 },
   inlineLink: { color: INK, fontWeight: '600', textDecorationLine: 'underline' },
   appleButton: { height: 54, width: '100%', marginTop: 4 },
+  googleButton: { height: 54, borderRadius: 999, borderWidth: 1.5, borderColor: INK, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 },
+  googleText: { fontSize: 19, fontWeight: '600', color: INK },
   appleTerms: { fontSize: 12, lineHeight: 17, color: '#8A847C', textAlign: 'center', marginTop: 8 },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 14 },
   orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: '#CFC8BE' },
