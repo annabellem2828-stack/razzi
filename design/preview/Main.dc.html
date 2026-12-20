@@ -8,13 +8,19 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&family=Inter+Tight:wght@600;700;800&family=Archivo:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&family=Sora:wght@500;600&family=Manrope:wght@600;700;800&family=Outfit:wght@500;600&family=DM+Sans:opsz,wght@9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@600;700&family=Familjen+Grotesk:wght@500;600;700&family=Unbounded:wght@500;600&display=swap">
 <style>
 .scrollcol > * { flex-shrink: 0; }
 body{margin:0;background:#F5F2EE}
 body[data-hf="grotesk"]{--hf:'Space Grotesk',system-ui,sans-serif;--hs:normal;--hw:600}
-body[data-hf="tight"]{--hf:'Inter Tight',system-ui,sans-serif;--hs:normal;--hw:800}
-body[data-hf="archivo"]{--hf:'Archivo',system-ui,sans-serif;--hs:normal;--hw:700}
+body[data-hf="grotesk5"]{--hf:'Space Grotesk',system-ui,sans-serif;--hs:normal;--hw:500}
+body[data-hf="sora"]{--hf:'Sora',system-ui,sans-serif;--hs:normal;--hw:600}
+body[data-hf="manrope"]{--hf:'Manrope',system-ui,sans-serif;--hs:normal;--hw:700}
+body[data-hf="outfit"]{--hf:'Outfit',system-ui,sans-serif;--hs:normal;--hw:600}
+body[data-hf="dmsans"]{--hf:'DM Sans',system-ui,sans-serif;--hs:normal;--hw:700}
+body[data-hf="jakarta"]{--hf:'Plus Jakarta Sans',system-ui,sans-serif;--hs:normal;--hw:700}
+body[data-hf="familjen"]{--hf:'Familjen Grotesk',system-ui,sans-serif;--hs:normal;--hw:600}
+body[data-hf="unbounded"]{--hf:'Unbounded',system-ui,sans-serif;--hs:normal;--hw:500}
 body[data-hf] h1{letter-spacing:-1.5px!important}
 a{color:#6B55A8}a:hover{color:#4B3B7A}
 button{font-family:inherit;cursor:pointer}
@@ -268,7 +274,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 </sc-for>
 <sc-if value="{{notesHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleNotes}}" style="align-self: flex-start; background: none; border: 0; color: #6B55A8; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 40px">{{notesMore}}</button></sc-if>
 </sc-if>
-<p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">PHOTOS OF YOU</p>
+<sc-if value="{{inboxPhotosLabel}}" hint-placeholder-val="{{ true }}"><p style="margin: 6px 0 0; color: #6B6E66; font-size: 12px; font-weight: 700; letter-spacing: .14em">PHOTOS OF YOU</p></sc-if>
 <sc-if value="{{inboxSmall}}" hint-placeholder-val="{{ false }}"><p class="rise" style="margin: 0; padding: 18px 0; text-align: center; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 20px; color: #6B6E66">all caught up<span style="font-style: normal; color: #A99BCB">.</span></p>
 </sc-if>
 <sc-if value="{{inboxEmpty}}" hint-placeholder-val="{{ false }}">
@@ -460,7 +466,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{fontsOpen}}" hint-placeholder-val="{{ false }}"><div class="fadein" style="position:absolute;inset:0;z-index:80;background:#F5F2EE;display:flex;flex-direction:column;padding:56px 22px 30px;gap:14px;overflow:auto">
 <div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font-family:var(--hf, 'Instrument Serif', Georgia, serif);font-style:var(--hs, italic);font-weight:var(--hw, 400);font-size:38px;line-height:42px;color:#1C1C1C">fonts<span style="font-style:normal;color:#A99BCB">.</span></h1><button onClick="{{closeFonts}}" aria-label="Close" style="width:40px;height:40px;border-radius:20px;border:1px solid #D6D0C8;background:none;font-size:18px">✕</button></div>
 <p style="margin:0;color:#6F6A63;font-size:14px">Tap one and the whole preview switches, so you can look around with it. Headings get smaller too.</p>
-<sc-for list="{{fontOpts}}" as="f" hint-placeholder-count="4">
+<sc-for list="{{fontOpts}}" as="f" hint-placeholder-count="10">
 <button onClick="{{f.pick}}" style="background:#FFFFFF;border:2px solid {{f.ring}};border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left">
 <span style="font-family:{{f.family}};font-style:{{f.style}};font-weight:{{f.weight}};font-size:36px;line-height:38px;letter-spacing:{{f.ls}};color:#1C1C1C">inbox<span style="font-style:normal;color:#A99BCB">.</span> <span style="font-size:22px">all caught up</span></span>
 <span style="font-weight:800;color:#1C1C1C;font-size:14px">{{f.name}}</span>
@@ -653,7 +659,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{showChats}}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{flickDown}}" onPointerUp="{{flickChats}}" class="scrollcol" style="flex: 1; min-height: 0; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
 <h1 style="margin: 0 0 10px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 38px; line-height: 42px; letter-spacing: -1px; color: #1C1C1C">chats<span style="font-style: normal; color: #A99BCB">.</span></h1>
-<div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 2px 2px 0; margin-bottom: 8px; border-bottom: 1px solid #E6E0D8">
+<div style="display: flex; align-items: flex-end; gap: 26px; padding: 2px 2px 0; margin-bottom: 8px; border-bottom: 1px solid #E6E0D8">
 <sc-for list="{{chatSorts}}" as="t" hint-placeholder-count="2">
 <button onClick="{{t.pick}}" aria-label="{{t.label}}" style="position: relative; background: none; border: 0; padding: 4px 2px 10px; display: flex; align-items: flex-start; gap: 3px; color: {{t.fg}}; transition: color .3s; cursor: pointer">
 <span style="position: absolute; left: -3px; right: -3px; bottom: 13px; height: 11px; border-radius: 3px; background: #DDD3F3; transform: scaleX({{t.hl}}); transform-origin: left center; transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
@@ -862,7 +868,7 @@ class Component extends DCLogic {
       setTimeout(() => { this.setState({ dragX: 0, dragAnim: true }); this.paging = false; }, 30);
     }, 220);
   }
-  componentDidMount() { this.t = setInterval(() => { if ((this.state.screen === 'send' || this.state.screen === 'review') && this.state.left > 0) this.setState({ left: this.state.left - 1 }); }, 1000); }
+  componentDidMount() { if ((this.state.headFont || 'grotesk') !== 'serif') document.body.dataset.hf = this.state.headFont || 'grotesk'; this.t = setInterval(() => { if ((this.state.screen === 'send' || this.state.screen === 'review') && this.state.left > 0) this.setState({ left: this.state.left - 1 }); }, 1000); }
   componentWillUnmount() { clearInterval(this.t); }
   go(k) {
     // Each tab remembers where you were. Tapping the tab you're on steps back to its first screen; on Feed, one more tap goes to Friends.
@@ -1134,15 +1140,17 @@ class Component extends DCLogic {
       sendBg: ready ? '#E4DAF7' : '#E2DDD5', sendColor: ready ? '#3F3170' : '#6B6E66',
       sendLabel: s.left <= 0 ? 'Too late to send' : n > 1 ? 'Send to ' + n + ' people' : n === 1 ? 'Send' : 'Tag someone first',
       send: () => { if (ready) this.go('feed'); },
-      pending: s.pending.map((p) => ({ ...p, hasCaption: !!p.caption, approve: () => decide(p.id, true), approveNoCaption: () => decide(p.id, true), decline: () => decide(p.id, false), menuOpen: s.pendingMenu === p.id, toggleMenu: () => this.setState({ pendingMenu: s.pendingMenu === p.id ? null : p.id }) })),
-      hasNotes: true, noteCount: s.notices.length + 4,
+      pending: (s.fresh ? [] : s.pending).map((p) => ({ ...p, hasCaption: !!p.caption, approve: () => decide(p.id, true), approveNoCaption: () => decide(p.id, true), decline: () => decide(p.id, false), menuOpen: s.pendingMenu === p.id, toggleMenu: () => this.setState({ pendingMenu: s.pendingMenu === p.id ? null : p.id }) })),
+      hasNotes: !s.fresh, noteCount: s.notices.length + 4,
       notesShown: (s.notesOpen ? s.notices : []).map((n) => ({ ...n, bg: (profiles[n.who] || {}).bg || '#E4DAF7', text: n.kind === 'added' ? (realName[n.who] || n.who) + ' added your razzi to their profile' : n.kind === 'they' ? (realName[n.who] || n.who) + ' declined your razzi' : 'You declined ' + (realName[n.who] || n.who) + '\u2019s razzi' })),
       notesHasMore: true, notesMore: s.notesOpen ? 'Show less' : 'Show more (' + (s.notices.length + 3) + ')', toggleNotes: () => this.setState({ notesOpen: !s.notesOpen }),
       showRemoved: s.screen === 'removed', goRemoved: () => this.go('removed'), removedEmpty: s.removed.length === 0,
       removedPosts: s.removed.map((g) => ({ bg: g.bg, label: 'by @' + g.by, restore: () => this.setState({ removed: s.removed.filter((x) => x.id !== g.id), profile: [g, ...s.profile] }) })),
       showSaved: s.screen === 'saved', goSaved: () => this.go('saved'), savedEmpty: s.saved.length === 0,
       savedPosts: s.feed.filter((x) => s.saved.includes(x.id)).map((x) => ({ ...x, label: '@' + x.who + ' by @' + x.by, unsave: () => this.setState({ saved: s.saved.filter((y) => y !== x.id) }) })),
-      inboxEmpty: !!s.fresh || (s.pending.length === 0 && s.reqs.length === 0 && s.back.length === 0 && s.notices.length === 0), inboxSmall: !s.fresh && s.pending.length === 0 && (s.reqs.length > 0 || s.back.length > 0 || s.notices.length > 0),
+      // The big graphic only when there's nothing at all: no requests, followers, updates or photos.
+      inboxEmpty: !!s.fresh, inboxSmall: !s.fresh && s.pending.length === 0,
+      inboxPhotosLabel: !s.fresh,
       feedTabs: (() => { const order = [['razzin', 'Razzin'], ['following', 'Following'], ['friends', 'Friends']]; const at = order.findIndex(([k]) => k === (s.feedFilter || 'friends')); const hl = s.labelSlot || 0; return [-2, -1, 0, 1, 2].map((k) => { const [key, label] = order[(at + k + 6) % 3]; const on = k === hl; return { label, fg: on ? '#1D1F1A' : '#A9ABB2', size: on ? '18px' : '14px', weight: on ? 800 : 600, pick: () => { if (this.justDragged || k === 0) return; this.goPage(k > 0 ? 1 : -1); } }; }); })(),
       showRazzin: s.feedFilter === 'razzin', feedHasPosts: s.feedFilter !== 'razzin' && !s.fresh, showShelf: !s.fresh, razzinEmpty: s.feedFilter === 'razzin' && !!s.fresh, showFollowFeed: s.feedFilter !== 'razzin' && !s.fresh, feedQuiet: s.feedFilter !== 'razzin' && !!s.fresh,
       flickDown: (e) => { this.flickX = e.clientX; this.flickY = e.clientY; },
@@ -1205,11 +1213,17 @@ class Component extends DCLogic {
       photoCount: s.profile.length, followerCount: s.followers, followingCount: s.following,
       goSettings: () => this.go('settings'), loadersOpen: !!s.loadersOpen, fontsOpen: !!s.fontsOpen, openFonts: () => this.setState({ fontsOpen: true }), closeFonts: () => this.setState({ fontsOpen: false }),
       fontOpts: [
-        ['serif', 'A. Instrument Serif (now)', 'The current italic serif.', "'Instrument Serif', Georgia, serif", 'italic', 400, '-1px'],
-        ['grotesk', 'B. Space Grotesk', 'Clean and a bit techy. Simple, a little edge.', "'Space Grotesk', sans-serif", 'normal', 600, '-1.5px'],
-        ['tight', 'C. Inter Tight', 'Bold and tight, like a fashion or music app.', "'Inter Tight', sans-serif", 'normal', 800, '-1.5px'],
-        ['archivo', 'D. Archivo', 'Sturdy and clear, slightly retro print feel.', "'Archivo', sans-serif", 'normal', 700, '-1.5px'],
-      ].map(([k, name, note, family, style, weight, ls]) => ({ name, note, family, style, weight, ls, ring: (s.headFont || 'serif') === k ? '#7A64C0' : 'transparent', pick: () => { if (k === 'serif') delete document.body.dataset.hf; else document.body.dataset.hf = k; this.setState({ headFont: k }); } })), openLoaders: () => this.setState({ loadersOpen: true }), closeLoaders: () => this.setState({ loadersOpen: false }), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
+        ['serif', 'Instrument Serif (before)', 'The old italic serif, for comparison.', "'Instrument Serif', Georgia, serif", 'italic', 400, '-1px'],
+        ['grotesk', 'B. Space Grotesk', 'Your pick. Clean with a little edge.', "'Space Grotesk', sans-serif", 'normal', 600, '-1.5px'],
+        ['grotesk5', 'B2. Space Grotesk, lighter', 'Same font, one weight lighter. Calmer.', "'Space Grotesk', sans-serif", 'normal', 500, '-1.5px'],
+        ['familjen', 'E. Familjen Grotesk', 'Close to B but a touch warmer and more editorial.', "'Familjen Grotesk', sans-serif", 'normal', 600, '-1.5px'],
+        ['sora', 'F. Sora', 'Rounder and modern, very clear.', "'Sora', sans-serif", 'normal', 600, '-1.5px'],
+        ['manrope', 'G. Manrope', 'Neat and friendly, like a camera app.', "'Manrope', sans-serif", 'normal', 700, '-1.5px'],
+        ['outfit', 'H. Outfit', 'Geometric and simple, a little playful.', "'Outfit', sans-serif", 'normal', 600, '-1.5px'],
+        ['dmsans', 'I. DM Sans', 'Plain and confident. The safest choice.', "'DM Sans', sans-serif", 'normal', 700, '-1.5px'],
+        ['jakarta', 'J. Plus Jakarta Sans', 'Crisp, slightly wide, polished.', "'Plus Jakarta Sans', sans-serif", 'normal', 700, '-1.5px'],
+        ['unbounded', 'K. Unbounded', 'Wide and bold, the loudest option.', "'Unbounded', sans-serif", 'normal', 500, '-1.5px'],
+      ].map(([k, name, note, family, style, weight, ls]) => ({ name, note, family, style, weight, ls, ring: (s.headFont || 'grotesk') === k ? '#7A64C0' : 'transparent', pick: () => { if (k === 'serif') delete document.body.dataset.hf; else document.body.dataset.hf = k; this.setState({ headFont: k }); } })), openLoaders: () => this.setState({ loadersOpen: true }), closeLoaders: () => this.setState({ loadersOpen: false }), goProfile: () => this.go('profile'), showSettings: s.screen === 'settings',
       sections: [['of', 'Photos of me', s.profile.length], ['rolls', 'Rolls', s.myRolls.length], ['by', 'Taken by me', taken.length]].map(([k, label, count]) => ({ label, short: { of: 'of me', by: 'by me', rolls: 'rolls' }[k], hl: s.section === k ? 1 : 0, dot: s.section === k ? '#A99BCB' : 'transparent', count: count || '', is_of: k === 'of', is_by: k === 'by', is_rolls: k === 'rolls', bg: s.section === k ? '#FFFFFF' : 'transparent', fg: s.section === k ? '#1C1C1C' : '#9A9C94', pick: () => this.setState({ section: k }) })),
       sectionNote: s.section === 'of' ? 'Photos people took of you. Only you choose what shows here.' : 'Photos you took that made it onto other people\'s profiles.',
       grid: ((l) => l.map((x, i) => ({ bg: x.bg, video: !!x.video, vid: x.vid || 0, caption: s.section === 'of' ? 'by @' + x.by : 'of @' + x.who, n: String(Math.floor(i / 2) + 1) + (i % 2 ? 'A' : ''), open: () => openPhoto(l, i) })))(s.section === 'of' ? s.profile.map((g) => ({ id: g.id, bg: g.bg, who: 'anne', by: g.by, video: !!g.video, vid: g.vid || 0, dur: g.dur || '' })) : taken.map((g) => ({ bg: g.bg, who: g.of, by: 'anne' }))),
@@ -1218,7 +1232,7 @@ class Component extends DCLogic {
       layouts: [[3, 'Grid', '3 photos across'], [2, 'Big', '2 photos across'], [1, 'Stack', 'One big photo at a time']].map(([n, label, desc]) => ({ label, desc, dot: s.layout === n ? '#6B55A8' : 'transparent', pick: () => this.setState({ layout: n }) })),
       togglePrivate: () => this.setState({ isPrivate: !s.isPrivate, isCreator: s.isPrivate ? s.isCreator : false }), privateAria: s.isPrivate ? 'true' : 'false',
       privateTrack: s.isPrivate ? '#6B55A8' : '#D9D6E2', privateAlign: s.isPrivate ? 'flex-end' : 'flex-start',
-      hasReqs: s.reqs.length > 0, hasBack: s.back.length > 0,
+      hasReqs: !s.fresh && s.reqs.length > 0, hasBack: !s.fresh && s.back.length > 0,
       reqsShown: (s.reqsOpen ? s.reqs : s.reqs.slice(0, 1)).map((q) => ({ ...q, username: q.id, open: () => openUser(q.id), accept: () => this.setState({ reqs: s.reqs.filter((x) => x.id !== q.id), followers: s.followers + 1, back: [...s.back, { ...q, state: 0 }] }), decline: () => this.setState({ reqs: s.reqs.filter((x) => x.id !== q.id) }) })),
       backShown: (s.backOpen ? s.back : s.back.slice(0, 1)).map((k) => ({ ...k, open: () => openUser(k.id), label: k.state ? 'Requested' : 'Follow back', btnBg: k.state ? 'transparent' : '#1C1C1C', btnFg: k.state ? '#6B6E66' : '#FFFFFF', follow: () => this.setState({ back: s.back.map((x) => x.id === k.id ? { ...x, state: 1 } : x) }) })),
       tabs: tabDefs.map(([k, label, badge]) => { const on = (s.tab || 'camera') === k; return { label, badge, is_camera: k === 'camera', not_camera: k !== 'camera', is_feed: k === 'feed', is_inbox: k === 'inbox', inboxCount: k === 'inbox' && !!badge, is_chats: k === 'chats', is_profile: k === 'profile', color: on ? '#1C1C1C' : '#6B6E66', fill: on && k !== 'inbox' ? '#1C1C1C' : 'none', dot: 0, camRing: on ? '#E4DAF7' : '#F5F2EE', go: () => this.go(k) }; })
