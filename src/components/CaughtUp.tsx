@@ -81,7 +81,7 @@ const s = StyleSheet.create({
   strip: { flexDirection: 'row', gap: GAP, backgroundColor: '#1F1D1B', paddingVertical: 8, paddingHorizontal: 4, width: STRIP_W * 2 + 8 },
   frame: { width: FRAME_W, height: 74, borderRadius: 3, overflow: 'hidden', backgroundColor: '#3A3632' },
   num: { fontFamily: 'Menlo', fontSize: 9, letterSpacing: 1, color: '#E8A25A' },
-  title: { paddingHorizontal: 28, marginTop: -6, fontFamily: fonts.serifItalic, fontSize: 42, lineHeight: 46, color: colors.text },
+  title: { paddingHorizontal: 28, marginTop: -6, fontFamily: fonts.serifItalic, fontSize: 36, lineHeight: 42, letterSpacing: -1.2, color: colors.text },
   mark: { backgroundColor: '#DDD3F3' },
   small: { textAlign: 'center', fontFamily: fonts.serifItalic, fontSize: 20, color: colors.muted, paddingVertical: 18 },
   dot: { fontFamily: fonts.serif, color: '#A99BCB' },

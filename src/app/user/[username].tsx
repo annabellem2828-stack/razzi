@@ -130,7 +130,7 @@ export default function UserProfile() {
   }
   const isMe = user?.id === myId;
   // Swipe between their tabs. A swipe that starts in the header (above the tabs) goes back.
-  const order: Section[] = rolls.length ? ['of', 'by', 'rolls'] : ['of', 'by'];
+  const order: Section[] = rolls.length ? ['of', 'rolls', 'by'] : ['of', 'by'];
   const touchInHeader = useRef(false);
   const startedInHeader = useRef(false);
   const touchOnTabs = useRef(false);
@@ -210,11 +210,12 @@ export default function UserProfile() {
                   <ProfileTabs<Section>
                     options={[
                       { value: 'of', label: 'Photos of them', short: 'of them', count: stats?.photos_of },
-                      { value: 'by', label: 'Taken by them', short: 'by them', count: stats?.photos_taken },
                       ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length }] : []),
+                      { value: 'by', label: 'Taken by them', short: 'by them', count: stats?.photos_taken },
                     ]}
                     value={section}
                     onChange={setSection}
+                    spread
                   />
                   </View>
                   {section === 'rolls' ? (

@@ -51,7 +51,7 @@ export default function MyProfile() {
   }, [myId, section]);
   const pull = usePullRefresh(load);
 
-  const order: Section[] = ['of', 'by', 'rolls'];
+  const order: Section[] = ['of', 'rolls', 'by'];
   // A swipe that starts up in the header (above the tabs) moves between the app's tabs;
   // anywhere else it moves between of me, rolls and by me.
   const touchInHeader = useRef(false);
@@ -143,11 +143,12 @@ export default function MyProfile() {
                   <ProfileTabs<Section>
                     options={[
                       { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of },
-                      { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken },
                       { value: 'rolls', label: 'Rolls', short: 'rolls', count: rolls.length },
+                      { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken },
                     ]}
                     value={section}
                     onChange={setSection}
+                    spread
                   />
                   </View>
                   {section === 'rolls' ? (
@@ -172,7 +173,6 @@ export default function MyProfile() {
 const s = StyleSheet.create({
   gear: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.card,
     borderRadius: 22,
     width: 44,
     height: 44,

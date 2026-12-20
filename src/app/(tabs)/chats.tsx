@@ -4,7 +4,7 @@ import { FlatList, Text, View } from 'react-native';
 
 import { PersonRow } from '../../components/PersonRow';
 import { FadeTop } from '../../components/FadeTop';
-import { Segmented } from '../../components/Segmented';
+import { ProfileTabs } from '../../components/ProfileTabs';
 import { colors, ErrorText, fonts, PageTitle } from '../../components/ui';
 import { listChats } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
@@ -42,11 +42,12 @@ export default function Chats() {
     {/* Sits above the list, so it never fades out as you scroll. */}
     <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 6, gap: 8 }}>
       <ErrorText error={error} />
-      <Segmented
+      <ProfileTabs<Sort>
+        accentCount
         options={[
-          { value: 'recent', label: 'All' },
+          { value: 'recent', label: 'All', short: 'all' },
           // The count shows once you have friends (every friend gets a chat).
-          { value: 'unread', label: 'Unread', count: chats?.length ? String(chats.filter((c) => c.unread).length) : undefined },
+          { value: 'unread', label: 'Unread', short: 'unread', count: chats?.length ? chats.filter((c) => c.unread).length : undefined },
         ]}
         value={sort}
         onChange={setSort}

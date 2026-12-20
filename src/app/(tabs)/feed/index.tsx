@@ -405,9 +405,9 @@ export default function Feed() {
 
 const s = StyleSheet.create({
   quiet: { gap: 10, paddingTop: 24, alignItems: 'flex-start' },
-  quietTitle: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 36, lineHeight: 40, color: colors.text },
+  quietTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 36, lineHeight: 40, color: colors.text },
   quietMark: { backgroundColor: '#DDD3F3' },
-  quietDot: { fontFamily: 'InstrumentSerif_400Regular', color: '#A99BCB' },
+  quietDot: { fontFamily: 'SpaceGrotesk_600SemiBold', color: '#A99BCB' },
   quietButton: { marginTop: 4, backgroundColor: '#7A64C0', borderRadius: 999, paddingVertical: 13, paddingHorizontal: 22 },
   quietButtonText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   search: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FBFAF8', borderWidth: 1, borderColor: '#E6E0D8', alignItems: 'center', justifyContent: 'center' },

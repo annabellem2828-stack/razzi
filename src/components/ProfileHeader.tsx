@@ -107,8 +107,8 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
   // A rounded square as tall as the name, counts and buttons beside it.
   avatar: { aspectRatio: 1, minHeight: 76, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.primary },
-  name: { flexShrink: 1, color: colors.text, fontSize: 42, fontFamily: 'InstrumentSerif_400Regular_Italic', lineHeight: 46, letterSpacing: -0.5 },
-  dot: { fontFamily: 'InstrumentSerif_400Regular', color: '#A99BCB' },
+  name: { flexShrink: 1, color: colors.text, fontSize: 34, fontFamily: 'SpaceGrotesk_600SemiBold', lineHeight: 40, letterSpacing: -1.2 },
+  dot: { fontFamily: 'SpaceGrotesk_600SemiBold', color: '#A99BCB' },
   muted: { color: colors.muted, fontSize: 14 },
   counts: { flexDirection: 'row', gap: 14, marginTop: 4 },
   count: { color: colors.text, fontWeight: '800' },

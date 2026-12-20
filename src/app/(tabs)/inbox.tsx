@@ -199,7 +199,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: '#FBFAF8', borderRadius: 26, padding: 12, gap: 10, borderWidth: 1, borderColor: '#ECE7E0' },
   image: { width: '100%', aspectRatio: 4 / 5, borderRadius: 18 },
   byRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 4 },
-  by: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 24, color: colors.ink },
+  by: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 24, color: colors.ink },
   byName: { color: colors.accent },
   when: { color: colors.muted, fontSize: 13 },
   more: { width: 48, borderRadius: 999, backgroundColor: colors.lilac, alignItems: 'center', justifyContent: 'center' },

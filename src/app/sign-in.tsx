@@ -13,12 +13,11 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
-import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../components/ui';
+import { colors, fonts } from '../components/ui';
+import { ApproveVisual, RollsVisual, SnapVisual } from '../components/OnboardVisuals';
 import { supabase } from '../lib/supabase';
 import { Icon } from '../components/Icon';
 import { FilmReel } from '../components/FilmReel';
@@ -27,33 +26,37 @@ const INK = '#1C1C1C';
 const CREAM = '#F5F2EE';
 const LILAC = '#8C80B4';
 const DOT = '#A99BCB';
-const SERIF = 'InstrumentSerif_400Regular';
-const SERIF_ITALIC = 'InstrumentSerif_400Regular_Italic';
+const SERIF = fonts.serif;
+const SERIF_ITALIC = fonts.serifItalic;
 
 const SLIDES = [
+  { num: '01', pre: 'Friends ', hl: 'snap', post: ' you', body: 'Your profile, built by your friends.' },
+  { num: '02', pre: 'You ', hl: 'decide', post: '', body: 'Nothing shows on your profile until you approve it.' },
+  { num: '03', pre: 'Make a ', hl: 'roll', post: '', body: 'Turn any photos into an album. It lives on your profile and in friends’ feeds.' },
+];
+
+const ROLLS = [
   {
-    num: '01',
-    title: 'Your friends capture you.',
-    body: 'No posting to your own profile. Every photo approved by you.',
-    photo: require('../../assets/welcome/ob1.jpg'),
-    who: '@jules',
-    by: 'theo',
+    name: 'summer roll',
+    count: 24,
+    meta: '@mia · Contax T2 · Aug 2026',
+    photos: [
+      require('../../assets/welcome/bed.jpg'),
+      require('../../assets/welcome/snow.jpg'),
+      require('../../assets/welcome/beanie.jpg'),
+      require('../../assets/welcome/room.jpg'),
+    ],
   },
   {
-    num: '02',
-    title: 'Keep it real.',
-    body: 'Every razzi is captured in the moment. No old camera rolls, no curated memories.',
-    photo: require('../../assets/welcome/ob3.jpg'),
-    who: '@nico',
-    by: 'ava',
-  },
-  {
-    num: '03',
-    title: 'Make a roll.',
-    body: 'Turn any photos into an album, from film scans to your camera roll. It goes on your profile.',
-    photo: require('../../assets/welcome/ob2.jpg'),
-    who: 'summer roll',
-    by: 'mia',
+    name: 'ski week',
+    count: 18,
+    meta: '@theo · iPhone · Dec 2026',
+    photos: [
+      require('../../assets/welcome/garden.jpg'),
+      require('../../assets/welcome/hike.jpg'),
+      require('../../assets/welcome/party.jpg'),
+      require('../../assets/welcome/trail.jpg'),
+    ],
   },
 ];
 
@@ -91,7 +94,6 @@ type Step = 'welcome' | 0 | 1 | 2 | 'signup' | 'login' | 'verify';
  * screen turns them into the profile as soon as there's a session.
  */
 export default function SignIn() {
-  useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
   const [step, setStep] = useState<Step>('welcome');
   const { width: screenW } = useWindowDimensions();
   // Three columns across the full screen width, 12 padding each side, 8 between.
@@ -206,16 +208,25 @@ export default function SignIn() {
             <View style={{ width: 24 }} />
           </View>
           <View style={s.obPhotoWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={s.obPhoto}>
-              <Image transition={180} source={sl.photo} style={StyleSheet.absoluteFill} contentFit="cover" />
-              <Text style={s.obTag}>
-                {sl.who} <Text style={{ fontWeight: '400' }}>by</Text> @{sl.by}
-              </Text>
-            </View>
+            {step === 0 ? (
+              <SnapVisual key="snap" photo={require('../../assets/welcome/ob1.jpg')} />
+            ) : step === 1 ? (
+              <ApproveVisual key="approve" photo={require('../../assets/welcome/ob3.jpg')} />
+            ) : (
+              <RollsVisual key="rolls" rolls={ROLLS} />
+            )}
           </View>
-          <Text style={s.obNum}>{sl.num}</Text>
-          <Text style={s.obTitle}>{sl.title}</Text>
-          <Text style={s.obBody}>{sl.body}</Text>
+          {/* Fixed height, so the button never moves between slides. */}
+          <View style={s.obText}>
+            <Text style={s.obNum}>{sl.num}</Text>
+            <Text style={s.obTitle}>
+              {sl.pre}
+              <Text style={s.obHl}>{sl.hl}</Text>
+              {sl.post}
+              <Text style={{ color: DOT }}>.</Text>
+            </Text>
+            <Text style={s.obBody}>{sl.body}</Text>
+          </View>
           <Big label={step === 2 ? 'Create your account' : 'Next'} onPress={() => go(step === 2 ? 'signup' : ((step + 1) as Step))} />
         </SafeAreaView>
       </View>
@@ -372,9 +383,9 @@ function Input({ label, prefix, hint, ...props }: TextInputProps & { label: stri
 const s = StyleSheet.create({
   fill: { flex: 1 },
   pad: { paddingHorizontal: 30, paddingTop: 24, paddingBottom: 24 },
-  wordmark: { fontFamily: SERIF_ITALIC, fontSize: 92, lineHeight: 96, letterSpacing: -2, color: INK },
+  wordmark: { fontFamily: SERIF_ITALIC, fontSize: 88, lineHeight: 96, letterSpacing: -4, color: INK },
   dot: { fontFamily: SERIF, color: DOT },
-  script: { fontFamily: SERIF_ITALIC, fontSize: 30, lineHeight: 33, color: LILAC, marginTop: 6, marginLeft: 4 },
+  script: { fontFamily: SERIF_ITALIC, fontSize: 22, lineHeight: 26, color: LILAC, marginTop: 6, marginLeft: 4 },
   collage: { flex: 1, marginHorizontal: -30, marginVertical: 20, overflow: 'hidden' },
   columns: { flexDirection: 'row', gap: 8, paddingHorizontal: 12 },
   column: { gap: 8 },
@@ -389,27 +400,12 @@ const s = StyleSheet.create({
   progress: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D6D0C8' },
   progressOn: { width: 22, backgroundColor: INK },
   obPhotoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
-  obPhoto: {
-    height: '100%',
-    maxHeight: 330,
-    aspectRatio: 3 / 4,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#2A2724',
-    justifyContent: 'flex-end',
-  },
-  obTag: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '600',
-    margin: 12,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowRadius: 4,
-  },
-  obNum: { fontFamily: SERIF_ITALIC, fontSize: 26, color: LILAC },
-  obTitle: { fontSize: 30, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6, color: INK, marginTop: 2 },
-  obBody: { fontSize: 16, lineHeight: 24, color: '#5E5A55', marginTop: 12, marginBottom: 26 },
-  formTitle: { fontFamily: SERIF, fontSize: 46, lineHeight: 48, color: INK },
+  obText: { minHeight: 150, marginBottom: 18 },
+  obNum: { fontFamily: SERIF, fontSize: 22, color: LILAC },
+  obTitle: { fontFamily: SERIF, fontSize: 32, lineHeight: 36, letterSpacing: -1, color: INK, marginTop: 2 },
+  obHl: { backgroundColor: '#DDD3F3' },
+  obBody: { fontSize: 16, lineHeight: 23, color: '#5E5A55', marginTop: 10 },
+  formTitle: { fontFamily: SERIF, fontSize: 38, lineHeight: 42, letterSpacing: -1.2, color: INK },
   formLede: { fontFamily: SERIF_ITALIC, fontSize: 26, color: LILAC, marginTop: 2, marginBottom: 12 },
   label: { fontSize: 13, fontWeight: '600', color: INK },
   inputBox: {

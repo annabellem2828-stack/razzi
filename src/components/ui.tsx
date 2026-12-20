@@ -27,7 +27,8 @@ export const colors = {
 };
 
 /** Razzi's serif (loaded in the root layout). Used for titles, names and headers. */
-export const fonts = { serif: 'InstrumentSerif_400Regular', serifItalic: 'InstrumentSerif_400Regular_Italic' };
+/** Headings use Space Grotesk (semi-bold). The old names stay so callers don't change. */
+export const fonts = { serif: 'SpaceGrotesk_600SemiBold', serifItalic: 'SpaceGrotesk_600SemiBold' };
 
 /** Header title style shared by every stack and tab header. */
 export const headerTitleStyle = { fontFamily: fonts.serif, fontSize: 26, color: colors.text };
@@ -51,7 +52,7 @@ export function PageTitle({ title, right }: { title: string; right?: ReactNode }
       <View style={styles.pageTitleRow}>
         <Text style={styles.pageTitle} accessibilityRole="header">
           {title}
-          <Text style={{ fontFamily: 'InstrumentSerif_400Regular', color: colors.dot }}>.</Text>
+          <Text style={{ fontFamily: 'SpaceGrotesk_600SemiBold', color: colors.dot }}>.</Text>
         </Text>
         {right}
       </View>
@@ -119,11 +120,11 @@ export function Loading() {
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 },
-  title: { color: colors.text, fontSize: 36, fontFamily: 'InstrumentSerif_400Regular', lineHeight: 40 },
+  title: { color: colors.text, fontSize: 30, fontFamily: 'SpaceGrotesk_600SemiBold', lineHeight: 36, letterSpacing: -1 },
   body: { color: colors.text, fontSize: 16, lineHeight: 22 },
   outlined: { borderWidth: 1, borderColor: '#D9D3CA' },
   pageTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
-  pageTitle: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 50, lineHeight: 56, letterSpacing: -1, color: colors.ink },
+  pageTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 36, lineHeight: 42, letterSpacing: -1.5, color: colors.ink },
   button: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 18, alignItems: 'center' },
   buttonText: { color: colors.text, fontSize: 16, fontWeight: '600', letterSpacing: 0.2 },
   field: {

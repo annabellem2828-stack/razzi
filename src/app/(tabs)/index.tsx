@@ -327,8 +327,8 @@ export default function CameraScreen() {
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#141414' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 10 },
-  wordmark: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 32, color: '#FFFFFF' },
-  wordDot: { fontFamily: 'InstrumentSerif_400Regular', color: colors.dot },
+  wordmark: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 32, color: '#FFFFFF' },
+  wordDot: { fontFamily: 'SpaceGrotesk_600SemiBold', color: colors.dot },
   round: {
     width: 44,
     height: 44,
@@ -368,7 +368,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
   },
-  rollText: { fontFamily: 'InstrumentSerif_400Regular_Italic', fontSize: 19, color: '#FFFFFF' },
+  rollText: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 19, color: '#FFFFFF' },
   modeIcon: { width: 36, height: 30, alignItems: 'center', justifyContent: 'center' },
   hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 4, height: 18 },
   bottomRow: {

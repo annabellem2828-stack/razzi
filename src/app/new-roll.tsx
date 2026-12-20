@@ -105,7 +105,7 @@ function Label({ text }: { text: string }) {
 
 const s = StyleSheet.create({
   page: { padding: 20, paddingBottom: 60, gap: 8 },
-  title: { fontFamily: fonts.serifItalic, fontSize: 40, color: colors.text },
+  title: { fontFamily: fonts.serifItalic, fontSize: 34, letterSpacing: -1.2, color: colors.text },
   dot: { fontFamily: fonts.serif, color: '#A99BCB' },
   sub: { color: colors.muted, fontSize: 15, lineHeight: 21, marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
