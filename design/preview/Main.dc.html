@@ -64,7 +64,7 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <sc-if value="{{showWelcome}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; position: relative; overflow: hidden; background: #F5F2EE; display: flex; flex-direction: column; padding: 64px 30px 34px">
 <p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 92px; line-height: 0.9; letter-spacing: -2px; color: #1C1C1C">razzi<span style="color: #A99BCB; font-style: normal">.</span></p>
-<p style="margin: 6px 0 0 4px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 30px; line-height: 1.1; color: #8C80B4; position: relative; z-index: 1">your life through their lens.</p>
+<p style="margin: 6px 0 0 4px; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 30px; line-height: 1.1; color: #8C80B4; position: relative; z-index: 1">snapped by friends. kept in rolls.</p>
 <div style="flex: 1; min-height: 0; position: relative; overflow: hidden; margin: 20px -30px 20px" aria-hidden="true">
 <div style="display: flex; gap: 8px; padding: 0 12px">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; margin-top: 30px"><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/01d7ca41d5fd0f0146d1dda51a94fb82) center / cover no-repeat"></div><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/b03f046b21b8dccb1877c7b295243718) center / cover no-repeat"></div><div style="aspect-ratio: 4 / 5; border-radius: 12px; background: #2A2724 url(/_blob/65f9fbcf915a7d61f82df034b1f4c0e6) center / cover no-repeat"></div></div>
@@ -85,10 +85,12 @@ button{transition:transform .16s ease,background-color .25s ease,color .25s ease
 <div style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{obDots}}" as="d" hint-placeholder-count="3"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for></div>
 <span style="width: 22px"></span>
 </div>
-<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0"><div role="img" aria-label="{{ob.alt}}" style="position: relative; height: 100%; max-height: 330px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; box-shadow: 0 14px 30px rgba(40,30,20,.18)"><span style="position: absolute; left: 12px; bottom: 10px; color: #FFFFFF; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6)">{{ob.whoTxt}} <span style="font-weight: 400; opacity: .85">by</span> @{{ob.by}}</span></div></div>
-<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 26px; color: #8C80B4">{{ob.num}}</p>
-<p style="margin: 2px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.1; color: #1C1C1C">{{ob.title}}</p>
-<p style="margin: 12px 0 26px; font-size: 16px; line-height: 1.5; color: #5E5A55">{{ob.body}}</p>
+<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 0"><div role="img" aria-label="{{ob.alt}}" style="position: relative; height: 320px; flex-shrink: 0; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #2A2724; background-image: {{ob.img}}; background-size: cover; background-position: center; box-shadow: 0 14px 30px rgba(40,30,20,.18)"><sc-if value="{{ob.isRoll}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 0; bottom: 0; left: 0; width: 22px; background: #1F1D1B repeating-linear-gradient(180deg, transparent 0 9px, rgba(245,242,238,.85) 9px 17px) center / 8px 100% no-repeat"></span><span style="position: absolute; top: 0; bottom: 0; right: 0; width: 22px; background: #1F1D1B repeating-linear-gradient(180deg, transparent 0 9px, rgba(245,242,238,.85) 9px 17px) center / 8px 100% no-repeat"></span></sc-if><span style="position: absolute; left: {{ob.capLeft}}; bottom: 10px; color: #FFFFFF; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6)">{{ob.whoTxt}} <span style="font-weight: 400; opacity: .85">by</span> @{{ob.by}}</span></div></div>
+<div style="min-height: 150px; margin-bottom: 18px">
+<p style="margin: 0; font-family: var(--hf, 'Instrument Serif', Georgia, serif); font-style: var(--hs, italic); font-weight: var(--hw, 400); font-size: 22px; color: #8C80B4">{{ob.num}}</p>
+<p style="margin: 2px 0 0; font-family: var(--hf, inherit); font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 1.08; color: #1C1C1C">{{ob.title}}<span style="color: #A99BCB">.</span></p>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: #5E5A55">{{ob.body}}</p>
+</div>
 <button onClick="{{obNext}}" style="position: relative; background: #1C1C1C; color: #FFFFFF; border: 0; border-radius: 18px; min-height: 56px; font-size: 17px; font-weight: 600; width: 100%">{{ob.cta}}<span style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
 </div>
 </sc-if>
@@ -955,10 +957,10 @@ class Component extends DCLogic {
     return {
       showWelcome: s.screen === 'welcome', showOnboard: s.screen === 'onboard', showSignup: s.screen === 'signup', showSetup: s.screen === 'setup',
       ob: [
-        { num: '01', title: 'Your friends capture you.', body: 'No posting to your own profile. Every photo approved by you.' },
-        { num: '02', title: 'Keep it real.', body: 'Every razzi is captured in the moment. No old camera rolls, no curated memories.' },
-        { num: '03', title: 'Make a roll.', body: 'Turn any photos into an album, from film scans to your camera roll. It goes on your profile.' },
-      ].map((o, i) => ({ ...o, img: ['url(/_blob/efd314dba584793d9f856bef7a808f38)', 'url(/_blob/5e5c40828dcd07a557e73cbd54b5a928)', 'url(/_blob/b03f046b21b8dccb1877c7b295243718)'][i], who: ['jules', 'nico', 'summer roll'][i], by: ['theo', 'ava', 'mia'][i], alt: ['Someone skiing down a snowy run', 'Someone leaning on a horse at a ranch', 'A photo from a film roll'][i], whoTxt: i === 2 ? 'summer roll' : '@' + ['jules', 'nico'][i], cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
+        { num: '01', title: 'Friends snap you', body: 'Only friends can post you. You approve every one.' },
+        { num: '02', title: 'Snapped live', body: 'Razzis go out live. No old camera roll.' },
+        { num: '03', title: 'Make a roll', body: 'Turn film scans or phone pics into an album.' },
+      ].map((o, i) => ({ ...o, img: ['url(/_blob/efd314dba584793d9f856bef7a808f38)', 'url(/_blob/5e5c40828dcd07a557e73cbd54b5a928)', 'url(/_blob/b03f046b21b8dccb1877c7b295243718)'][i], who: ['jules', 'nico', 'summer roll'][i], by: ['theo', 'ava', 'mia'][i], alt: ['Someone skiing down a snowy run', 'Someone leaning on a horse at a ranch', 'A photo from a film roll'][i], whoTxt: i === 2 ? 'summer roll' : '@' + ['jules', 'nico'][i], isRoll: i === 2, capLeft: i === 2 ? '32px' : '12px', cta: i === 2 ? 'Create your account' : 'Next' }))[s.obStep || 0],
       obDots: [0, 1, 2].map((i) => ({ w: i === (s.obStep || 0) ? 22 : 6, bg: i === (s.obStep || 0) ? '#1C1C1C' : '#D6D0C8' })),
       startOnboarding: () => this.setState({ screen: 'onboard', obStep: 0 }),
       obNext: () => (s.obStep || 0) >= 2 ? this.setState({ screen: 'signup' }) : this.setState({ obStep: (s.obStep || 0) + 1 }),
