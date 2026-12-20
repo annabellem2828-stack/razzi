@@ -10,6 +10,7 @@ import { listChats } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ChatSummary } from '../../lib/types';
 import { useSwipe } from '../../lib/useSwipe';
+import { FilmReel } from '../../components/FilmReel';
 
 type Sort = 'recent' | 'unread';
 
@@ -54,11 +55,15 @@ export default function Chats() {
       refreshing={false}
       onRefresh={load}
       ListEmptyComponent={
-        <Body muted>{chats === null
-            ? 'Loading…'
-            : sort === 'unread'
+        chats === null ? (
+          <View style={{ paddingTop: 30 }}>
+            <FilmReel />
+          </View>
+        ) : (
+        <Body muted>{sort === 'unread'
               ? 'You’re all caught up.'
               : 'No chats yet. When you and someone follow each other, a chat shows up here.'}</Body>
+        )
       }
       renderItem={({ item }) => (
         <PersonRow

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   useWindowDimensions,
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import { Icon } from '../components/Icon';
+import { FilmReel } from '../components/FilmReel';
 
 const INK = '#1C1C1C';
 const CREAM = '#F5F2EE';
@@ -318,7 +318,7 @@ function Big({ label, onPress, busy, disabled }: { label: string; onPress: () =>
       disabled={disabled || busy}
       style={({ pressed }) => [s.big, { opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }]}>
       {busy ? (
-        <ActivityIndicator color="#FFFFFF" />
+        <FilmReel size={26} tail={false} color="#FFFFFF" holeColor={INK} />
       ) : (
         <>
           <Text style={s.bigText}>{label}</Text>

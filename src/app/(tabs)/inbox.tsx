@@ -27,6 +27,7 @@ import type { ProfilePhoto } from '../../lib/types';
 import { RazziMedia } from '../../components/FilmLook';
 import { CaughtUp } from '../../components/CaughtUp';
 import { FadeTop } from '../../components/FadeTop';
+import { FilmReel } from '../../components/FilmReel';
 import { haptics } from '../../lib/haptics';
 
 /** Follow requests, people to follow back, photos of me waiting for approval, and decline updates. */
@@ -123,7 +124,7 @@ export default function Inbox() {
 
       <SectionLabel>Photos of you</SectionLabel>
       {photos && photos.length === 0 ? <CaughtUp /> : null}
-      {photos === null ? <Body muted>Loading…</Body> : null}
+      {photos === null ? <View style={{ paddingTop: 30 }}><FilmReel /></View> : null}
       <View style={{ gap: 16 }}>
         {(photos ?? []).map((item) => (
           <View key={item.photoId} style={s.card}>

@@ -34,6 +34,7 @@ import { PlayMark } from '../../../components/Video';
 import { RazziMedia } from '../../../components/FilmLook';
 import { FadeTop } from '../../../components/FadeTop';
 import { CaughtUp } from '../../../components/CaughtUp';
+import { FilmReel } from '../../../components/FilmReel';
 import { RollsShelf } from '../../../components/RollCards';
 import { Icon } from '../../../components/Icon';
 import { haptics } from '../../../lib/haptics';
@@ -274,7 +275,9 @@ export default function Feed() {
               </Pressable>
             </View>
           ) : items === null ? (
-            <Body muted>Loading…</Body>
+            <View style={{ paddingTop: 40 }}>
+              <FilmReel />
+            </View>
           ) : filter === 'razzin' ? (
             <View style={s.quiet}>
               <Text style={s.quietTitle}>

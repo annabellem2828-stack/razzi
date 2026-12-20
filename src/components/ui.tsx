@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { haptics } from '../lib/haptics';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { FilmReel } from './FilmReel';
 
 // White base with very light purple accents. Text colours pass WCAG AA.
 export const colors = {
@@ -94,7 +95,7 @@ export function Button({
         { backgroundColor: bg, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
         kind === 'secondary' && styles.outlined,
       ]}>
-      {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>}
+      {busy ? <FilmReel size={24} tail={false} color={fg} holeColor={bg === 'transparent' ? colors.bg : bg} /> : <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>}
     </Pressable>
   );
 }
@@ -111,7 +112,7 @@ export function ErrorText({ error }: { error: string | null }) {
 export function Loading() {
   return (
     <View style={[styles.screen, { justifyContent: 'center' }]}>
-      <ActivityIndicator color={colors.accent} />
+      <FilmReel />
     </View>
   );
 }
