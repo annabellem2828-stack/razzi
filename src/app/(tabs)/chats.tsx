@@ -5,7 +5,7 @@ import { FlatList, Text, View } from 'react-native';
 import { PersonRow } from '../../components/PersonRow';
 import { FadeTop } from '../../components/FadeTop';
 import { ProfileTabs } from '../../components/ProfileTabs';
-import { colors, ErrorText, fonts, PageTitle } from '../../components/ui';
+import { colors, ErrorText, fonts, PageTitle, TAB_SPACE } from '../../components/ui';
 import { listChats } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ChatSummary } from '../../lib/types';
@@ -56,7 +56,7 @@ export default function Chats() {
     <View style={{ flex: 1 }}>
     <FlatList showsVerticalScrollIndicator={false}
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 4 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: TAB_SPACE, gap: 4 }}
       data={shown}
       keyExtractor={(c) => c.other.id}
       refreshing={false}

@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { usePullRefresh } from '../../../lib/usePullRefresh';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type React from 'react';
 import {
   Animated,
   Easing,
@@ -16,7 +17,7 @@ import { Image } from 'expo-image';
 
 import { AccountBadge } from '../../../components/AccountBadge';
 import { Caption } from '../../../components/Caption';
-import { Body, colors, ErrorText, fonts, PageTitle, Screen } from '../../../components/ui';
+import { Body, colors, ErrorText, fonts, PageTitle, Screen, TAB_SPACE } from '../../../components/ui';
 import {
   getEngagement,
   getFeed,
@@ -273,7 +274,7 @@ export default function Feed() {
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ gap: 24, paddingTop: 18, paddingBottom: 24 }}
+        contentContainerStyle={{ gap: 24, paddingTop: 10, paddingBottom: TAB_SPACE }}
         numColumns={filter === 'razzin' ? 2 : 1}
         key={filter === 'razzin' ? 'grid' : 'list'}
         columnWrapperStyle={filter === 'razzin' ? { gap: 10 } : undefined}
@@ -337,7 +338,9 @@ export default function Feed() {
           }
           const e = likes[item.photoId] ?? { likes: 0, likedByMe: false };
           return (
-            <View style={{ gap: 8 }}>
+            <PostFrame item={item}>
+              {(media) => (
+            <>
               <View style={s.header}>
                 <Text style={s.who} onPress={() => router.push(`/feed/user/${item.subject.username}`)}>
                   @{item.subject.username}
@@ -349,7 +352,7 @@ export default function Feed() {
                 </Text>
                 <Text style={s.meta}>· {timeAgo(item.takenAt)}</Text>
               </View>
-              <RazziMedia item={item} style={s.image} />
+              {media}
               <View style={s.actions}>
                 {/* Like counts are hidden: press and hold the heart to see who liked it. */}
                 <Pressable
@@ -391,7 +394,9 @@ export default function Feed() {
                 </Pressable>
               </View>
               <Caption people={[item.subject]} caption={item.caption} />
-            </View>
+            </>
+              )}
+            </PostFrame>
           );
         }}
       />
@@ -399,6 +404,25 @@ export default function Feed() {
       </Animated.View>
       </View>
     </Screen>
+    </View>
+  );
+}
+
+/**
+ * One post in the feed. The photo or video keeps its own shape (never cropped), scaled down to fit,
+ * and the name, actions and caption line up with its edges.
+ */
+function PostFrame({ item, children }: { item: Parameters<typeof RazziMedia>[0]['item']; children: (media: React.ReactNode) => React.ReactNode }) {
+  const { width } = useWindowDimensions();
+  const [ratio, setRatio] = useState(3 / 4);
+  const onSize = useCallback((w: number, h: number) => setRatio(w / h), []);
+  const maxW = Math.min(width * 0.74, 300);
+  const maxH = (maxW * 4) / 3;
+  const w = Math.round(Math.min(maxW, maxH * ratio));
+  const h = Math.round(w / ratio);
+  return (
+    <View style={{ gap: 8, width: w, alignSelf: 'center' }}>
+      {children(<RazziMedia item={item} onSize={onSize} style={[s.image, { width: w, height: h }]} />)}
     </View>
   );
 }
@@ -415,9 +439,9 @@ const s = StyleSheet.create({
   meta: { color: colors.muted, fontWeight: '400', fontSize: 14 },
   by: { color: colors.accent, fontWeight: '700', fontSize: 14 },
   header: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
-  image: { width: '100%', aspectRatio: 3 / 4, borderRadius: 22, backgroundColor: colors.card },
+  image: { borderRadius: 16, backgroundColor: colors.card },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  pagerClip: { overflow: 'hidden', marginBottom: 12 },
+  pagerClip: { overflow: 'hidden', marginTop: -10, marginBottom: 4 },
   pager: { flexDirection: 'row' },
   pagerTab: { alignItems: 'center', justifyContent: 'center', minHeight: 40 },
   pagerOn: { color: colors.text, fontFamily: fonts.serif, fontSize: 19, letterSpacing: -0.5 },

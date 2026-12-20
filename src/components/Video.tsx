@@ -1,4 +1,5 @@
 import { useEvent } from 'expo';
+import { useEffect } from 'react';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon } from './Icon';
@@ -18,11 +19,14 @@ export function VideoClip({
   durationMs,
   style,
   autoPlay = true,
+  onSize,
 }: {
   uri: string;
   durationMs?: number | null;
   style?: StyleProp<ViewStyle>;
   autoPlay?: boolean;
+  /** Called with the video's own width and height once it's known. */
+  onSize?: (width: number, height: number) => void;
 }) {
   const player = useVideoPlayer(uri, (p) => {
     p.loop = true;
@@ -30,6 +34,14 @@ export function VideoClip({
     if (autoPlay) p.play();
   });
   const { muted } = useEvent(player, 'mutedChange', { muted: player.muted });
+  useEffect(() => {
+    if (!onSize) return;
+    const sub = player.addListener('videoTrackChange', ({ videoTrack }) => {
+      const size = videoTrack?.size;
+      if (size?.width && size.height) onSize(size.width, size.height);
+    });
+    return () => sub.remove();
+  }, [player, onSize]);
 
   return (
     <Pressable

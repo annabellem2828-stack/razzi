@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Body, Button, colors, Screen, Title } from '../../components/ui';
+import { Body, Button, colors, Screen, Title, TAB_SPACE } from '../../components/ui';
 import { formatDuration } from '../../components/Video';
 import { MAX_VIDEO_SECONDS } from '../../lib/upload';
 import { getRecentPhotos } from '../../lib/freshness';
@@ -383,7 +383,8 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 32,
     paddingTop: 14,
-    paddingBottom: 18,
+    // Clears the floating tab oval, which sits over the bottom of the camera.
+    paddingBottom: TAB_SPACE - 6,
   },
   thumb: {
     width: 56,

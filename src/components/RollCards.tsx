@@ -46,9 +46,9 @@ export function RollCard({ roll, compact }: { roll: Roll; compact?: boolean }) {
       accessibilityRole="button"
       accessibilityLabel={`Open roll ${roll.name || 'untitled'}`}
       style={({ pressed }) => [{ gap: compact ? 4 : 6, opacity: pressed ? 0.85 : 1 }]}>
-      <FilmStrip covers={roll.covers} frameHeight={compact ? 46 : 66} />
+      <FilmStrip covers={roll.covers} frameHeight={compact ? 35 : 66} />
       <View style={s.nameRow}>
-        <Text style={[s.name, compact && { fontSize: 21 }]} numberOfLines={1}>
+        <Text style={[s.name, compact && { fontSize: 17 }]} numberOfLines={1}>
           {roll.name || 'untitled roll'}
         </Text>
         {compact ? (
@@ -115,20 +115,20 @@ export function RollsShelf({ rolls, emptyTitle = 'no new rolls' }: { rolls: Roll
   return (
     <View style={{ gap: 10, marginHorizontal: -16 }}>
       <View style={[s.nameRow, { justifyContent: 'flex-start', paddingHorizontal: 18 }]}>
-        <Text style={[s.name, { fontSize: 22 }]}>{rolls.length ? 'rolls this week' : emptyTitle}</Text>
+        <Text style={[s.name, { fontSize: 19 }]}>{rolls.length ? 'rolls this week' : emptyTitle}</Text>
         {fresh ? <Text style={s.muted}>{fresh} new</Text> : null}
       </View>
       {rolls.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingHorizontal: 16 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}>
           {rolls.map((r) => (
-            <View key={r.id} style={{ width: 200, opacity: r.opened ? 0.5 : 1 }}>
+            <View key={r.id} style={{ width: 156, opacity: r.opened ? 0.5 : 1 }}>
               <RollCard roll={r} compact />
             </View>
           ))}
         </ScrollView>
       ) : (
         <View style={{ paddingHorizontal: 16, opacity: 0.55 }}>
-          <FilmStrip covers={SAMPLE} count={5} frameHeight={50} />
+          <FilmStrip covers={SAMPLE} count={5} frameHeight={38} />
         </View>
       )}
     </View>

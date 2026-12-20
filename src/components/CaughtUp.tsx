@@ -64,7 +64,7 @@ export function CaughtUp({ compact, small }: { compact?: boolean; small?: boolea
         {compact ? null : <Strip offset={5} duration={42000} />}
         {/* soft edges so the strips melt into the page */}
         <LinearGradient pointerEvents="none" colors={[colors.bg, colors.bg + '00', colors.bg + '00', colors.bg]} locations={[0, 0.25, 0.7, 1]} style={StyleSheet.absoluteFill} />
-        <LinearGradient pointerEvents="none" start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} colors={[colors.bg, colors.bg + '00', colors.bg + '00', colors.bg]} locations={[0, 0.2, 0.8, 1]} style={StyleSheet.absoluteFill} />
+        <LinearGradient pointerEvents="none" start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} colors={[colors.bg, colors.bg + '00', colors.bg + '00', colors.bg]} locations={[0, 0.1, 0.9, 1]} style={StyleSheet.absoluteFill} />
       </View>
       <Text style={s.title}>
         all caught <Text style={s.mark}>up</Text>

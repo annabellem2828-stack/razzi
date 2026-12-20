@@ -3,6 +3,8 @@ import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BottomTabBar, Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, headerTitleStyle } from '../../components/ui';
 import { haptics } from '../../lib/haptics';
@@ -10,12 +12,13 @@ import { getFollowState, getPendingForMe } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import { Icon, type IconName } from '../../components/Icon';
 import { Tour } from '../../components/Tour';
+import { TAB_PILL } from '../../components/ui';
 
 /** A tab icon, filled when its tab is open. */
 const icon = (name: IconName, filled: IconName) =>
   function TabIcon({ focused }: { focused: boolean }) {
     return (
-      <View style={{ alignItems: 'center', gap: 4, paddingTop: 6 }}>
+      <View style={{ alignItems: 'center' }}>
         <Icon name={focused ? filled : name} size={24} color={focused ? colors.ink : colors.muted} />
       </View>
     );
@@ -34,7 +37,7 @@ function CameraTabIcon({ focused }: { focused: boolean }) {
 function inboxIcon(count: number) {
   return function InboxIcon({ focused }: { focused: boolean }) {
     return (
-      <View style={{ alignItems: 'center', gap: 4, paddingTop: 6 }}>
+      <View style={{ alignItems: 'center' }}>
         <View>
           <Icon name={focused ? 'file-tray' : 'file-tray-outline'} size={24} color={focused ? colors.ink : colors.muted} />
           {count ? (
@@ -49,17 +52,36 @@ function inboxIcon(count: number) {
 }
 
 const tab = StyleSheet.create({
-  indicator: { position: 'absolute', left: 0, bottom: 42, width: 18, height: 4, borderRadius: 2, backgroundColor: colors.lilac },
+  indicator: { position: 'absolute', left: 0, bottom: 6, width: 16, height: 3, borderRadius: 2, backgroundColor: colors.lilac },
+  pill: {
+    position: 'absolute',
+    left: TAB_PILL.side,
+    right: TAB_PILL.side,
+    height: TAB_PILL.height,
+    borderRadius: 999,
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  shadow: {
+    position: 'absolute',
+    left: TAB_PILL.side,
+    right: TAB_PILL.side,
+    height: TAB_PILL.height,
+    borderRadius: 999,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+  },
   camera: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
-    borderWidth: 3,
-    borderColor: colors.bg,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.9)',
   },
   cameraOn: { borderColor: colors.primary },
   badge: {
@@ -95,35 +117,50 @@ function useApproveCount() {
   return { count, refresh };
 }
 
-/** The tab bar, with one lilac bar that glides to the open tab (hidden on the camera). */
+/**
+ * The tab bar: a floating, see-through oval near the bottom of the screen, so the page shows around it.
+ * One lilac bar glides to the open tab (hidden on the camera), and on the camera the oval turns dark.
+ */
 function TabBar(props: BottomTabBarProps) {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const bottom = tabPillBottom(insets.bottom);
   const index = props.state.index;
+  const onCamera = index === 0;
   const x = useRef(new Animated.Value(index)).current;
-  const show = useRef(new Animated.Value(index === 0 ? 0 : 1)).current;
+  const show = useRef(new Animated.Value(onCamera ? 0 : 1)).current;
+  const dark = useRef(new Animated.Value(onCamera ? 1 : 0)).current;
   useEffect(() => {
     Animated.parallel([
       Animated.timing(x, { toValue: index, duration: 420, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }),
-      Animated.timing(show, { toValue: index === 0 ? 0 : 1, duration: 200, useNativeDriver: true }),
+      Animated.timing(show, { toValue: onCamera ? 0 : 1, duration: 200, useNativeDriver: true }),
+      Animated.timing(dark, { toValue: onCamera ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start();
-  }, [index, x, show]);
-  // On the camera the bar fades to black, so it reads as one piece with the viewfinder.
-  const dark = useRef(new Animated.Value(index === 0 ? 1 : 0)).current;
-  useEffect(() => {
-    Animated.timing(dark, { toValue: index === 0 ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [index, dark]);
-  const slot = width / props.state.routes.length;
-  const [barHeight, setBarHeight] = useState(0);
+  }, [index, onCamera, x, show, dark]);
+  const slot = (width - TAB_PILL.side * 2) / props.state.routes.length;
   return (
-    <Animated.View onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)} style={{ backgroundColor: dark.interpolate({ inputRange: [0, 1], outputRange: [colors.bg, '#141414'] }) }}>
-      <BottomTabBar {...props} />
-      <Animated.View
-        pointerEvents="none"
-        style={[tab.indicator, { opacity: show, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - 9) }] }]}
-      />
-      <Tour slot={slot} barHeight={barHeight} />
-    </Animated.View>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_PILL.height + bottom }}>
+      <View pointerEvents="none" style={[tab.shadow, { bottom, backgroundColor: colors.bg }]} />
+      <View style={[tab.pill, { bottom, borderColor: onCamera ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)' }]}>
+        <BlurView intensity={40} tint={onCamera ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.62)' }]} />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(30,30,30,0.78)', opacity: dark }]} />
+        <BottomTabBar {...props} insets={{ ...props.insets, bottom: 0, left: 0, right: 0 }} />
+        <Animated.View
+          pointerEvents="none"
+          style={[tab.indicator, { opacity: show, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - 8) }] }]}
+        />
+      </View>
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: TAB_PILL.side, right: TAB_PILL.side, bottom: TAB_PILL.height + bottom }}>
+        <Tour slot={slot} barHeight={TAB_PILL.height + bottom} />
+      </View>
+    </View>
   );
+}
+
+/** How far the oval sits above the bottom edge: a little into the home-indicator area, so it takes less room. */
+function tabPillBottom(safeBottom: number) {
+  return safeBottom > 0 ? Math.max(10, safeBottom - 14) : 12;
 }
 
 export default function TabLayout() {
@@ -137,7 +174,9 @@ export default function TabLayout() {
         headerTintColor: colors.text,
         headerTitleStyle,
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: 88, paddingTop: 8 },
+        tabBarStyle: { backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: TAB_PILL.height, paddingTop: 0, paddingBottom: 0 },
+        tabBarItemStyle: { justifyContent: 'center', alignItems: 'center', paddingTop: 0, paddingBottom: 0, height: TAB_PILL.height },
+        tabBarIconStyle: { flex: 1 },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarShowLabel: false,

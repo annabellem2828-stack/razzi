@@ -5,6 +5,11 @@ import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } fro
 import { FilmReel } from './FilmReel';
 
 // White base with very light purple accents. Text colours pass WCAG AA.
+/** The floating tab oval: its height and gap from the screen sides. */
+export const TAB_PILL = { height: 56, side: 16 };
+/** Room to leave at the bottom of a tab's scrolling content so the last item clears the oval. */
+export const TAB_SPACE = 104;
+
 export const colors = {
   bg: '#F5F2EE',
   card: '#FFFFFF',
@@ -124,7 +129,7 @@ export const styles = StyleSheet.create({
   body: { color: colors.text, fontSize: 16, lineHeight: 22 },
   outlined: { borderWidth: 1, borderColor: '#D9D3CA' },
   pageTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
-  pageTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 36, lineHeight: 42, letterSpacing: -1.5, color: colors.ink },
+  pageTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 30, lineHeight: 36, letterSpacing: -1.2, color: colors.ink },
   button: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 18, alignItems: 'center' },
   buttonText: { color: colors.text, fontSize: 16, fontWeight: '600', letterSpacing: 0.2 },
   field: {

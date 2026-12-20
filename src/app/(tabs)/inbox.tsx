@@ -7,7 +7,7 @@ import { Caption } from '../../components/Caption';
 
 import { PersonRow, SectionLabel, SmallButton } from '../../components/PersonRow';
 import { ShowMore } from '../../components/ShowMore';
-import { Body, Button, colors, ErrorText, PageTitle } from '../../components/ui';
+import { Body, Button, colors, ErrorText, PageTitle, TAB_SPACE } from '../../components/ui';
 import { timeAgo } from '../../lib/time';
 import {
   acceptFollower,
@@ -93,7 +93,7 @@ export default function Inbox() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <PageTitle title="inbox" />
     <View style={{ flex: 1 }}>
-    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: TAB_SPACE }}>
       <ErrorText error={error} />
 
       <ShowMore

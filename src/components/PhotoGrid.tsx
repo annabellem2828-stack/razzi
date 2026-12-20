@@ -2,7 +2,7 @@ import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from
 import { RazziMedia } from './FilmLook';
 
 import type { ProfileLayout, ProfilePhoto } from '../lib/types';
-import { colors } from './ui';
+import { colors, TAB_SPACE } from './ui';
 import { PlayMark } from './Video';
 
 const PAD = 16;
@@ -52,7 +52,7 @@ export function PhotoGrid({
       showsVerticalScrollIndicator={false}
       ListEmptyComponent={typeof empty === 'string' ? <Text style={s.empty}>{empty}</Text> : empty}
       columnWrapperStyle={columns > 1 ? { gap } : undefined}
-      contentContainerStyle={{ gap, paddingTop: topPad, paddingBottom: 24, flexGrow: 1 }}
+      contentContainerStyle={{ gap, paddingTop: topPad, paddingBottom: TAB_SPACE, flexGrow: 1 }}
       renderItem={({ item }) => (
         <Pressable
           onPress={onPress ? () => onPress(item) : undefined}

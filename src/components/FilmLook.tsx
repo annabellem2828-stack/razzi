@@ -26,16 +26,24 @@ export function FilmLook({ on = true }: { on?: boolean }) {
 export function RazziMedia({
   item,
   style,
+  onSize,
 }: {
   item: { photoId?: string; mediaType: 'image' | 'video'; imageUrl?: string; videoUrl?: string; durationMs?: number | null; film?: boolean };
   style?: StyleProp<ViewStyle>;
+  /** Called with the photo's or video's own width and height once it loads. */
+  onSize?: (width: number, height: number) => void;
 }) {
   return (
     <View style={[{ overflow: 'hidden' }, style]}>
       {item.mediaType === 'video' && item.videoUrl ? (
-        <VideoClip key={item.photoId} uri={item.videoUrl} durationMs={item.durationMs} style={StyleSheet.absoluteFill} />
+        <VideoClip key={item.photoId} uri={item.videoUrl} durationMs={item.durationMs} style={StyleSheet.absoluteFill} onSize={onSize} />
       ) : item.imageUrl ? (
-        <ExpoImage transition={180} source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} />
+        <ExpoImage
+          transition={180}
+          source={{ uri: item.imageUrl }}
+          style={StyleSheet.absoluteFill}
+          onLoad={onSize ? (e) => e.source.width && e.source.height && onSize(e.source.width, e.source.height) : undefined}
+        />
       ) : null}
       <FilmLook on={!!item.film} />
     </View>
