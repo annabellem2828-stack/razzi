@@ -9,7 +9,7 @@ const migration = fs.readdirSync(migrationsDir).sort().map((f) => fs.readFileSyn
 await db.exec(`
 create role authenticated; create role anon; create role service_role;
 create schema auth; create schema storage;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$;
 create table storage.buckets (id text primary key, name text, public bool, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text, owner uuid);
@@ -297,6 +297,16 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   fails('look cannot change after it was decided', await as(A, `select set_photo_filter($1,null)`, [f1]));
 }
 
+// ---- find friends from contacts
+{
+  await db.exec(`update auth.users set email = 'Bee@Example.com' where id = '${C}'`);
+  const crypto = await import('node:crypto');
+  const hash = (e) => crypto.createHash('sha256').update(e.trim().toLowerCase()).digest('hex');
+  ok('contacts: a matching email hash finds the person', await as(A, `select id from match_contacts($1)`, [[hash(' bee@example.com'), hash('nobody@x.com')]]), [{ id: C }]);
+  ok('contacts: no match, no one', await as(A, `select id from match_contacts($1)`, [[hash('nobody@x.com')]]), []);
+  ok('contacts: you never find yourself', await as(C, `select id from match_contacts($1)`, [[hash('bee@example.com')]]), []);
+  ok('contacts: empty list returns nothing', await as(A, `select id from match_contacts('{}')`), []);
+}
 // ---- function access
 {
   await db.exec(`reset role; set role anon;`);

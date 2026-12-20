@@ -54,7 +54,14 @@ export function Segmented<T extends string>({
                 {o.count ? <Text style={[s.count, on && { color: colors.primaryText }]}>{o.count}</Text> : null}
               </View>
             ) : (
-              <Text style={[s.text, on && { color: colors.primaryText }]}>{o.label}</Text>
+              <View style={s.iconRow}>
+                <Text style={[s.text, on && { color: colors.primaryText }]}>{o.label}</Text>
+                {o.count !== undefined && o.count !== '' ? (
+                  <View style={s.pill}>
+                    <Text style={s.pillText}>{o.count}</Text>
+                  </View>
+                ) : null}
+              </View>
             )}
           </Pressable>
         );
@@ -70,4 +77,6 @@ const s = StyleSheet.create({
   text: { color: colors.muted, fontWeight: '700', fontSize: 14 },
   iconRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   count: { color: colors.muted, fontWeight: '800', fontSize: 15 },
+  pill: { minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: '#7A64C0', alignItems: 'center', justifyContent: 'center' },
+  pillText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
 });

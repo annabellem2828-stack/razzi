@@ -795,3 +795,17 @@ export async function deleteRoll(rollId: string) {
   check(await supabase.from('rolls').delete().eq('id', rollId));
   if (photos.length) await supabase.storage.from(PHOTO_BUCKET).remove(photos.map((p) => p.storage_path));
 }
+
+// ---------------------------------------------------------------- contacts
+
+/**
+ * People on Razzi whose sign-in email is in your contacts. Only SHA-256 hashes
+ * of the addresses leave the phone, never the addresses themselves.
+ */
+export async function matchContacts(emails: string[]): Promise<SearchResult[]> {
+  const { digestStringAsync, CryptoDigestAlgorithm } = await import('expo-crypto');
+  const clean = [...new Set(emails.map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@')))].slice(0, 3000);
+  if (!clean.length) return [];
+  const hashes = await Promise.all(clean.map((e) => digestStringAsync(CryptoDigestAlgorithm.SHA256, e)));
+  return (check(await supabase.rpc('match_contacts', { p_hashes: hashes })) ?? []) as SearchResult[];
+}

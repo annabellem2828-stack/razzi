@@ -42,6 +42,15 @@ export default function CameraScreen() {
     }).start();
   }, [mode, modeAnim]);
 
+  // Opening the camera fades the whole screen from the cream page into black.
+  const veil = useRef(new Animated.Value(1)).current;
+  useFocusEffect(
+    useCallback(() => {
+      veil.setValue(1);
+      Animated.timing(veil, { toValue: 0, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }, [veil]),
+  );
+
   // Swipe anywhere on the camera to switch between photo and video.
   const swipeRef = useRef<(m: 'photo' | 'video') => void>(() => {});
   const swipe = useSwipe(
@@ -310,6 +319,7 @@ export default function CameraScreen() {
           <Icon name="sync-outline" size={22} color="#fff" />
         </Pressable>
       </View>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg, opacity: veil }]} />
     </SafeAreaView>
   );
 }

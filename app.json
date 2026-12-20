@@ -58,7 +58,13 @@
           "backgroundColor": "#F5F2EE"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Razzi checks your contacts to find friends who are already on Razzi. Your contacts are never stored or shown to anyone."
+        }
+      ]
     ],
     "scheme": "razzi",
     "extra": {

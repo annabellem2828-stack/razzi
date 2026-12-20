@@ -1,16 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 
 import { PersonRow } from '../../components/PersonRow';
 import { FadeTop } from '../../components/FadeTop';
 import { Segmented } from '../../components/Segmented';
-import { Body, colors, ErrorText, PageTitle } from '../../components/ui';
+import { colors, ErrorText, fonts, PageTitle } from '../../components/ui';
 import { listChats } from '../../lib/api';
 import { useMyId } from '../../lib/auth';
 import type { ChatSummary } from '../../lib/types';
 import { useSwipe } from '../../lib/useSwipe';
 import { FilmReel } from '../../components/FilmReel';
+import { ContactsCard } from '../../components/ContactsCard';
 
 type Sort = 'recent' | 'unread';
 
@@ -40,7 +41,8 @@ export default function Chats() {
       <Segmented
         options={[
           { value: 'recent', label: 'All' },
-          { value: 'unread', label: 'Unread' },
+          // The count shows once you have friends (every friend gets a chat).
+          { value: 'unread', label: 'Unread', count: chats?.length ? String(chats.filter((c) => c.unread).length) : undefined },
         ]}
         value={sort}
         onChange={setSort}
@@ -60,9 +62,13 @@ export default function Chats() {
             <FilmReel />
           </View>
         ) : (
-        <Body muted>{sort === 'unread'
-              ? 'You’re all caught up.'
-              : 'No chats yet. When you and someone follow each other, a chat shows up here.'}</Body>
+        <View style={{ gap: 18, paddingTop: 40 }}>
+          <Text style={{ textAlign: 'center', fontFamily: fonts.serifItalic, fontSize: 22, color: colors.muted }}>
+            {sort === 'unread' && chats.length ? 'no unread chats' : 'no chats yet'}
+            <Text style={{ fontFamily: fonts.serif, color: '#A99BCB' }}>.</Text>
+          </Text>
+          {chats.length === 0 ? <ContactsCard /> : null}
+        </View>
         )
       }
       renderItem={({ item }) => (

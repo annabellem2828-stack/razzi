@@ -5,6 +5,7 @@ import { FlatList, View } from 'react-native';
 import { PersonRow, SectionLabel } from '../components/PersonRow';
 import { Body, colors, ErrorText, Field } from '../components/ui';
 import { searchProfiles, type SearchResult } from '../lib/api';
+import { ContactsCard } from '../components/ContactsCard';
 
 /** Search people by name or @username. Opened from the search icon on the Feed. */
 export default function Search() {
@@ -52,6 +53,11 @@ export default function Search() {
         ListHeaderComponent={
           <>
             <ErrorText error={error} />
+            {searching ? null : (
+              <View style={{ marginBottom: 12 }}>
+                <ContactsCard />
+              </View>
+            )}
             {results?.length ? <SectionLabel>{searching ? 'People' : 'Suggested'}</SectionLabel> : null}
           </>
         }

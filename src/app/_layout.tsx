@@ -52,6 +52,7 @@ function RootStack() {
         <Stack.Screen name="photo/[photoId]" options={{ title: '' }} />
         <Stack.Screen name="chat/[userId]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
+        <Stack.Screen name="contacts" options={{ title: '' }} />
         <Stack.Screen name="blocked" options={{ title: 'Blocked accounts' }} />
         <Stack.Screen name="removed" options={{ title: 'Removed posts', headerShadowVisible: false }} />
         <Stack.Screen name="saved" options={{ title: 'Saved posts', headerShadowVisible: false }} />

@@ -282,7 +282,7 @@ export default function Feed() {
               <FilmReel />
             </View>
           ) : (
-            <CaughtUp />
+            <CaughtUp compact />
           )
         }
         ListFooterComponent={

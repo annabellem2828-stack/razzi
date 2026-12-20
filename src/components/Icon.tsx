@@ -19,6 +19,7 @@ const SF: Record<string, SFSymbol> = {
   'bookmark-outline': 'bookmark',
   camera: 'camera.fill',
   'camera-outline': 'camera',
+  'person-add-outline': 'person.badge.plus',
   'videocam-outline': 'video',
   'chatbubble-outline': 'bubble.right',
   chatbubbles: 'bubble.left.and.bubble.right.fill',
