@@ -411,15 +411,16 @@ export default function Feed() {
 }
 
 /**
- * One post in the feed. The photo or video keeps its own shape (never cropped), scaled down to fit,
+ * One post in the feed. The photo or video keeps its own shape (never cropped), at the full page width,
  * and the name, actions and caption line up with its edges.
  */
 function PostFrame({ item, children }: { item: Parameters<typeof RazziMedia>[0]['item']; children: (media: React.ReactNode) => React.ReactNode }) {
   const { width } = useWindowDimensions();
   const [ratio, setRatio] = useState(3 / 4);
   const onSize = useCallback((w: number, h: number) => setRatio(w / h), []);
-  const maxW = Math.min(width * 0.74, 300);
-  const maxH = (maxW * 4) / 3;
+  // Full width of the page; only very tall shots get narrower, so one post never fills more than the screen.
+  const maxW = width - 40;
+  const maxH = maxW * 1.5;
   const w = Math.round(Math.min(maxW, maxH * ratio));
   const h = Math.round(w / ratio);
   return (
