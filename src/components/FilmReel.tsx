@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const INK = '#1C1C1C';
 const FACE = '#2A2724';
@@ -15,7 +16,7 @@ export function FilmReel({
   size = 44,
   color = INK,
   holeColor = PAGE,
-  tail = true,
+  tail = false,
 }: {
   size?: number;
   /** The reel's body. */
@@ -81,6 +82,15 @@ export function FilmReel({
               ))}
             </View>
           ))}
+          {/* The film fades away at its end instead of stopping at a hard edge. */}
+          <LinearGradient
+            pointerEvents="none"
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            colors={[holeColor + '00', holeColor + '00', holeColor]}
+            locations={[0, 0.5, 0.96]}
+            style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
+          />
         </View>
       ) : null}
       <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: size, height: size, transform: [{ rotate }] }}>
