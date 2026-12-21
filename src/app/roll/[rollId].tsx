@@ -56,7 +56,10 @@ export default function RollViewer() {
           </Text>
           {roll ? (
             <Text style={s.meta} numberOfLines={1}>
-              by @{roll.owner.username}
+              by{' '}
+              <Text style={s.owner} onPress={() => router.push(`/user/${roll.owner.username}`)} accessibilityRole="link">
+                @{roll.owner.username}
+              </Text>
               {rollMeta(roll) ? ` · ${rollMeta(roll)}` : ''}
             </Text>
           ) : null}
@@ -116,6 +119,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingBottom: 14 },
   title: { fontFamily: fonts.serifItalic, fontSize: 36, color: '#F5F2EE' },
   meta: { color: 'rgba(245,242,238,0.6)', fontSize: 13 },
+  owner: { color: '#F5F2EE', fontWeight: '600' },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   strip: { flexDirection: 'row', backgroundColor: '#1F1D1B', borderRadius: 8, paddingHorizontal: 6, overflow: 'hidden' },
   holes: { width: 6, justifyContent: 'space-between', paddingVertical: 10, gap: 10, overflow: 'hidden' },

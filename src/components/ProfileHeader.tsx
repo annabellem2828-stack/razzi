@@ -104,9 +104,9 @@ export function ProfileHeader({
 
 const s = StyleSheet.create({
   wrap: { gap: 14, marginBottom: 14 },
-  top: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   // A rounded square as tall as the name, counts and buttons beside it.
-  avatar: { aspectRatio: 1, minHeight: 76, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.primary },
+  avatar: { width: 112, height: 112, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.primary },
   name: { flexShrink: 1, color: colors.text, fontSize: 34, fontFamily: 'SpaceGrotesk_600SemiBold', lineHeight: 40, letterSpacing: -1.2 },
   dot: { fontFamily: 'SpaceGrotesk_600SemiBold', color: '#A99BCB' },
   muted: { color: colors.muted, fontSize: 14 },

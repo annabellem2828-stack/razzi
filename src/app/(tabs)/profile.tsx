@@ -108,7 +108,7 @@ export default function MyProfile() {
           router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
         }}
         columns={profile?.profile_layout ?? 3}
-        topPad={34}
+        topPad={0}
         caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
@@ -121,21 +121,16 @@ export default function MyProfile() {
                 touchInHeader.current = !touchOnTabs.current;
                 touchOnTabs.current = false;
               }}>
+            {/* Settings sits above the header, so your profile lays out exactly like anyone else's. */}
+            <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} hitSlop={6} style={s.gear}>
+              <Icon name="settings-outline" size={22} color={colors.accentText} />
+            </Pressable>
             <ProfileHeader
               profile={profile}
               reloadKey={photos}
               onPressFollowers={() => router.push('/people?show=followers')}
               onPressFollowing={() => router.push('/people?show=following')}
-              onPressHandle={() => setAccountsOpen(true)}
-              action={
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Settings"
-                  onPress={() => router.push('/settings')}
-                  style={s.gear}>
-                  <Icon name="settings-outline" size={22} color={colors.accentText} />
-                </Pressable>
-              }>
+              onPressHandle={() => setAccountsOpen(true)}>
               {(stats) => (
                 <>
                   <ErrorText error={error} />
@@ -172,7 +167,8 @@ export default function MyProfile() {
 
 const s = StyleSheet.create({
   gear: {
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-end',
+    marginBottom: -6,
     borderRadius: 22,
     width: 44,
     height: 44,
