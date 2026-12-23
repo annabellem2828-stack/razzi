@@ -9,7 +9,7 @@ export type ProfileTab = 'photos' | 'snapped';
 export type ProfileFilter = 'all' | 'razzis' | 'rolls';
 
 const FILTERS: ProfileFilter[] = ['all', 'razzis', 'rolls'];
-/** What each tab says: spotted (photos of them, plus their rolls) and snapped (photos they took). */
+/** What each tab says: profile (photos of them, plus their rolls) and snapped (photos they took). */
 const TAB_LABEL: Record<ProfileTab, string> = { photos: 'profile', snapped: 'snapped' };
 
 /**
