@@ -150,7 +150,8 @@ export default function UserProfile() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: `@${username}` }} />
+      {/* The handle shows under their name, so the top bar stays empty. */}
+      <Stack.Screen options={{ title: '' }} />
       <View style={{ flex: 1 }} {...swipe} onTouchStart={onTouchStart}>
       <ProfileMasonry
         photos={tab === 'photos' && filter === 'rolls' ? [] : photos ?? []}

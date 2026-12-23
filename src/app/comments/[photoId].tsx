@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { Handle, WithMentions } from '../../components/Mentions';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -69,7 +70,7 @@ export default function Comments() {
           // Deleting is checked by the server too: your own comments, or any on a photo of you or by you.
           <Pressable onLongPress={() => confirmDelete(item)}>
             <Text style={s.text}>
-              <Text style={s.name}>@{item.author.username}</Text> {item.body}
+              <Handle username={item.author.username} style={s.name} /> <WithMentions text={item.body} />
             </Text>
           </Pressable>
         )}

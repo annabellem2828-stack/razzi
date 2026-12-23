@@ -122,8 +122,15 @@ export default function Chat() {
       <Stack.Screen
         options={{
           headerTitle: () => (
-            <Pressable onPress={() => other && router.push(`/user/${other.username}`)}>
+            // Tap their name (or handle) to open their profile.
+            <Pressable
+              onPress={() => other && router.push(`/user/${other.username}`)}
+              hitSlop={12}
+              accessibilityRole="link"
+              accessibilityLabel={other ? `Open ${name}'s profile` : undefined}
+              style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.6 : 1 })}>
               <Text style={s.title}>{name}</Text>
+              {other ? <Text style={s.handle}>@{other.username}</Text> : null}
             </Pressable>
           ),
           headerRight: () => (
@@ -266,6 +273,7 @@ const s = StyleSheet.create({
   infoLine: { color: colors.text, fontSize: 14 },
   infoNum: { color: colors.accentText, fontWeight: '800', fontSize: 17 },
   title: { color: colors.text, fontWeight: '800', fontSize: 16, textAlign: 'center' },
+  handle: { color: colors.muted, fontSize: 12, textAlign: 'center' },
   sub: { color: colors.muted, fontSize: 12 },
   bubble: { maxWidth: '78%', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 16 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.primary },

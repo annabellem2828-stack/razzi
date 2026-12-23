@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 
 import type { Roll } from '../lib/api';
 import { colors, fonts } from './ui';
+import { Handle } from './Mentions';
 
 export function rollMeta(r: Pick<Roll, 'camera' | 'shotDate'>): string {
   return [r.camera, r.shotDate].filter(Boolean).join(' · ');
@@ -59,7 +60,7 @@ export function RollCard({ roll, compact }: { roll: Roll; compact?: boolean }) {
       </View>
       {compact ? (
         <Text style={s.muted} numberOfLines={1}>
-          @{roll.owner.username}
+          <Handle username={roll.owner.username} />
           {meta ? ` · ${meta}` : ''}
         </Text>
       ) : meta ? (
