@@ -114,6 +114,7 @@ export default function MyProfile() {
           router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
         }}
         columns={profile?.profile_layout ?? 3}
+        topPad={18}
         caption={tab === 'photos' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}

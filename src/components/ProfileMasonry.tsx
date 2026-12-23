@@ -88,6 +88,7 @@ export function ProfileMasonry({
   onRollsMoved,
   refreshing,
   onRefresh,
+  topPad = 0,
 }: {
   photos: ProfilePhoto[];
   rolls: Roll[];
@@ -105,6 +106,8 @@ export function ProfileMasonry({
   onRollsMoved?: (slots: { id: string; slot: number }[]) => void;
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Space above the header, so it starts below the fade at the top. */
+  topPad?: number;
 }) {
   const { width } = useWindowDimensions();
   const items = useMemo(() => mixRolls(photos, rolls), [photos, rolls]);
@@ -196,7 +199,7 @@ export function ProfileMasonry({
     <ScrollView
       scrollEnabled={!drag}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: TAB_SPACE, flexGrow: 1 }}
+      contentContainerStyle={{ paddingTop: topPad, paddingBottom: TAB_SPACE, flexGrow: 1 }}
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}>
       {header}
       {items.length === 0 ? (
