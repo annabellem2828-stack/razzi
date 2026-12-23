@@ -48,8 +48,8 @@ function RootStack() {
         <Stack.Screen name="recent" options={{ title: 'Last 5 minutes' }} />
         <Stack.Screen name="people" options={{ title: 'People' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings', headerShadowVisible: false }} />
-        <Stack.Screen name="comments/[photoId]" options={{ title: 'Comments', presentation: 'modal' }} />
-        <Stack.Screen name="likes/[photoId]" options={{ title: 'Likes', presentation: 'modal' }} />
+        <Stack.Screen name="comments/[photoId]" options={{ title: 'Comments' }} />
+        <Stack.Screen name="likes/[photoId]" options={{ title: 'Likes' }} />
         <Stack.Screen name="user/[username]" options={{ title: '' }} />
         <Stack.Screen name="photo/[photoId]" options={{ title: '' }} />
         <Stack.Screen name="chat/[userId]" options={{ title: '' }} />

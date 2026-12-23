@@ -33,10 +33,7 @@ export default function Likes() {
           <PersonRow
             person={item}
             plain
-            onPress={() => {
-              router.back();
-              router.push(`/user/${item.username}`);
-            }}
+            onPress={() => router.push(`/user/${item.username}`)}
           />
         )}
       />
