@@ -10,10 +10,10 @@ export type ProfileFilter = 'all' | 'razzis' | 'rolls';
 
 const FILTERS: ProfileFilter[] = ['all', 'razzis', 'rolls'];
 /** What each tab says: spotted (photos of them, plus their rolls) and snapped (photos they took). */
-const TAB_LABEL: Record<ProfileTab, string> = { photos: 'spotted', snapped: 'snapped' };
+const TAB_LABEL: Record<ProfileTab, string> = { photos: 'profile', snapped: 'snapped' };
 
 /**
- * Under a profile's bio: "spotted" (razzis of them and their rolls) and "snapped"
+ * Under a profile's bio: "profile" (razzis of them and their rolls) and "snapped"
  * (photos they took), with a small filter pill on the right for photos.
  * While rolls are being moved, it shows a hint and a done button instead.
  */
