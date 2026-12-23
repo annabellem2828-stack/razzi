@@ -3,12 +3,11 @@ import { usePullRefresh } from '../../lib/usePullRefresh';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSwipe } from '../../lib/useSwipe';
 import type { ComponentProps } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { PhotoGrid } from '../../components/PhotoGrid';
+import { ProfileMasonry } from '../../components/ProfileMasonry';
+import { ProfileFilterBar, type ProfileFilter, type ProfileTab } from '../../components/ProfileFilterBar';
 import { ProfileHeader } from '../../components/ProfileHeader';
-import { ProfileTabs } from '../../components/ProfileTabs';
-import { RollCard } from '../../components/RollCards';
 import { colors, ErrorText, Screen } from '../../components/ui';
 import { setPhotoList } from '../../lib/photoNav';
 import {
@@ -27,16 +26,15 @@ import { useMyId } from '../../lib/auth';
 import type { Profile, ProfilePhoto } from '../../lib/types';
 import { Icon, type IconName } from '../../components/Icon';
 
-type Section = 'of' | 'by' | 'rolls';
-
-/** Someone's profile: photos others took of them, and photos they took. */
+/** Someone's profile: photos others took of them with their rolls mixed in, and photos they took. */
 export default function UserProfile() {
   const { username } = useLocalSearchParams<{ username: string }>();
   const myId = useMyId();
   const [user, setUser] = useState<Profile | null>(null);
   const [relation, setRelation] = useState<'none' | 'pending' | 'accepted'>('none');
   const [theyFollowMe, setTheyFollowMe] = useState(false);
-  const [section, setSection] = useState<Section>('of');
+  const [tab, setTab] = useState<ProfileTab>('photos');
+  const [filter, setFilter] = useState<ProfileFilter>('all');
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [rolls, setRolls] = useState<Roll[]>([]);
   const [busy, setBusy] = useState(false);
@@ -52,16 +50,16 @@ export default function UserProfile() {
       setRelation(mine);
       setTheyFollowMe(theirs === 'accepted');
       const [list, theirRolls] = await Promise.all([
-        section === 'of' ? getProfilePhotos(u.id) : section === 'by' ? getTakenBy(u.id) : Promise.resolve([]),
+        tab === 'photos' ? getProfilePhotos(u.id) : getTakenBy(u.id),
         getRolls(u.id).catch(() => [] as Roll[]),
       ]);
       setRolls(theirRolls);
-      if (section === 'rolls' && !theirRolls.length) setSection('of');
+      if (!theirRolls.length) setFilter('all');
       setPhotos(list);
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [username, myId, section]);
+  }, [username, myId, tab]);
   const pull = usePullRefresh(load);
 
   useEffect(() => {
@@ -130,18 +128,17 @@ export default function UserProfile() {
   }
   const isMe = user?.id === myId;
   // Swipe between their tabs. A swipe that starts in the header (above the tabs) goes back.
-  const order: Section[] = rolls.length ? ['of', 'rolls', 'by'] : ['of', 'by'];
   const touchInHeader = useRef(false);
   const startedInHeader = useRef(false);
   const touchOnTabs = useRef(false);
   const swipe = useSwipe(
     () => {
       if (startedInHeader.current) return;
-      setSection((cur) => order[Math.min(order.indexOf(cur) + 1, order.length - 1)]);
+      setTab('snapped');
     },
     () => {
       if (startedInHeader.current) return router.canGoBack() ? router.back() : undefined;
-      setSection((cur) => order[Math.max(order.indexOf(cur) - 1, 0)]);
+      setTab('photos');
     },
   );
   const onTouchStart: typeof swipe.onTouchStart = (e) => {
@@ -155,27 +152,30 @@ export default function UserProfile() {
     <Screen>
       <Stack.Screen options={{ title: `@${username}` }} />
       <View style={{ flex: 1 }} {...swipe} onTouchStart={onTouchStart}>
-      <PhotoGrid
-        photos={photos ?? []}
-        onPress={(p) => {
+      <ProfileMasonry
+        photos={tab === 'photos' && filter === 'rolls' ? [] : photos ?? []}
+        rolls={tab === 'photos' && filter !== 'razzis' ? rolls : []}
+        onPressPhoto={(p) => {
           setPhotoList(photos ?? []);
           router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
         }}
         columns={user?.profile_layout ?? 3}
-        caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
+        caption={tab === 'photos' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
-        onLongPress={report}
+        onLongPressPhoto={report}
         empty={
-          !user
-            ? 'No such user.'
-            : relation !== 'accepted' && !isMe
-              ? 'Follow them to see their photos.'
-              : section === 'rolls'
-                ? ''
-                : section === 'of'
-                ? 'No photos of them yet. Be the first to snap them.'
-                : 'They haven’t snapped anyone yet.'
+          photos === null ? null : (
+            <Text style={st.empty}>
+              {!user
+                ? 'No such user.'
+                : relation !== 'accepted' && !isMe
+                  ? 'Follow them to see their photos.'
+                  : tab === 'photos'
+                    ? 'No photos of them yet. Be the first to snap them.'
+                    : 'They haven’t snapped anyone yet.'}
+            </Text>
+          )
         }
         header={
           user ? (
@@ -203,30 +203,10 @@ export default function UserProfile() {
                   </View>
                 ) : undefined
               }>
-              {(stats) => (
-                <>
-                  <ErrorText error={error} />
-                  <View onTouchStart={() => (touchOnTabs.current = true)}>
-                  <ProfileTabs<Section>
-                    options={[
-                      { value: 'of', label: 'Photos of them', short: 'of them', count: stats?.photos_of, icon: 'scan-outline' },
-                      ...(rolls.length ? [{ value: 'rolls' as const, label: 'Rolls', short: 'rolls', count: rolls.length, icon: 'film-outline' as const }] : []),
-                      { value: 'by', label: 'Taken by them', short: 'by them', count: stats?.photos_taken, icon: 'camera-outline' },
-                    ]}
-                    value={section}
-                    onChange={setSection}
-                    spread
-                  />
-                  </View>
-                  {section === 'rolls' ? (
-                    <View style={{ gap: 18, marginTop: 4 }} onTouchStart={() => (touchOnTabs.current = true)}>
-                      {rolls.map((r) => (
-                        <RollCard key={r.id} roll={r} />
-                      ))}
-                    </View>
-                  ) : null}
-                </>
-              )}
+              <ErrorText error={error} />
+              <View onTouchStart={() => (touchOnTabs.current = true)}>
+                <ProfileFilterBar tab={tab} onTab={setTab} filter={filter} onFilter={setFilter} showFilter={rolls.length > 0} />
+              </View>
             </ProfileHeader>
             </View>
           ) : (
@@ -273,3 +253,7 @@ function IconButton({
     </Pressable>
   );
 }
+
+const st = StyleSheet.create({
+  empty: { color: colors.muted, textAlign: 'center', marginTop: 40, paddingHorizontal: 24 },
+});

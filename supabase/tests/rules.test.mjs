@@ -283,6 +283,9 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   ok('C sees it in rolls_feed, unopened', await as(C, `select name, opened, photo_count from rolls_feed()`), [{ name: 'seoul', opened: false, photo_count: 1 }]);
   ok('C opens it', await as(C, `insert into roll_opens(user_id,roll_id) values ($1,$2) returning roll_id`, [C, roll]));
   ok('rolls_feed shows it opened', await as(C, `select opened from rolls_feed()`), [{ opened: true }]);
+  ok('A moves the roll on their profile', await as(A, `update rolls set grid_slot=4 where id=$1 returning grid_slot`, [roll]), [{ grid_slot: 4 }]);
+  fails('C cannot move A\'s roll', await as(C, `update rolls set grid_slot=0 where id=$1 returning id`, [roll]));
+  fails('a slot cannot be negative', await as(A, `update rolls set grid_slot=-1 where id=$1`, [roll]));
   ok('A adds a muted video to the roll', await as(A, `insert into roll_photos(roll_id,storage_path,media_type,poster_path) values ($1,$2,'video',$3) returning media_type`, [roll, `${A}/rolls/v1.mp4`, `${A}/rolls/v1.mp4.jpg`]), [{ media_type: 'video' }]);
   fails('a roll video needs a poster', await as(A, `insert into roll_photos(roll_id,storage_path,media_type) values ($1,$2,'video')`, [roll, `${A}/rolls/v2.mp4`]));
   fails('a roll video poster must sit in your rolls folder', await as(A, `insert into roll_photos(roll_id,storage_path,media_type,poster_path) values ($1,$2,'video',$3)`, [roll, `${A}/rolls/v3.mp4`, `${A}/v3.jpg`]));

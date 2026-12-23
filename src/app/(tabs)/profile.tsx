@@ -3,29 +3,29 @@ import { usePullRefresh } from '../../lib/usePullRefresh';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { PhotoGrid } from '../../components/PhotoGrid';
+import { ProfileMasonry } from '../../components/ProfileMasonry';
+import { ProfileFilterBar, type ProfileFilter, type ProfileTab } from '../../components/ProfileFilterBar';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { AccountSheet } from '../../components/AccountSheet';
-import { ProfileTabs } from '../../components/ProfileTabs';
-import { FirstRollCard, RollCard } from '../../components/RollCards';
+import { FirstRollCard } from '../../components/RollCards';
 import { YoursToFill } from '../../components/YoursToFill';
 import { FadeTop } from '../../components/FadeTop';
 import { useSwipe } from '../../lib/useSwipe';
 import { colors, ErrorText, Screen } from '../../components/ui';
 import { setPhotoList } from '../../lib/photoNav';
-import { decidePhoto, getProfilePhotos, getRolls, getTakenBy, type Roll } from '../../lib/api';
+import { decidePhoto, getProfilePhotos, getRolls, getTakenBy, setRollSlots, type Roll } from '../../lib/api';
 import { useAuth, useMyId } from '../../lib/auth';
 import type { ProfilePhoto } from '../../lib/types';
 import { Icon } from '../../components/Icon';
 
-type Section = 'of' | 'by' | 'rolls';
-
-/** My profile: photos others took of me, and photos I took of others. */
+/** My profile: photos others took of me with my rolls mixed in, and photos I took of others. */
 export default function MyProfile() {
   const myId = useMyId();
   const { profile } = useAuth();
   const params = useLocalSearchParams<{ section?: string }>();
-  const [section, setSection] = useState<Section>('of');
+  const [tab, setTab] = useState<ProfileTab>('photos');
+  const [filter, setFilter] = useState<ProfileFilter>('all');
+  const [moving, setMoving] = useState(false);
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
   const [rolls, setRolls] = useState<Roll[]>([]);
   const [accountsOpen, setAccountsOpen] = useState(false);
@@ -33,14 +33,17 @@ export default function MyProfile() {
 
   // Making a roll brings you here, to the Rolls tab.
   useEffect(() => {
-    if (params.section === 'rolls') setSection('rolls');
+    if (params.section === 'rolls') {
+      setTab('photos');
+      setFilter('rolls');
+    }
   }, [params.section]);
 
   const load = useCallback(async () => {
     setPhotos(null);
     try {
       const [list, myRolls] = await Promise.all([
-        section === 'of' ? getProfilePhotos(myId) : section === 'by' ? getTakenBy(myId) : Promise.resolve([]),
+        tab === 'photos' ? getProfilePhotos(myId) : getTakenBy(myId),
         getRolls(myId).catch(() => [] as Roll[]),
       ]);
       setRolls(myRolls);
@@ -48,23 +51,25 @@ export default function MyProfile() {
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [myId, section]);
+  }, [myId, tab]);
   const pull = usePullRefresh(load);
+  // Moving rolls only happens on photos with every tile showing.
+  useEffect(() => setMoving(false), [tab, filter]);
 
-  const order: Section[] = ['of', 'rolls', 'by'];
   // A swipe that starts up in the header (above the tabs) moves between the app's tabs;
-  // anywhere else it moves between of me, rolls and by me.
+  // anywhere else it moves between photos and snapped. Off while a roll is being moved.
   const touchInHeader = useRef(false);
   const startedInHeader = useRef(false);
   const touchOnTabs = useRef(false);
   const swipe = useSwipe(
     () => {
-      if (startedInHeader.current) return; // Me is the last tab
-      setSection((cur) => order[Math.min(order.indexOf(cur) + 1, order.length - 1)]);
+      if (startedInHeader.current || moving) return; // Me is the last tab
+      setTab('snapped');
     },
     () => {
+      if (moving) return;
       if (startedInHeader.current) return router.navigate('/(tabs)/chats');
-      setSection((cur) => order[Math.max(order.indexOf(cur) - 1, 0)]);
+      setTab('photos');
     },
   );
   const onTouchStart: typeof swipe.onTouchStart = (e) => {
@@ -80,7 +85,7 @@ export default function MyProfile() {
   );
 
   function confirmRemove(p: ProfilePhoto) {
-    if (section !== 'of') return;
+    if (tab !== 'photos') return;
     Alert.alert('Remove from your profile?', `This photo by @${p.photographer.username} will move to Removed posts in Settings, where you can put it back.`, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -101,19 +106,31 @@ export default function MyProfile() {
   return (
     <Screen safeTop>
       <View style={{ flex: 1 }} {...swipe} onTouchStart={onTouchStart}>
-      <PhotoGrid
-        photos={photos ?? []}
-        onPress={(p) => {
+      <ProfileMasonry
+        photos={tab === 'photos' && filter === 'rolls' ? [] : photos ?? []}
+        rolls={tab === 'photos' && filter !== 'razzis' ? rolls : []}
+        onPressPhoto={(p) => {
           setPhotoList(photos ?? []);
           router.push(`/photo/${p.photoId}?subject=${p.subject.id}`);
         }}
         columns={profile?.profile_layout ?? 3}
-        topPad={0}
-        caption={section === 'of' ? undefined : (p) => `of @${p.subject.username}`}
+        caption={tab === 'photos' ? undefined : (p) => `of @${p.subject.username}`}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
-        onLongPress={confirmRemove}
-        empty={section === 'rolls' || photos === null ? '' : <YoursToFill />}
+        onLongPressPhoto={confirmRemove}
+        canMoveRolls={tab === 'photos' && filter === 'all'}
+        onMoveStart={() => setMoving(true)}
+        onRollsMoved={(slots) => {
+          setRolls((cur) => cur.map((r) => ({ ...r, gridSlot: slots.find((x) => x.id === r.id)?.slot ?? r.gridSlot })));
+          setRollSlots(slots).catch((e) => setError((e as Error).message));
+        }}
+        empty={
+          photos === null ? null : tab === 'photos' && filter === 'rolls' ? (
+            <FirstRollCard />
+          ) : (
+            <YoursToFill />
+          )
+        }
         header={
           profile ? (
             <View
@@ -131,28 +148,17 @@ export default function MyProfile() {
               onPressFollowers={() => router.push('/people?show=followers')}
               onPressFollowing={() => router.push('/people?show=following')}
               onPressHandle={() => setAccountsOpen(true)}>
-              {(stats) => (
-                <>
-                  <ErrorText error={error} />
-                  <View onTouchStart={() => (touchOnTabs.current = true)}>
-                  <ProfileTabs<Section>
-                    options={[
-                      { value: 'of', label: 'Photos of me', short: 'of me', count: stats?.photos_of, icon: 'scan-outline' },
-                      { value: 'rolls', label: 'Rolls', short: 'rolls', count: rolls.length, icon: 'film-outline' as const },
-                      { value: 'by', label: 'Taken by me', short: 'by me', count: stats?.photos_taken, icon: 'camera-outline' },
-                    ]}
-                    value={section}
-                    onChange={setSection}
-                    spread
-                  />
-                  </View>
-                  {section === 'rolls' ? (
-                    <View style={{ gap: 18, marginTop: 4 }} onTouchStart={() => (touchOnTabs.current = true)}>
-                      {rolls.length ? rolls.map((r) => <RollCard key={r.id} roll={r} />) : <FirstRollCard />}
-                    </View>
-                  ) : null}
-                </>
-              )}
+              <ErrorText error={error} />
+              <View onTouchStart={() => (touchOnTabs.current = true)}>
+                <ProfileFilterBar
+                  tab={tab}
+                  onTab={setTab}
+                  filter={filter}
+                  onFilter={setFilter}
+                  moving={moving}
+                  onDoneMoving={() => setMoving(false)}
+                />
+              </View>
             </ProfileHeader>
             </View>
           ) : undefined

@@ -10,6 +10,7 @@ import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
  */
 const SF: Record<string, SFSymbol> = {
   add: 'plus',
+  filter: 'line.3.horizontal.decrease',
   'chevron-down': 'chevron.down',
   film: 'film',
   'film-outline': 'film',

@@ -682,6 +682,8 @@ export type Roll = {
   opened: boolean;
   /** Signed URLs of the first few photos. */
   covers: string[];
+  /** Where the owner placed it among their profile photos (null: not moved yet). */
+  gridSlot?: number | null;
 };
 
 export type RollPhoto = { id: string; url: string; mediaType: 'image' | 'video'; posterUrl: string | null };
@@ -700,7 +702,7 @@ export async function getRolls(ownerId: string): Promise<Roll[]> {
   const rows = check(
     await supabase
       .from('rolls')
-      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(storage_path, poster_path, position, created_at)`)
+      .select(`id, name, shot_date, camera, created_at, grid_slot, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(storage_path, poster_path, position, created_at)`)
       .eq('owner_id', ownerId)
       .order('created_at', { ascending: false }),
   ) as any[];
@@ -720,11 +722,17 @@ export async function getRolls(ownerId: string): Promise<Roll[]> {
     createdAt: r.created_at,
     photoCount: r.roll_photos.length,
     opened: true,
+    gridSlot: r.grid_slot,
     covers: firstFour(r).map((p: string) => urls.get(p)).filter((u: string | undefined): u is string => !!u),
   }));
 }
 
 /** Rolls this week from people I follow, unopened ones first. */
+/** Save where each of your rolls sits on your profile. */
+export async function setRollSlots(slots: { id: string; slot: number }[]): Promise<void> {
+  await Promise.all(slots.map(async ({ id, slot }) => check(await supabase.from('rolls').update({ grid_slot: slot }).eq('id', id))));
+}
+
 export async function getRollsFeed(): Promise<Roll[]> {
   const rows = (check(await supabase.rpc('rolls_feed')) ?? []) as {
     roll_id: string; owner_id: string; name: string | null; shot_date: string | null; camera: string | null;
