@@ -37,6 +37,7 @@ export function VideoClip({
   style,
   autoPlay = true,
   silent = false,
+  hideBadge = false,
   onSize,
 }: {
   uri: string;
@@ -45,6 +46,8 @@ export function VideoClip({
   autoPlay?: boolean;
   /** Posted without sound: always muted, and tapping only pauses or plays. */
   silent?: boolean;
+  /** Leave out the corner sound/length badge (the screen shows its own control). */
+  hideBadge?: boolean;
   /** Called with the video's own width and height once it's known. */
   onSize?: (width: number, height: number) => void;
 }) {
@@ -91,11 +94,12 @@ export function VideoClip({
       accessibilityLabel={silent ? 'Video without sound' : muted ? 'Turn sound on' : 'Turn sound off'}>
       {!ready ? <ReelPlaceholder /> : null}
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+      {hideBadge ? null : (
       <View style={s.corner} pointerEvents="none">
         <Icon name={muted ? 'volume-mute' : 'volume-high'} size={17} color="#fff" />
-        {silent ? <Text style={s.cornerText}>no sound</Text> : null}
         {durationMs ? <Text style={s.cornerText}>{formatDuration(durationMs)}</Text> : null}
       </View>
+      )}
     </Pressable>
   );
 }

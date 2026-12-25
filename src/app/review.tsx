@@ -24,7 +24,6 @@ export default function Review() {
   const fromRecent = params.source === 'camera_roll';
   const [left, setLeft] = useState(msLeft(takenAt));
   const [film, setFilm] = useState(false);
-  const [sound, setSound] = useState(true);
 
   useEffect(() => {
     const t = setInterval(() => setLeft(msLeft(takenAt)), 1000);
@@ -36,7 +35,7 @@ export default function Review() {
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       {isVideo ? (
-        <VideoClip uri={params.uri} durationMs={Number(params.durationMs) || undefined} silent={!sound} style={StyleSheet.absoluteFill} />
+        <VideoClip uri={params.uri} durationMs={Number(params.durationMs) || undefined} style={StyleSheet.absoluteFill} />
       ) : (
         <Image transition={180} source={{ uri: params.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
       )}
@@ -51,27 +50,6 @@ export default function Review() {
           </View>
         </View>
         <View style={{ gap: 14 }} pointerEvents="box-none">
-        {isVideo ? (
-          <View style={s.looks} accessibilityRole="radiogroup" accessibilityLabel="Sound">
-            {([true, false] as const).map((withSound) => {
-              const on = sound === withSound;
-              return (
-                <Pressable
-                  key={String(withSound)}
-                  onPress={() => {
-                    haptics.select();
-                    setSound(withSound);
-                  }}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  style={[s.look, s.soundOption, on && s.lookOn]}>
-                  <Icon name={withSound ? 'volume-high' : 'volume-mute'} size={18} color={on ? '#1C1C1C' : '#fff'} />
-                  <Text style={[s.lookText, on && s.lookTextOn]}>{withSound ? 'With sound' : 'No sound'}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
         <View style={s.looks} accessibilityRole="radiogroup">
           {(['Original', 'Film grain'] as const).map((label, i) => {
             const on = (i === 1) === film;
@@ -95,7 +73,7 @@ export default function Review() {
             <Text style={s.retakeText}>{retakeLabel}</Text>
           </Pressable>
           <Pressable
-            onPress={() => router.push({ pathname: '/send', params: { ...params, film: film ? '1' : '0', silent: isVideo && !sound ? '1' : '0' } })}
+            onPress={() => router.push({ pathname: '/send', params: { ...params, film: film ? '1' : '0' } })}
             disabled={left <= 0}
             style={[s.tag, left <= 0 && { opacity: 0.5 }]}
             accessibilityRole="button">
@@ -119,7 +97,6 @@ const s = StyleSheet.create({
   looks: { alignSelf: 'center', flexDirection: 'row', padding: 4, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)' },
   look: { paddingHorizontal: 16, minHeight: 36, borderRadius: 999, justifyContent: 'center' },
   lookOn: { backgroundColor: '#fff' },
-  soundOption: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   lookText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   lookTextOn: { color: '#1C1C1C' },
   retake: { minHeight: 56, paddingHorizontal: 20, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center' },

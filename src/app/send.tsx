@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View, Switch } from 'react-native';
 import { Image } from 'expo-image';
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
@@ -21,10 +21,9 @@ export default function Send() {
     mediaType?: 'image' | 'video';
     durationMs?: string;
     film?: string;
-    silent?: string;
   }>();
   const film = params.film === '1';
-  const silent = params.silent === '1';
+  const [silent, setSilent] = useState(false);
   const takenAt = Number(params.takenAt);
   const isVideo = params.mediaType === 'video';
   const durationMs = Number(params.durationMs) || undefined;
@@ -107,6 +106,17 @@ export default function Send() {
           style={s.captionInput}
         />
       </View>
+      {isVideo ? (
+        <View style={s.soundRow}>
+          <Text style={s.soundLabel}>Post with sound</Text>
+          <Switch
+            value={!silent}
+            onValueChange={(v) => setSilent(!v)}
+            trackColor={{ true: colors.accent }}
+            accessibilityLabel="Post with sound"
+          />
+        </View>
+      ) : null}
       <Text style={s.label}>Who’s in it?</Text>
       <FlatList showsVerticalScrollIndicator={false}
         keyboardDismissMode="interactive"
@@ -159,6 +169,8 @@ export default function Send() {
 }
 
 const s = StyleSheet.create({
+  soundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
+  soundLabel: { fontSize: 16, fontWeight: '600', color: colors.text },
   brandsLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
   preview: { width: 90, height: 120, borderRadius: 10, backgroundColor: colors.card },
   timer: { color: colors.text, fontSize: 34, fontWeight: '800', fontVariant: ['tabular-nums'] },
