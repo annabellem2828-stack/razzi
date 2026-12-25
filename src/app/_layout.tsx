@@ -6,7 +6,10 @@ import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
+import '../lib/crashGuard';
 import { backArrow } from '../components/BackArrow';
+import { CrashScreen } from '../components/CrashScreen';
+import { describe, useCaughtError } from '../lib/crashGuard';
 import { colors, headerTitleStyle } from '../components/ui';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -76,9 +79,20 @@ function RootStack() {
   );
 }
 
+/** A screen that throws while drawing shows its error instead of closing the app. */
+export function ErrorBoundary({ error, retry }: { error: unknown; retry: () => Promise<void> }) {
+  const d = describe(error);
+  return <CrashScreen message={d.message} stack={d.stack} onRetry={() => void retry()} />;
+}
+
 export default function RootLayout() {
+  const caught = useCaughtError();
   const [fontsLoaded, fontError] = useFonts({ SpaceGrotesk_600SemiBold });
   const fontsReady = fontsLoaded || !!fontError;
+  if (caught) {
+    void SplashScreen.hideAsync().catch(() => {});
+    return <CrashScreen message={caught.message} stack={caught.stack} />;
+  }
   if (!fontsReady) return null;
   return (
     <AuthProvider>
