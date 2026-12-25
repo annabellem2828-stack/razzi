@@ -1,7 +1,8 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon } from './Icon';
+import { ReelPlaceholder } from './LoadingImage';
 
 /** "0:09" */
 export function formatDuration(ms: number | null | undefined): string {
@@ -53,6 +54,14 @@ export function VideoClip({
   useEffect(() => {
     player.muted = muted;
   }, [player, muted]);
+  // Film reel until the first frame is ready.
+  const [ready, setReady] = useState(player.status === 'readyToPlay');
+  useEffect(() => {
+    const sub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay' || status === 'error') setReady(true);
+    });
+    return () => sub.remove();
+  }, [player]);
   useEffect(() => {
     if (!onSize) return;
     const sub = player.addListener('videoTrackChange', ({ videoTrack }) => {
@@ -71,6 +80,7 @@ export function VideoClip({
       }}
       accessibilityRole="button"
       accessibilityLabel={muted ? 'Turn sound on' : 'Turn sound off'}>
+      {!ready ? <ReelPlaceholder /> : null}
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       <View style={s.corner} pointerEvents="none">
         <Icon name={muted ? 'volume-mute' : 'volume-high'} size={13} color="#fff" />

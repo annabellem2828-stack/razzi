@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActionSheetIOS, Alert, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Image } from 'expo-image';
+import { LoadingImage } from '../../components/LoadingImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '../../components/Icon';
@@ -89,7 +89,7 @@ export default function RollViewer() {
                     {p.mediaType === 'video' ? (
                       <VideoClip uri={p.url} style={StyleSheet.absoluteFill} />
                     ) : (
-                      <Image source={{ uri: p.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
+                      <LoadingImage source={{ uri: p.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
                     )}
                   </View>
                   <Text style={s.frameNo}>▸ {Math.floor(i / 2) + 1}{i % 2 ? 'A' : ''}</Text>

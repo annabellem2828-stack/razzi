@@ -3,7 +3,7 @@ import { usePullRefresh } from '../lib/usePullRefresh';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Image } from 'expo-image';
+import { LoadingImage } from '../components/LoadingImage';
 
 import { Body, Button, colors, ErrorText, Screen } from '../components/ui';
 import { formatCountdown, getRecentPhotos, msLeft, NotFreshError, prepareCameraRollPhoto, type RecentPhoto } from '../lib/freshness';
@@ -110,7 +110,7 @@ function Thumb({ id }: { id: string }) {
     };
   }, [id]);
   if (!uri) return null;
-  return <Image transition={180} source={{ uri }} style={StyleSheet.absoluteFill} />;
+  return <LoadingImage reelSize={20} transition={180} source={{ uri }} style={StyleSheet.absoluteFill} />;
 }
 
 const s = StyleSheet.create({

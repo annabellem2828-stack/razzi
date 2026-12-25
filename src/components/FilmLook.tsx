@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image as ExpoImage } from 'expo-image';
+import { LoadingImage } from './LoadingImage';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { VideoClip } from './Video';
@@ -38,7 +38,7 @@ export function RazziMedia({
       {item.mediaType === 'video' && item.videoUrl ? (
         <VideoClip key={item.photoId} uri={item.videoUrl} durationMs={item.durationMs} style={StyleSheet.absoluteFill} onSize={onSize} />
       ) : item.imageUrl ? (
-        <ExpoImage
+        <LoadingImage
           transition={180}
           source={{ uri: item.imageUrl }}
           style={StyleSheet.absoluteFill}

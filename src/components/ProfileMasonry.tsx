@@ -12,7 +12,7 @@ import {
   View,
   type GestureResponderEvent,
 } from 'react-native';
-import { Image } from 'expo-image';
+import { LoadingImage } from './LoadingImage';
 
 import type { Roll } from '../lib/api';
 import { haptics } from '../lib/haptics';
@@ -277,7 +277,7 @@ function RollTile({ roll, sideways }: { roll: Roll; sideways: boolean }) {
           <View style={s.vframes}>
             {[0, 1, 2].map((i) => (
               <View key={i} style={s.vframe}>
-                {roll.covers[i] ? <Image source={{ uri: roll.covers[i] }} style={StyleSheet.absoluteFill} transition={180} /> : null}
+                {roll.covers[i] ? <LoadingImage reelSize={18} source={{ uri: roll.covers[i] }} style={StyleSheet.absoluteFill} transition={180} /> : null}
                 <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,170,90,0.08)' }]} />
               </View>
             ))}
