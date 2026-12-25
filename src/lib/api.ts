@@ -687,7 +687,7 @@ export type Roll = {
   gridSlot?: number | null;
 };
 
-export type RollPhoto = { id: string; url: string; mediaType: 'image' | 'video'; posterUrl: string | null };
+export type RollPhoto = { id: string; url: string; mediaType: 'image' | 'video'; posterUrl: string | null; silent?: boolean };
 
 async function signPaths(paths: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
@@ -763,7 +763,7 @@ export async function getRoll(rollId: string): Promise<{ roll: Omit<Roll, 'cover
   const r = check(
     await supabase
       .from('rolls')
-      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(id, storage_path, poster_path, media_type, position, created_at)`)
+      .select(`id, name, shot_date, camera, created_at, owner:profiles!rolls_owner_id_fkey(${PROFILE_COLS}), roll_photos(id, storage_path, poster_path, media_type, silent, position, created_at)`)
       .eq('id', rollId)
       .maybeSingle(),
   ) as any;
@@ -773,7 +773,7 @@ export async function getRoll(rollId: string): Promise<{ roll: Omit<Roll, 'cover
   return {
     roll: { id: r.id, owner: r.owner, name: r.name, shotDate: r.shot_date, camera: r.camera, createdAt: r.created_at },
     photos: sorted
-      .map((p: any) => ({ id: p.id, url: urls.get(p.storage_path) ?? '', mediaType: p.media_type ?? 'image', posterUrl: p.poster_path ? (urls.get(p.poster_path) ?? null) : null }))
+      .map((p: any) => ({ id: p.id, url: urls.get(p.storage_path) ?? '', mediaType: p.media_type ?? 'image', posterUrl: p.poster_path ? (urls.get(p.poster_path) ?? null) : null, silent: !!p.silent }))
       .filter((p) => p.url),
   };
 }
@@ -787,7 +787,7 @@ export async function markRollOpened(myId: string, rollId: string) {
 export async function createRoll(
   myId: string,
   details: { name: string; shotDate: string; camera: string },
-  items: { path: string; posterPath: string | null; mediaType: 'image' | 'video' }[],
+  items: { path: string; posterPath: string | null; mediaType: 'image' | 'video'; silent?: boolean }[],
 ): Promise<string> {
   const clean = (v: string) => v.trim() || null;
   const roll = check(
@@ -800,7 +800,7 @@ export async function createRoll(
   check(
     await supabase
       .from('roll_photos')
-      .insert(items.map((it, position) => ({ roll_id: roll.id, storage_path: it.path, poster_path: it.posterPath, media_type: it.mediaType, position }))),
+      .insert(items.map((it, position) => ({ roll_id: roll.id, storage_path: it.path, poster_path: it.posterPath, media_type: it.mediaType, silent: it.mediaType === 'video' && !!it.silent, position }))),
   );
   return roll.id;
 }

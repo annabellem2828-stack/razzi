@@ -167,8 +167,8 @@ export async function uploadRollPhoto(myId: string, uri: string): Promise<string
   return path;
 }
 
-export type RollItem = { uri: string; mediaType: 'image' | 'video' };
-export type UploadedRollItem = { path: string; posterPath: string | null; mediaType: 'image' | 'video' };
+export type RollItem = { uri: string; mediaType: 'image' | 'video'; silent?: boolean };
+export type UploadedRollItem = { path: string; posterPath: string | null; mediaType: 'image' | 'video'; silent?: boolean };
 
 /** Uploads a roll video (it plays muted) and a still from its start for covers. */
 export async function uploadRollMedia(myId: string, item: RollItem): Promise<UploadedRollItem> {
@@ -181,8 +181,8 @@ export async function uploadRollMedia(myId: string, item: RollItem): Promise<Upl
   if (up.error) throw new Error(up.error.message);
   // The cover still is nice to have: if the phone can't make one, the video goes up without it.
   const poster = await videoPoster(item.uri);
-  if (!poster) return { path, posterPath: null, mediaType: 'video' };
+  if (!poster) return { path, posterPath: null, mediaType: 'video', silent: item.silent };
   const posterPath = `${path}.jpg`;
   const upPoster = await bucket.upload(posterPath, poster, { contentType: 'image/jpeg' });
-  return { path, posterPath: upPoster.error ? null : posterPath, mediaType: 'video' };
+  return { path, posterPath: upPoster.error ? null : posterPath, mediaType: 'video', silent: item.silent };
 }

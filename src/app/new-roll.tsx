@@ -84,6 +84,17 @@ export default function NewRoll() {
             <View style={s.num}>
               <Text style={s.numText}>{i + 1}</Text>
             </View>
+            {u.mediaType === 'video' ? (
+              <Pressable
+                onPress={() => setUris((old) => old.map((x, j) => (j === i ? { ...x, silent: !x.silent } : x)))}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={u.silent ? 'Video has no sound. Tap to add sound' : 'Video has sound. Tap to mute'}
+                style={s.sound}>
+                <Icon name={u.silent ? 'volume-mute' : 'volume-high'} size={15} color="#fff" />
+                <Text style={s.soundText}>{u.silent ? 'muted' : 'sound'}</Text>
+              </Pressable>
+            ) : null}
           </Pressable>
         ))}
         {uris.length < MAX ? (
@@ -93,7 +104,7 @@ export default function NewRoll() {
           </Pressable>
         ) : null}
       </View>
-      {uris.length ? <Text style={s.hint}>Tap one to take it out. Up to {MAX}. Videos play with sound.</Text> : null}
+      {uris.length ? <Text style={s.hint}>Tap one to take it out. Up to {MAX}. Tap the speaker on a video to mute it.</Text> : null}
       <Label text="Name" />
       <Field value={name} onChangeText={setName} placeholder="summer in seoul" maxLength={60} autoCapitalize="none" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -131,6 +142,8 @@ const s = StyleSheet.create({
   tile: { borderRadius: 10, overflow: 'hidden', backgroundColor: colors.card },
   add: { alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 1.5, borderColor: '#D6D0C8', borderStyle: 'dashed', backgroundColor: 'transparent' },
   addText: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  sound: { position: 'absolute', left: 6, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
+  soundText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   num: { position: 'absolute', top: 6, right: 6, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#7A64C0', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   numText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   hint: { color: colors.muted, fontSize: 12 },

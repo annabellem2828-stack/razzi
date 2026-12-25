@@ -85,7 +85,7 @@ export default function RollViewer() {
             <View style={{ flex: 1, gap: 10, paddingVertical: 12 }}>
               {(photos ?? []).map((p, i) => (
                 <View key={p.id}>
-                  <RollFrame url={p.url} video={p.mediaType === 'video'} width={frameW} />
+                  <RollFrame url={p.url} video={p.mediaType === 'video'} silent={p.silent} width={frameW} />
                   <Text style={s.frameNo}>▸ {Math.floor(i / 2) + 1}{i % 2 ? 'A' : ''}</Text>
                 </View>
               ))}
@@ -99,7 +99,7 @@ export default function RollViewer() {
 }
 
 /** One frame of the roll, at the photo's or video's own shape (landscape until it loads). */
-function RollFrame({ url, video, width }: { url: string; video: boolean; width: number }) {
+function RollFrame({ url, video, silent, width }: { url: string; video: boolean; silent?: boolean; width: number }) {
   const [ratio, setRatio] = useState(0.72); // height / width
   const onSize = useCallback((w: number, h: number) => {
     if (w > 0 && h > 0) setRatio(Math.min(1.8, Math.max(0.4, h / w)));
@@ -107,7 +107,7 @@ function RollFrame({ url, video, width }: { url: string; video: boolean; width: 
   return (
     <View style={[s.frame, { width, height: width * ratio }]}>
       {video ? (
-        <VideoClip uri={url} style={StyleSheet.absoluteFill} onSize={onSize} />
+        <VideoClip uri={url} silent={silent} style={StyleSheet.absoluteFill} onSize={onSize} />
       ) : (
         <LoadingImage
           source={{ uri: url }}
