@@ -9,6 +9,7 @@ import { Image } from 'expo-image';
 import { Button, colors, ErrorText, Field } from '../components/ui';
 import { getAvatarUrl, removeAvatarFile, updateProfile, uploadAvatar } from '../lib/api';
 import { useAuth, useMyId } from '../lib/auth';
+import { safeUri } from '../lib/upload';
 
 const AVATAR_SIZE = 512;
 
@@ -44,7 +45,7 @@ export default function EditProfile() {
       let avatarPath = removePicture ? null : old;
       if (pickedUri) {
         // Small square JPEG; re-encoding also drops location and other metadata.
-        const rendered = await ImageManipulator.manipulate(pickedUri)
+        const rendered = await ImageManipulator.manipulate(safeUri(pickedUri))
           .resize({ width: AVATAR_SIZE, height: AVATAR_SIZE })
           .renderAsync();
         const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });

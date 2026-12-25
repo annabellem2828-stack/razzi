@@ -29,7 +29,7 @@ export default function NewRoll() {
   const tile = (width - 40 - 12) / 3;
 
   async function pick() {
-    // Videos are welcome too; they play muted in the roll.
+    // Videos are welcome too.
     const res = await launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], videoMaxDuration: 60, allowsMultipleSelection: true, selectionLimit: MAX - uris.length, orderedSelection: true, quality: 1 });
     if (res.canceled) return;
     setUris((old) => [...old, ...res.assets.map((a): RollItem => ({ uri: a.uri, mediaType: a.type === 'video' ? 'video' : 'image' }))].slice(0, MAX));
@@ -42,7 +42,12 @@ export default function NewRoll() {
       const paths: UploadedRollItem[] = [];
       for (const [i, item] of uris.entries()) {
         setProgress(`Uploading ${i + 1} of ${uris.length}…`);
-        paths.push(await uploadRollMedia(myId, item));
+        try {
+          paths.push(await uploadRollMedia(myId, item));
+        } catch (e) {
+          console.warn('roll upload failed', item.uri, e);
+          throw new Error(`Couldn't upload number ${i + 1}. Try again, or tap it to take it out.`);
+        }
       }
       setProgress('Making your roll…');
       await createRoll(myId, { name, shotDate, camera }, paths);
@@ -84,7 +89,7 @@ export default function NewRoll() {
           </Pressable>
         ) : null}
       </View>
-      {uris.length ? <Text style={s.hint}>Tap one to take it out. Up to {MAX}. Videos play without sound.</Text> : null}
+      {uris.length ? <Text style={s.hint}>Tap one to take it out. Up to {MAX}. Videos play with sound.</Text> : null}
       <Label text="Name" />
       <Field value={name} onChangeText={setName} placeholder="summer in seoul" maxLength={60} autoCapitalize="none" />
       <View style={{ flexDirection: 'row', gap: 10 }}>

@@ -6,6 +6,24 @@ import { createVideoPlayer } from 'expo-video';
 import { PHOTO_BUCKET, supabase } from './supabase';
 import type { CapturedPhoto } from './types';
 
+/**
+ * Photo-picker paths can hold spaces or accented letters (e.g. "IMG_3518 2.jpeg"), which the native
+ * image and file code can't read as a web-style address. Percent-encode the path once so it always can.
+ */
+export function safeUri(uri: string): string {
+  const m = /^(file:\/\/)(.*)$/.exec(uri);
+  const scheme = m ? m[1] : uri.startsWith('/') ? 'file://' : '';
+  if (!scheme) return uri; // ph://, https:// and friends are left alone
+  const path = m ? m[2] : uri;
+  let decoded = path;
+  try {
+    decoded = decodeURI(path);
+  } catch {
+    // already raw
+  }
+  return scheme + encodeURI(decoded);
+}
+
 const MAX_WIDTH = 1600;
 
 function toHex(buf: ArrayBuffer): string {
@@ -24,11 +42,11 @@ export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: 
 
 async function sendImage(photo: CapturedPhoto, myId: string, subjectIds: string[], caption: string): Promise<string> {
   // Fingerprint the original so the same photo can't be posted twice.
-  const original = await new File(photo.uri).arrayBuffer();
+  const original = await new File(safeUri(photo.uri)).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, original));
 
   // Re-encode: shrinks the file and drops EXIF metadata such as GPS location.
-  const rendered = await ImageManipulator.manipulate(photo.uri)
+  const rendered = await ImageManipulator.manipulate(safeUri(photo.uri))
     .resize({ width: MAX_WIDTH })
     .renderAsync();
   const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
@@ -74,7 +92,7 @@ async function videoPoster(uri: string): Promise<ArrayBuffer> {
 
 /** Sends a short video. Same rules as a photo: 5 minutes, people you follow, their approval. */
 async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[], caption: string): Promise<string> {
-  const bytes = await new File(video.uri).arrayBuffer();
+  const bytes = await new File(safeUri(video.uri)).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, bytes));
   const poster = await videoPoster(video.uri);
 
@@ -111,7 +129,7 @@ async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[
 /** Uploads one photo for a roll into my rolls folder and returns its storage path. Any photo, any age. */
 export async function uploadRollPhoto(myId: string, uri: string): Promise<string> {
   // Re-encode: shrinks the file and drops EXIF metadata such as GPS location.
-  const rendered = await ImageManipulator.manipulate(uri).resize({ width: MAX_WIDTH }).renderAsync();
+  const rendered = await ImageManipulator.manipulate(safeUri(uri)).resize({ width: MAX_WIDTH }).renderAsync();
   const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
   const bytes = await new File(saved.uri).arrayBuffer();
   const path = `${myId}/rolls/${randomUUID()}.jpg`;
@@ -130,7 +148,7 @@ export async function uploadRollMedia(myId: string, item: RollItem): Promise<Upl
   const path = `${myId}/rolls/${randomUUID()}.${isMov ? 'mov' : 'mp4'}`;
   const posterPath = `${path}.jpg`;
   const bucket = supabase.storage.from(PHOTO_BUCKET);
-  const bytes = await new File(item.uri).arrayBuffer();
+  const bytes = await new File(safeUri(item.uri)).arrayBuffer();
   const up = await bucket.upload(path, bytes, { contentType: isMov ? 'video/quicktime' : 'video/mp4' });
   if (up.error) throw new Error(up.error.message);
   const upPoster = await bucket.upload(posterPath, await videoPoster(item.uri), { contentType: 'image/jpeg' });
