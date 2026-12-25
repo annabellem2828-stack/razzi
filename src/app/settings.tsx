@@ -89,7 +89,7 @@ export default function Settings() {
         <View style={s.row}>
           <View style={{ flex: 1 }}>
             <Text style={s.title}>Private account</Text>
-            <Text style={s.note}>People must ask to follow you. Only followers can snap you or see your profile.</Text>
+            <Text style={s.note}>People must ask to follow you. Only followers can snap you or see your profile, and you never show on Razzin.</Text>
           </View>
           <Switch
             value={!!profile?.is_private}
@@ -110,8 +110,8 @@ export default function Settings() {
             <View style={{ flex: 1 }}>
               <Text style={s.title}>Creator account</Text>
               <Text style={s.note}>
-                Your profile and the razzis on it can show on Razzin, for people who don’t follow you yet. Can’t be used
-                with a private account. Brand accounts are set up and verified by Razzi.
+                Public accounts can show on Razzin for people who don’t follow you yet. Creators show there first. Can’t be
+                used with a private account. Brand accounts are set up and verified by Razzi.
               </Text>
             </View>
             <Switch

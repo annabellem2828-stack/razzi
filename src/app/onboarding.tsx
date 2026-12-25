@@ -117,8 +117,8 @@ export default function Onboarding() {
       <View style={{ gap: 6 }}>
         {(
           [
-            { value: false, title: 'Public', body: 'Anyone can follow you and see the photos you approve.' },
-            { value: true, title: 'Private', body: 'You approve who follows you. Only followers see your profile.' },
+            { value: false, title: 'Public', body: 'Anyone can see what you approve. You can show up on Razzin.' },
+            { value: true, title: 'Private', body: 'You approve followers. Only they see your profile.' },
           ] as const
         ).map((o) => {
           const on = isPrivate === o.value;

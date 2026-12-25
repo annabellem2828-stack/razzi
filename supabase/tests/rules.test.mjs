@@ -336,5 +336,23 @@ fails('A no longer sees it', await as(A, `select * from push_tokens`));
 fails('users cannot call send_push', await as(A, `select send_push($1,'hi','x','/')`, [B]));
 ok('B deletes own token', await as(B, `delete from push_tokens where token=$1 returning token`, [tok]), [{ token: tok }]);
 
+// Razzin recommends public people too, ranked by mutual friends. Private people never show.
+{
+  const [F, G, H, P] = ['f', '1', '2', '3'].map((c) => '00000000-0000-0000-0000-00000000000' + c);
+  await db.exec(`insert into auth.users values ('${F}'),('${G}'),('${H}'),('${P}');
+    insert into profiles(id,username) values ('${F}','fern'),('${G}','gus'),('${H}','hana');
+    insert into profiles(id,username,is_private) values ('${P}','priv',true);
+    insert into follows values ('${H}','${G}','accepted'),('${G}','${F}','accepted'),('${G}','${P}','accepted');
+    insert into photos(id,photographer_id,storage_path,sha256,source,taken_at) values
+      ('00000000-0000-0000-0000-0000000000f1','${G}','${G}/f1.jpg','${'f1'.repeat(32)}','razzi_camera',now()),
+      ('00000000-0000-0000-0000-0000000000f2','${G}','${G}/p1.jpg','${'f2'.repeat(32)}','razzi_camera',now());
+    insert into photo_subjects(photo_id,subject_id,status) values
+      ('00000000-0000-0000-0000-0000000000f1','${F}','approved'),('00000000-0000-0000-0000-0000000000f2','${P}','approved');`);
+  ok('H (not following fern) can see fern\'s public razzi', await as(H, `select count(*)::int n from photos where id='00000000-0000-0000-0000-0000000000f1'`), [{ n: 1 }]);
+  ok('fern (public, friend of a friend) shows first on H\'s Razzin', await as(H, `select subject_id from razzin_feed() limit 1`), [{ subject_id: F }]);
+  ok('a private account never shows on Razzin', await as(H, `select count(*)::int n from razzin_feed() where subject_id=$1`, [P]), [{ n: 0 }]);
+  ok('nor can strangers see its razzis', await as(F, `select count(*)::int n from photos where id='00000000-0000-0000-0000-0000000000f2'`), [{ n: 0 }]);
+}
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

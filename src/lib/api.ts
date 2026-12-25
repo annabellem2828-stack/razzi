@@ -593,7 +593,7 @@ export function declineText(d: Decline, myId: string): string {
 
 // ---------------------------------------------------------------- Razzin, creators and brands
 
-/** Razzin: razzis on creators' and brands' profiles you don't follow yet, most liked this week first. */
+/** Razzin: razzis of public people you don't follow yet, ranked by mutual friends, friends' photos, brands you follow and likes. */
 export async function getRazzin(): Promise<ProfilePhoto[]> {
   const picks = (check(await supabase.rpc('razzin_feed')) ?? []) as { photo_id: string; subject_id: string }[];
   if (!picks.length) return [];
