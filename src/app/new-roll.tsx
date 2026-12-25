@@ -1,3 +1,4 @@
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -75,8 +76,11 @@ export default function NewRoll() {
       <View style={s.grid}>
         {uris.map((u, i) => (
           <Pressable key={u.uri + i} onPress={() => setUris((old) => old.filter((_, j) => j !== i))} accessibilityLabel={`Remove photo ${i + 1}`} style={[s.tile, { width: tile, height: tile }]}>
-            <Image source={{ uri: u.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
-            {u.mediaType === 'video' ? <PlayMark /> : null}
+            {u.mediaType === 'video' ? (
+              <VideoTile uri={u.uri} />
+            ) : (
+              <Image source={{ uri: u.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            )}
             <View style={s.num}>
               <Text style={s.numText}>{i + 1}</Text>
             </View>
@@ -134,3 +138,16 @@ const s = StyleSheet.create({
   optional: { color: '#9A9C94', fontWeight: '400' },
   close: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: '#D9D3CA', alignItems: 'center', justifyContent: 'center' },
 });
+
+/** A picked video in the grid: its first frame, silent and still, with a big play mark. */
+function VideoTile({ uri }: { uri: string }) {
+  const player = useVideoPlayer(uri, (p) => {
+    p.muted = true;
+  });
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#2A2724' }]}>
+      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+      <PlayMark size="large" />
+    </View>
+  );
+}

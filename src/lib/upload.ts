@@ -79,14 +79,40 @@ async function sendImage(photo: CapturedPhoto, myId: string, subjectIds: string[
 /** The longest clip Razzi records or accepts, in seconds. */
 export const MAX_VIDEO_SECONDS = 15;
 
-/** A still from the start of the clip, shown in grids and before it plays. */
-async function videoPoster(uri: string): Promise<ArrayBuffer> {
-  const player = createVideoPlayer(uri);
+/** Waits (up to `ms`) until the player has opened the file, so thumbnails can be made. */
+function whenReady(player: ReturnType<typeof createVideoPlayer>, ms = 6000): Promise<void> {
+  if (player.status === 'readyToPlay') return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      sub.remove();
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    const sub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay' || status === 'error') done();
+    });
+  });
+}
+
+/**
+ * A still from the start of the clip, shown in grids and before it plays.
+ * Returns null if the phone couldn't make one (the video still uploads).
+ */
+async function videoPoster(uri: string): Promise<ArrayBuffer | null> {
+  const player = createVideoPlayer(safeUri(uri));
   try {
-    const [thumb] = await player.generateThumbnailsAsync([0], { maxWidth: MAX_WIDTH });
+    await whenReady(player);
+    let thumbs = await player.generateThumbnailsAsync([0.1], { maxWidth: MAX_WIDTH }).catch(() => []);
+    if (!thumbs?.length) thumbs = await player.generateThumbnailsAsync([0], { maxWidth: MAX_WIDTH }).catch(() => []);
+    const thumb = thumbs?.[0];
+    if (!thumb) return null;
     const rendered = await ImageManipulator.manipulate(thumb).renderAsync();
     const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
     return await new File(saved.uri).arrayBuffer();
+  } catch (e) {
+    console.warn('video poster failed', e);
+    return null;
   } finally {
     player.release();
   }
@@ -97,6 +123,7 @@ async function sendVideo(video: CapturedPhoto, myId: string, subjectIds: string[
   const bytes = await new File(safeUri(video.uri)).arrayBuffer();
   const sha256 = toHex(await digest(CryptoDigestAlgorithm.SHA256, bytes));
   const poster = await videoPoster(video.uri);
+  if (!poster) throw new Error("Couldn't read that video. Try recording it again.");
 
   const isMov = /\.mov$/i.test(video.uri);
   const path = `${myId}/${randomUUID()}.${isMov ? 'mov' : 'mp4'}`;
@@ -148,15 +175,14 @@ export async function uploadRollMedia(myId: string, item: RollItem): Promise<Upl
   if (item.mediaType === 'image') return { path: await uploadRollPhoto(myId, item.uri), posterPath: null, mediaType: 'image' };
   const isMov = /\.mov$/i.test(item.uri);
   const path = `${myId}/rolls/${randomUUID()}.${isMov ? 'mov' : 'mp4'}`;
-  const posterPath = `${path}.jpg`;
   const bucket = supabase.storage.from(PHOTO_BUCKET);
   const bytes = await new File(safeUri(item.uri)).arrayBuffer();
   const up = await bucket.upload(path, bytes, { contentType: isMov ? 'video/quicktime' : 'video/mp4' });
   if (up.error) throw new Error(up.error.message);
-  const upPoster = await bucket.upload(posterPath, await videoPoster(item.uri), { contentType: 'image/jpeg' });
-  if (upPoster.error) {
-    await bucket.remove([path]);
-    throw new Error(upPoster.error.message);
-  }
-  return { path, posterPath, mediaType: 'video' };
+  // The cover still is nice to have: if the phone can't make one, the video goes up without it.
+  const poster = await videoPoster(item.uri);
+  if (!poster) return { path, posterPath: null, mediaType: 'video' };
+  const posterPath = `${path}.jpg`;
+  const upPoster = await bucket.upload(posterPath, poster, { contentType: 'image/jpeg' });
+  return { path, posterPath: upPoster.error ? null : posterPath, mediaType: 'video' };
 }
