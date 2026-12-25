@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '../../components/Icon';
-import { SilentClip } from '../../components/Video';
+import { VideoClip } from '../../components/Video';
 import { rollMeta } from '../../components/RollCards';
 import { fonts } from '../../components/ui';
 import { deleteRoll, getRoll, markRollOpened, type RollPhoto } from '../../lib/api';
@@ -87,7 +87,7 @@ export default function RollViewer() {
                 <View key={p.id}>
                   <View style={[s.frame, { width: frameW, height: frameW * 0.72 }]}>
                     {p.mediaType === 'video' ? (
-                      <SilentClip uri={p.url} style={StyleSheet.absoluteFill} />
+                      <VideoClip uri={p.url} style={StyleSheet.absoluteFill} />
                     ) : (
                       <Image source={{ uri: p.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
                     )}

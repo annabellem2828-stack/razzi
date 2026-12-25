@@ -1,5 +1,4 @@
-import { useEvent } from 'expo';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon } from './Icon';
@@ -10,9 +9,26 @@ export function formatDuration(ms: number | null | undefined): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
+// One mute switch for the whole app: mute one video and the rest stay muted until you turn sound back on.
+let appMuted = false;
+const listeners = new Set<() => void>();
+function setAppMuted(v: boolean) {
+  appMuted = v;
+  listeners.forEach((l) => l());
+}
+function useAppMuted() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => appMuted,
+  );
+}
+
 /**
- * A razzi video. Plays muted and on a loop; tap to turn the sound on or off.
- * Shows its length in the corner while the sound is off.
+ * A razzi video. Plays with sound on a loop; tap to mute or unmute (remembered across videos).
+ * Shows a sound icon and its length in the corner.
  */
 export function VideoClip({
   uri,
@@ -28,12 +44,15 @@ export function VideoClip({
   /** Called with the video's own width and height once it's known. */
   onSize?: (width: number, height: number) => void;
 }) {
+  const muted = useAppMuted();
   const player = useVideoPlayer(uri, (p) => {
     p.loop = true;
-    p.muted = true;
+    p.muted = appMuted;
     if (autoPlay) p.play();
   });
-  const { muted } = useEvent(player, 'mutedChange', { muted: player.muted });
+  useEffect(() => {
+    player.muted = muted;
+  }, [player, muted]);
   useEffect(() => {
     if (!onSize) return;
     const sub = player.addListener('videoTrackChange', ({ videoTrack }) => {
@@ -47,7 +66,7 @@ export function VideoClip({
     <Pressable
       style={[{ overflow: 'hidden' }, style]}
       onPress={() => {
-        player.muted = !player.muted;
+        setAppMuted(!muted);
         if (!player.playing) player.play();
       }}
       accessibilityRole="button"
@@ -92,13 +111,3 @@ const s = StyleSheet.create({
   markSmall: { top: 6, right: 6, width: 22, height: 22, borderRadius: 11 },
   markLarge: { alignSelf: 'center', top: '50%', marginTop: -26, width: 52, height: 52, borderRadius: 26 },
 });
-
-/** A roll video: always silent, loops on its own, no sound button. */
-export function SilentClip({ uri, style }: { uri: string; style?: StyleProp<ViewStyle> }) {
-  const player = useVideoPlayer(uri, (p) => {
-    p.loop = true;
-    p.muted = true;
-    p.play();
-  });
-  return <VideoView player={player} style={style} contentFit="cover" nativeControls={false} />;
-}
