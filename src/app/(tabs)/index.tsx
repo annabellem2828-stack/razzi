@@ -25,6 +25,8 @@ export default function CameraScreen() {
   const [recStart, setRecStart] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const camera = useRef<CameraView>(null);
+  /** True once the camera has started. Nothing is recorded before then. */
+  const cameraReady = useRef(false);
   const [flash, setFlash] = useState(false);
   const [media] = useMediaPermissions({ granularPermissions: ['photo'] });
   /** Newest camera-roll photo from the last 5 minutes, shown in the corner thumbnail. */
@@ -106,7 +108,7 @@ export default function CameraScreen() {
   }
 
   async function snap() {
-    if (!camera.current || busy) return;
+    if (!camera.current || !cameraReady.current || busy) return;
     haptics.snap();
     setBusy(true);
     try {
@@ -125,7 +127,10 @@ export default function CameraScreen() {
 
   /** Hold the shutter: switch the camera to video and record until it's let go (or 15 seconds). */
   async function startHold() {
-    if (!camera.current || busy || recStart != null) return;
+    if (!camera.current || !cameraReady.current || busy || recStart != null) {
+      holding.current = false;
+      return;
+    }
     if (!mic?.granted) {
       holding.current = false;
       if (mic && !mic.canAskAgain) {
@@ -140,6 +145,7 @@ export default function CameraScreen() {
     setRecStart(takenAt);
     setNow(takenAt);
     setMode('video');
+    // Give the camera a moment to switch over to video before recording.
     // Give the camera a moment to switch over to video before recording.
     await new Promise((res) => setTimeout(res, 380));
     if (!holding.current || !camera.current) {
@@ -231,6 +237,10 @@ export default function CameraScreen() {
           enableTorch={flash && mode === 'video'}
           // The main 1x lens, not the ultra-wide 0.5x one some iPhones start on.
           selectedLens="AVCaptureDeviceTypeBuiltInWideAngleCamera"
+          onCameraReady={() => {
+            cameraReady.current = true;
+          }}
+          onMountError={(e) => console.warn('camera failed to start', e?.message)}
         />
         {/* Thirds grid and corner marks, like a real viewfinder. */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
