@@ -11,8 +11,8 @@ export function formatDuration(ms: number | null | undefined): string {
 }
 
 /**
- * A razzi video. Plays muted and on a loop; tap to turn the sound on or off.
- * Shows its length in the corner while the sound is off.
+ * A razzi video. Razzi videos have no sound: it plays silently on a loop, and a
+ * tap pauses or plays it. Shows its length in the corner.
  */
 export function VideoClip({
   uri,
@@ -33,7 +33,7 @@ export function VideoClip({
     p.muted = true;
     if (autoPlay) p.play();
   });
-  const { muted } = useEvent(player, 'mutedChange', { muted: player.muted });
+  const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   useEffect(() => {
     if (!onSize) return;
     const sub = player.addListener('videoTrackChange', ({ videoTrack }) => {
@@ -47,14 +47,15 @@ export function VideoClip({
     <Pressable
       style={[{ overflow: 'hidden' }, style]}
       onPress={() => {
-        player.muted = !player.muted;
-        if (!player.playing) player.play();
+        player.muted = true; // never play sound, even from older videos recorded with it
+        if (player.playing) player.pause();
+        else player.play();
       }}
       accessibilityRole="button"
-      accessibilityLabel={muted ? 'Turn sound on' : 'Turn sound off'}>
+      accessibilityLabel={isPlaying ? 'Pause video' : 'Play video'}>
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       <View style={s.corner} pointerEvents="none">
-        <Icon name={muted ? 'volume-mute' : 'volume-high'} size={13} color="#fff" />
+        {!isPlaying ? <Icon name="play" size={12} color="#fff" /> : null}
         {durationMs ? <Text style={s.cornerText}>{formatDuration(durationMs)}</Text> : null}
       </View>
     </Pressable>

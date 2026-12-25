@@ -1,4 +1,4 @@
-import { CameraView, useCameraPermissions, useMicrophonePermissions, type CameraType } from 'expo-camera';
+import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import { Asset, usePermissions as useMediaPermissions } from 'expo-media-library';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
@@ -20,7 +20,6 @@ export default function CameraScreen() {
   const [facing, setFacing] = useState<CameraType>('back');
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<'photo' | 'video'>('photo');
-  const [mic, requestMic] = useMicrophonePermissions();
   /** When the current recording started, or null when not recording. */
   const [recStart, setRecStart] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -32,6 +31,11 @@ export default function CameraScreen() {
   /** 0 = photo, 1 = video. Slides the mode dot and morphs the shutter instead of swapping layouts. */
   const modeAnim = useRef(new Animated.Value(0)).current;
   const [modeW, setModeW] = useState({ photo: 0, video: 0, gap: 26 });
+
+  // The first time the camera opens, ask for camera access straight away (Apple's own prompt).
+  useEffect(() => {
+    if (permission && !permission.granted && permission.canAskAgain) void requestPermission();
+  }, [permission?.granted, permission?.canAskAgain]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Animated.timing(modeAnim, {
@@ -117,14 +121,6 @@ export default function CameraScreen() {
 
   async function startRecording() {
     if (!camera.current || busy || recStart != null) return;
-    if (!mic?.granted) {
-      if (mic && !mic.canAskAgain) {
-        void Linking.openSettings(); // microphone was turned off for Razzi
-        return;
-      }
-      const answer = await requestMic();
-      if (!answer.granted) return; // records without sound is confusing; ask again next time
-    }
     haptics.snap();
     const takenAt = Date.now();
     setRecStart(takenAt);
@@ -163,8 +159,6 @@ export default function CameraScreen() {
     if (m === mode) return;
     haptics.select();
     setMode(m);
-    // Ask for the microphone up front, so the first tap on record starts recording.
-    if (m === 'video' && mic && !mic.granted && mic.canAskAgain) void requestMic();
   }
 
   const recording = recStart != null;
@@ -212,6 +206,8 @@ export default function CameraScreen() {
           style={StyleSheet.absoluteFill}
           facing={facing}
           mode={mode === 'video' ? 'video' : 'picture'}
+          // Razzi videos have no sound, so it never needs the microphone.
+          mute
           flash={flash ? 'on' : 'off'}
           enableTorch={flash && mode === 'video'}
           // The main 1x lens, not the ultra-wide 0.5x one some iPhones start on.

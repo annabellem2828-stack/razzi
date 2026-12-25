@@ -1,8 +1,8 @@
 import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
@@ -22,6 +22,16 @@ function RootStack() {
   const signedIn = !!session;
   const ready = signedIn && !!profile;
   usePush(ready ? session!.user.id : null);
+  // Opening the app, signing in or finishing sign-up lands on the feed, not the camera.
+  // (A link from a notification goes to its own screen, so only the bare start screen is redirected.)
+  const pathname = usePathname();
+  const wasReady = useRef(false);
+  useEffect(() => {
+    if (ready && !wasReady.current && (pathname === '/' || pathname === '/sign-in' || pathname === '/onboarding')) {
+      router.replace('/feed');
+    }
+    wasReady.current = ready;
+  }, [ready, pathname]);
   if (loading) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
