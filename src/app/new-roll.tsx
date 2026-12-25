@@ -10,7 +10,7 @@ import { Button, colors, ErrorText, Field, fonts } from '../components/ui';
 import { createRoll } from '../lib/api';
 import { useMyId } from '../lib/auth';
 import { haptics } from '../lib/haptics';
-import { uploadRollMedia, type RollItem, type UploadedRollItem } from '../lib/upload';
+import { safeUri, uploadRollMedia, type RollItem, type UploadedRollItem } from '../lib/upload';
 import { PlayMark } from '../components/Video';
 
 const MAX = 36;
@@ -32,7 +32,7 @@ export default function NewRoll() {
     // Videos are welcome too.
     const res = await launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], videoMaxDuration: 60, allowsMultipleSelection: true, selectionLimit: MAX - uris.length, orderedSelection: true, quality: 1 });
     if (res.canceled) return;
-    setUris((old) => [...old, ...res.assets.map((a): RollItem => ({ uri: a.uri, mediaType: a.type === 'video' ? 'video' : 'image' }))].slice(0, MAX));
+    setUris((old) => [...old, ...res.assets.map((a): RollItem => ({ uri: safeUri(a.uri), mediaType: a.type === 'video' ? 'video' : 'image' }))].slice(0, MAX));
   }
 
   async function create() {
