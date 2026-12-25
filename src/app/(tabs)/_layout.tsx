@@ -121,7 +121,7 @@ function useApproveCount() {
  * One lilac bar glides to the open tab (hidden on the camera), and on the camera the oval turns dark.
  */
 function TabBar(props: BottomTabBarProps) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottom = tabPillBottom(insets.bottom);
   const index = props.state.index;
@@ -150,8 +150,11 @@ function TabBar(props: BottomTabBarProps) {
           style={[tab.indicator, { opacity: show, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - 8) }] }]}
         />
       </View>
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: TAB_PILL.side, right: TAB_PILL.side, bottom: TAB_PILL.height + bottom }}>
-        <Tour slot={slot} barHeight={TAB_PILL.height + bottom} />
+      {/* The walkthrough gets the whole screen above the bar, so its card can sit at the bottom or up at the top. */}
+      <View
+        pointerEvents="box-none"
+        style={{ position: 'absolute', left: TAB_PILL.side, right: TAB_PILL.side, top: -(height - TAB_PILL.height - bottom), bottom: TAB_PILL.height + bottom }}>
+        <Tour slot={slot} tabIndex={index} />
       </View>
     </View>
   );

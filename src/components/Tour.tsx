@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMyId } from '../lib/auth';
@@ -55,8 +55,7 @@ const STEPS: Step[] = [
  * The walkthrough card, drawn just above the tab bar with a little pointer at
  * the tab it talks about. Each step opens its tab behind the card.
  */
-export function Tour({ slot, barHeight }: { slot: number; barHeight: number }) {
-  const { height: screenH } = useWindowDimensions();
+export function Tour({ slot, tabIndex }: { slot: number; tabIndex: number }) {
   const insets = useSafeAreaInsets();
   const myId = useMyId();
   const [step, setStep] = useState<number | null>(null);
@@ -92,6 +91,13 @@ export function Tour({ slot, barHeight }: { slot: number; barHeight: number }) {
     ]).start();
   }, [step, fade, pointer]);
 
+  // If they tap a different tab mid-tour, jump to that tab's step instead of leaving the card stranded.
+  useEffect(() => {
+    if (step == null || STEPS[step].tab === tabIndex) return;
+    const to = STEPS.findIndex((x) => x.tab === tabIndex);
+    if (to >= 0) setStep(to);
+  }, [tabIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (step == null) return null;
   const last = step === STEPS.length - 1;
   const cur = STEPS[step];
@@ -104,10 +110,8 @@ export function Tour({ slot, barHeight }: { slot: number; barHeight: number }) {
   }
 
   // The roll button sits in the camera header: 10pt below the safe area, 36pt tall, centred about 50pt from the left.
-  const upTop = insets.top + 58 - (screenH - barHeight);
-
   return (
-    <View pointerEvents="box-none" style={[s.wrap, cur.up && { bottom: undefined, top: upTop, paddingBottom: 0, paddingTop: 6 }]}>
+    <View pointerEvents="box-none" style={cur.up ? [s.wrapUp, { top: insets.top + 58 }] : s.wrap}>
       <Animated.View
         style={[s.card, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
         <View style={s.topRow}>
@@ -149,7 +153,7 @@ export function Tour({ slot, barHeight }: { slot: number; barHeight: number }) {
         </View>
       </Animated.View>
       {cur.up ? (
-        <Animated.View style={[s.pointer, { bottom: undefined, top: 0, opacity: fade, transform: [{ translateX: 41 }, { rotate: '45deg' }] }]} />
+        <Animated.View style={[s.pointerUp, { opacity: fade, transform: [{ translateX: 41 }, { rotate: '45deg' }] }]} />
       ) : (
       <Animated.View
         style={[s.pointer, { transform: [{ translateX: Animated.add(Animated.multiply(pointer, slot), slot / 2 - 9) }, { rotate: '45deg' }] }]}
@@ -160,7 +164,8 @@ export function Tour({ slot, barHeight }: { slot: number; barHeight: number }) {
 }
 
 const s = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: '100%', paddingHorizontal: 14, paddingBottom: 6 },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingBottom: 6 },
+  wrapUp: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 14, paddingTop: 6 },
   card: {
     backgroundColor: colors.ink,
     borderRadius: 22,
@@ -182,4 +187,5 @@ const s = StyleSheet.create({
   ghost: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
   ghostText: { color: '#FFFFFF', fontWeight: '600', fontSize: 15 },
   pointer: { position: 'absolute', left: 0, bottom: 0, width: 18, height: 18, backgroundColor: colors.ink, borderRadius: 3 },
+  pointerUp: { position: 'absolute', left: 0, top: 0, width: 18, height: 18, backgroundColor: colors.ink, borderRadius: 3 },
 });
