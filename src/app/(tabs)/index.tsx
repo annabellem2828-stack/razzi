@@ -29,14 +29,17 @@ export default function CameraScreen() {
   const [media] = useMediaPermissions({ granularPermissions: ['photo'] });
   /** Newest camera-roll photo from the last 5 minutes, shown in the corner thumbnail. */
   const [latest, setLatest] = useState<string | null>(null);
-  /** 0 = photo, 1 = video. Slides the mode dot and morphs the shutter instead of swapping layouts. */
+  /** 0 = photo, 1 = recording a video. Morphs the shutter from lilac to red. */
   const modeAnim = useRef(new Animated.Value(0)).current;
-  const [modeW, setModeW] = useState({ photo: 0, video: 0, gap: 26 });
 
   // The first time the camera opens, ask for camera access straight away (Apple's own prompt).
   useEffect(() => {
     if (permission && !permission.granted && permission.canAskAgain) void requestPermission();
   }, [permission?.granted, permission?.canAskAgain]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Once the camera is allowed, ask for the microphone too, so holding the shutter records straight away.
+  useEffect(() => {
+    if (permission?.granted && mic && !mic.granted && mic.canAskAgain) void requestMic();
+  }, [permission?.granted, mic?.granted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Animated.timing(modeAnim, {
@@ -62,7 +65,6 @@ export default function CameraScreen() {
     }, [veil]),
   );
 
-  // Swipe anywhere on the camera to switch between photo and video.
   const swipeRef = useRef<(m: 'photo' | 'video') => void>(() => {});
   const swipe = useSwipe(
     () => swipeRef.current('video'),
@@ -120,23 +122,42 @@ export default function CameraScreen() {
     }
   }
 
-  async function startRecording() {
+  /** True while the shutter is held down. */
+  const holding = useRef(false);
+  /** True once recordAsync is actually running. */
+  const recordingLive = useRef(false);
+
+  /** Hold the shutter: switch the camera to video and record until it's let go (or 15 seconds). */
+  async function startHold() {
     if (!camera.current || busy || recStart != null) return;
     if (!mic?.granted) {
+      holding.current = false;
       if (mic && !mic.canAskAgain) {
         void Linking.openSettings(); // microphone was turned off for Razzi
         return;
       }
-      const answer = await requestMic();
-      if (!answer.granted) return; // records without sound is confusing; ask again next time
+      await requestMic(); // hold again once it's allowed
+      return;
     }
     haptics.snap();
     const takenAt = Date.now();
     setRecStart(takenAt);
     setNow(takenAt);
+    setMode('video');
+    // Give the camera a moment to switch over to video before recording.
+    await new Promise((res) => setTimeout(res, 380));
+    if (!holding.current || !camera.current) {
+      setRecStart(null);
+      setMode('photo');
+      return;
+    }
+    const startedAt = Date.now();
+    setRecStart(startedAt);
+    setNow(startedAt);
+    recordingLive.current = true;
     try {
       const clip = await camera.current.recordAsync({ maxDuration: MAX_VIDEO_SECONDS });
-      const durationMs = Math.min(Date.now() - takenAt, MAX_VIDEO_SECONDS * 1000);
+      const durationMs = Math.min(Date.now() - startedAt, MAX_VIDEO_SECONDS * 1000);
       if (clip?.uri && durationMs >= 500) {
         router.push({
           pathname: '/review',
@@ -149,33 +170,26 @@ export default function CameraScreen() {
           },
         });
       }
+    } catch (e) {
+      console.warn('recording failed', e);
     } finally {
+      recordingLive.current = false;
       setRecStart(null);
+      setMode('photo');
     }
   }
 
-  function stopRecording() {
-    haptics.tap();
-    camera.current?.stopRecording();
-  }
-
-  function toggleRecording() {
-    if (recStart != null) stopRecording();
-    else void startRecording();
-  }
-
-  function chooseMode(m: 'photo' | 'video') {
-    if (m === mode) return;
-    haptics.select();
-    setMode(m);
-    // Ask for the microphone up front, so the first tap on record starts recording.
-    if (m === 'video' && mic && !mic.granted && mic.canAskAgain) void requestMic();
+  /** Let go of the shutter: stop recording. */
+  function endHold() {
+    holding.current = false;
+    if (recordingLive.current) {
+      haptics.tap();
+      camera.current?.stopRecording();
+    }
   }
 
   const recording = recStart != null;
-  swipeRef.current = (m) => {
-    if (!recording) chooseMode(m);
-  };
+  swipeRef.current = () => {}; // tap for a photo, hold for a video: nothing to switch
   const elapsed = recording ? Math.min(now - recStart, MAX_VIDEO_SECONDS * 1000) : 0;
 
   return (
@@ -239,52 +253,9 @@ export default function CameraScreen() {
         ) : null}
       </View>
 
-      <View style={[s.modeRow, recording && { opacity: 0 }]}>
-        {(['photo', 'video'] as const).map((m, i) => (
-          <Pressable
-            key={m}
-            onPress={() => chooseMode(m)}
-            disabled={recording}
-            hitSlop={8}
-            onLayout={(e) => {
-              const w = e.nativeEvent.layout.width;
-              setModeW((prev) => (prev[m] === w ? prev : { ...prev, [m]: w }));
-            }}>
-            <Animated.View
-              accessibilityRole="button"
-              accessibilityLabel={m === 'photo' ? 'Photo' : 'Video'}
-              accessibilityState={{ selected: mode === m }}
-              style={[
-                s.modeIcon,
-                { opacity: modeAnim.interpolate({ inputRange: [0, 1], outputRange: i === 0 ? [1, 0.45] : [0.45, 1] }) },
-              ]}>
-              <Icon name={m === 'photo' ? 'camera-outline' : 'videocam-outline'} size={26} color="#FFFFFF" />
-            </Animated.View>
-          </Pressable>
-        ))}
-        {modeW.photo > 0 && modeW.video > 0 ? (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              s.modeDot,
-              {
-                transform: [
-                  {
-                    translateX: modeAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [modeW.photo / 2 - 3, modeW.photo + modeW.gap + modeW.video / 2 - 3],
-                    }),
-                  },
-                ],
-              },
-            ]}
-          />
-        ) : null}
-      </View>
-      {/* Always takes the same space, so the viewfinder never jumps when switching modes. */}
-      <Animated.Text style={[s.hint, { opacity: recording ? 0 : modeAnim }]} numberOfLines={1}>
-        Up to {MAX_VIDEO_SECONDS} seconds
-      </Animated.Text>
+      <Text style={[s.hint, recording && { opacity: 0 }]} numberOfLines={1}>
+        Tap for a photo, hold for a video
+      </Text>
 
       <View style={s.bottomRow}>
         <Pressable
@@ -301,8 +272,15 @@ export default function CameraScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={mode === 'photo' ? 'Take photo' : recording ? 'Stop recording' : 'Record a video'}
-          onPress={mode === 'photo' ? snap : toggleRecording}
+          accessibilityLabel="Shutter"
+          accessibilityHint="Tap for a photo, hold for a video"
+          onPress={() => void snap()}
+          delayLongPress={260}
+          onPressIn={() => {
+            holding.current = true;
+          }}
+          onLongPress={() => void startHold()}
+          onPressOut={endHold}
           style={({ pressed }) => [s.shutter, { transform: [{ scale: pressed ? 0.94 : 1 }] }, busy && { opacity: 0.5 }]}>
           {recording ? (
             <View style={s.recSquare} />
@@ -367,8 +345,6 @@ const s = StyleSheet.create({
   },
   recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF3B30' },
   recText: { color: '#fff', fontWeight: '700', fontVariant: ['tabular-nums'] },
-  modeRow: { flexDirection: 'row', alignSelf: 'center', gap: 26, marginTop: 16, paddingBottom: 10 },
-  modeDot: { position: 'absolute', left: 0, bottom: 0, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dot },
   rollBtn: {
     height: 36,
     paddingHorizontal: 12,
@@ -380,8 +356,7 @@ const s = StyleSheet.create({
     gap: 5,
   },
   rollText: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 19, color: '#FFFFFF' },
-  modeIcon: { width: 36, height: 30, alignItems: 'center', justifyContent: 'center' },
-  hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 4, height: 18 },
+  hint: { color: 'rgba(255,255,255,0.75)', textAlign: 'center', fontSize: 13, marginTop: 22, marginBottom: 14, height: 18 },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
