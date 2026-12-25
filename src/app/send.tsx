@@ -21,8 +21,10 @@ export default function Send() {
     mediaType?: 'image' | 'video';
     durationMs?: string;
     film?: string;
+    silent?: string;
   }>();
   const film = params.film === '1';
+  const silent = params.silent === '1';
   const takenAt = Number(params.takenAt);
   const isVideo = params.mediaType === 'video';
   const durationMs = Number(params.durationMs) || undefined;
@@ -64,7 +66,7 @@ export default function Send() {
     setError(null);
     try {
       await sendPhoto(
-        { uri: params.uri, takenAt, source: params.source, mediaType: isVideo ? 'video' : 'image', durationMs, film },
+        { uri: params.uri, takenAt, source: params.source, mediaType: isVideo ? 'video' : 'image', durationMs, film, silent },
         myId,
         [...picked],
         caption,
@@ -80,7 +82,7 @@ export default function Send() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <RazziMedia item={{ mediaType: isVideo ? 'video' : 'image', imageUrl: params.uri, videoUrl: params.uri, durationMs, film }} style={s.preview} />
+        <RazziMedia item={{ mediaType: isVideo ? 'video' : 'image', imageUrl: params.uri, videoUrl: params.uri, durationMs, film, silent }} style={s.preview} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[s.timer, expired && { color: colors.danger }]}>
             {expired ? 'Too late' : formatCountdown(left)}

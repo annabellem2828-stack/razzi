@@ -157,7 +157,7 @@ export async function unblockUser(myId: string, otherId: string) {
 
 const PHOTO_SELECT = `photo_id, status, hide_caption,
   subject:profiles!photo_subjects_subject_id_fkey(${PROFILE_COLS}),
-  photo:photos!inner(id, photographer_id, storage_path, media_type, poster_path, duration_ms, taken_at, source, caption, created_at, filter,
+  photo:photos!inner(id, photographer_id, storage_path, media_type, poster_path, duration_ms, taken_at, source, caption, created_at, filter, silent,
     photographer:profiles!photos_photographer_id_fkey(${PROFILE_COLS}))`;
 
 function toProfilePhoto(r: any): ProfilePhoto {
@@ -168,6 +168,7 @@ function toProfilePhoto(r: any): ProfilePhoto {
     durationMs: r.photo.duration_ms ?? null,
     posterPath: r.photo.poster_path ?? null,
     film: r.photo.filter === 'film',
+    silent: !!r.photo.silent,
     takenAt: r.photo.taken_at,
     source: r.photo.source,
     // The person in it may have added it to their profile without the caption.

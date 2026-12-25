@@ -38,6 +38,8 @@ export async function sendPhoto(photo: CapturedPhoto, myId: string, subjectIds: 
   const id = photo.mediaType === 'video' ? await sendVideo(photo, myId, subjectIds, caption) : await sendImage(photo, myId, subjectIds, caption);
   // The film look is a setting on the razzi; the file itself stays untouched.
   if (photo.film && id) await supabase.rpc('set_photo_filter', { p_photo_id: id, p_filter: 'film' });
+  // Posted without sound: everyone sees it muted.
+  if (photo.silent && photo.mediaType === 'video' && id) await supabase.rpc('set_photo_silent', { p_photo_id: id, p_silent: true });
 }
 
 async function sendImage(photo: CapturedPhoto, myId: string, subjectIds: string[], caption: string): Promise<string> {

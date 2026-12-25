@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionSheetIOS, Alert, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LoadingImage } from '../../components/LoadingImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -85,13 +85,7 @@ export default function RollViewer() {
             <View style={{ flex: 1, gap: 10, paddingVertical: 12 }}>
               {(photos ?? []).map((p, i) => (
                 <View key={p.id}>
-                  <View style={[s.frame, { width: frameW, height: frameW * 0.72 }]}>
-                    {p.mediaType === 'video' ? (
-                      <VideoClip uri={p.url} style={StyleSheet.absoluteFill} />
-                    ) : (
-                      <LoadingImage source={{ uri: p.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
-                    )}
-                  </View>
+                  <RollFrame url={p.url} video={p.mediaType === 'video'} width={frameW} />
                   <Text style={s.frameNo}>▸ {Math.floor(i / 2) + 1}{i % 2 ? 'A' : ''}</Text>
                 </View>
               ))}
@@ -104,12 +98,38 @@ export default function RollViewer() {
   );
 }
 
+/** One frame of the roll, at the photo's or video's own shape (landscape until it loads). */
+function RollFrame({ url, video, width }: { url: string; video: boolean; width: number }) {
+  const [ratio, setRatio] = useState(0.72); // height / width
+  const onSize = useCallback((w: number, h: number) => {
+    if (w > 0 && h > 0) setRatio(Math.min(1.8, Math.max(0.4, h / w)));
+  }, []);
+  return (
+    <View style={[s.frame, { width, height: width * ratio }]}>
+      {video ? (
+        <VideoClip uri={url} style={StyleSheet.absoluteFill} onSize={onSize} />
+      ) : (
+        <LoadingImage
+          source={{ uri: url }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          transition={220}
+          onLoad={(e) => onSize(e.source.width, e.source.height)}
+        />
+      )}
+    </View>
+  );
+}
+
 function Holes({ side }: { side: 'left' | 'right' }) {
   return (
     <View style={[s.holes, side === 'left' ? { marginRight: 6 } : { marginLeft: 6 }]}>
-      {Array.from({ length: 80 }, (_, i) => (
-        <View key={i} style={s.hole} />
-      ))}
+      {/* Absolutely placed so the holes never make the strip taller than its frames; the extra are clipped. */}
+      <View style={s.holesInner}>
+        {Array.from({ length: 240 }, (_, i) => (
+          <View key={i} style={s.hole} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -122,7 +142,8 @@ const s = StyleSheet.create({
   owner: { color: '#F5F2EE', fontWeight: '600' },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   strip: { flexDirection: 'row', backgroundColor: '#1F1D1B', borderRadius: 8, paddingHorizontal: 6, overflow: 'hidden' },
-  holes: { width: 6, justifyContent: 'space-between', paddingVertical: 10, gap: 10, overflow: 'hidden' },
+  holes: { width: 6, overflow: 'hidden' },
+  holesInner: { position: 'absolute', top: 10, left: 0, right: 0, gap: 10 },
   hole: { width: 6, height: 8, borderRadius: 1.5, backgroundColor: 'rgba(245,242,238,0.7)' },
   frame: { borderRadius: 3, overflow: 'hidden', backgroundColor: '#3A3632' },
   frameNo: { fontFamily: 'Menlo', fontSize: 9, letterSpacing: 1, color: '#E8A25A', marginTop: 4 },

@@ -39,6 +39,8 @@ export type CapturedPhoto = {
   durationMs?: number;
   /** Show it with the film grain look. */
   film?: boolean;
+  /** A video posted without sound. */
+  silent?: boolean;
 };
 
 export type MediaType = 'image' | 'video';
@@ -62,6 +64,8 @@ export type PhotoCard = {
   videoUrl?: string;
   /** Shown with the film grain look. */
   film?: boolean;
+  /** A video posted without sound: always plays muted. */
+  silent?: boolean;
 };
 
 export type ProfilePhoto = PhotoCard & { subject: Profile };

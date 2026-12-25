@@ -28,7 +28,7 @@ export function RazziMedia({
   style,
   onSize,
 }: {
-  item: { photoId?: string; mediaType: 'image' | 'video'; imageUrl?: string; videoUrl?: string; durationMs?: number | null; film?: boolean };
+  item: { photoId?: string; mediaType: 'image' | 'video'; imageUrl?: string; videoUrl?: string; durationMs?: number | null; film?: boolean; silent?: boolean };
   style?: StyleProp<ViewStyle>;
   /** Called with the photo's or video's own width and height once it loads. */
   onSize?: (width: number, height: number) => void;
@@ -36,7 +36,7 @@ export function RazziMedia({
   return (
     <View style={[{ overflow: 'hidden' }, style]}>
       {item.mediaType === 'video' && item.videoUrl ? (
-        <VideoClip key={item.photoId} uri={item.videoUrl} durationMs={item.durationMs} style={StyleSheet.absoluteFill} onSize={onSize} />
+        <VideoClip key={item.photoId} uri={item.videoUrl} durationMs={item.durationMs} silent={item.silent} style={StyleSheet.absoluteFill} onSize={onSize} />
       ) : item.imageUrl ? (
         <LoadingImage
           transition={180}

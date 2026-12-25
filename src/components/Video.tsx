@@ -36,19 +36,23 @@ export function VideoClip({
   durationMs,
   style,
   autoPlay = true,
+  silent = false,
   onSize,
 }: {
   uri: string;
   durationMs?: number | null;
   style?: StyleProp<ViewStyle>;
   autoPlay?: boolean;
+  /** Posted without sound: always muted, and tapping only pauses or plays. */
+  silent?: boolean;
   /** Called with the video's own width and height once it's known. */
   onSize?: (width: number, height: number) => void;
 }) {
-  const muted = useAppMuted();
+  const appIsMuted = useAppMuted();
+  const muted = silent || appIsMuted;
   const player = useVideoPlayer(uri, (p) => {
     p.loop = true;
-    p.muted = appMuted;
+    p.muted = silent || appMuted;
     if (autoPlay) p.play();
   });
   useEffect(() => {
@@ -75,15 +79,21 @@ export function VideoClip({
     <Pressable
       style={[{ overflow: 'hidden' }, style]}
       onPress={() => {
+        if (silent) {
+          if (player.playing) player.pause();
+          else player.play();
+          return;
+        }
         setAppMuted(!muted);
         if (!player.playing) player.play();
       }}
       accessibilityRole="button"
-      accessibilityLabel={muted ? 'Turn sound on' : 'Turn sound off'}>
+      accessibilityLabel={silent ? 'Video without sound' : muted ? 'Turn sound on' : 'Turn sound off'}>
       {!ready ? <ReelPlaceholder /> : null}
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       <View style={s.corner} pointerEvents="none">
-        <Icon name={muted ? 'volume-mute' : 'volume-high'} size={13} color="#fff" />
+        <Icon name={muted ? 'volume-mute' : 'volume-high'} size={17} color="#fff" />
+        {silent ? <Text style={s.cornerText}>no sound</Text> : null}
         {durationMs ? <Text style={s.cornerText}>{formatDuration(durationMs)}</Text> : null}
       </View>
     </Pressable>
@@ -110,13 +120,13 @@ const s = StyleSheet.create({
     bottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
     backgroundColor: 'rgba(0,0,0,0.55)',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    borderRadius: 16,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
   },
-  cornerText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  cornerText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   mark: { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   markSmall: { top: 6, right: 6, width: 22, height: 22, borderRadius: 11 },
   markLarge: { alignSelf: 'center', top: '50%', marginTop: -26, width: 52, height: 52, borderRadius: 26 },

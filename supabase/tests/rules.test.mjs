@@ -301,8 +301,11 @@ fails('people cannot purge photos of someone', await as(B, `select purge_photos_
   const f1 = f1r[0]?.id;
   ok('A gives a fresh razzi the film look', await as(A, `select set_photo_filter($1,'film')`, [f1]));
   fails('C cannot change the look of A\'s photo', await as(C, `select set_photo_filter($1,null)`, [f1]));
+  ok('A posts a fresh razzi without sound', await as(A, `select set_photo_silent($1,true)`, [f1]));
+  fails('C cannot change the sound on A\'s razzi', await as(C, `select set_photo_silent($1,false)`, [f1]));
   await as(C, `select decide_photo($1,'approved')`, [f1]);
   fails('look cannot change after it was decided', await as(A, `select set_photo_filter($1,null)`, [f1]));
+  fails('sound cannot change after it was decided', await as(A, `select set_photo_silent($1,false)`, [f1]));
 }
 
 // ---- find friends from contacts
