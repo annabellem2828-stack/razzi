@@ -36,10 +36,6 @@ export default function CameraScreen() {
   useEffect(() => {
     if (permission && !permission.granted && permission.canAskAgain) void requestPermission();
   }, [permission?.granted, permission?.canAskAgain]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Once the camera is allowed, ask for the microphone too, so holding the shutter records straight away.
-  useEffect(() => {
-    if (permission?.granted && mic && !mic.granted && mic.canAskAgain) void requestMic();
-  }, [permission?.granted, mic?.granted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Animated.timing(modeAnim, {
